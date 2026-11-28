@@ -2637,6 +2637,25 @@ const FIXES = [
       return set;
     },
   },
+  {
+    // nseQJ0k — المالك (2026-11-28، بعدها): الفرح السبت 12 ديسمبر 2026 من 1:30 ظهرًا حتى 5:00 مساءً (مصر).
+    // الساعة 1:30 بتوقيت القاهرة = 11:30 UTC (ديسمبر من غير توقيت صيفي) — نفس طريقة تخزين باقي الدعوات (الساعة
+    // اللي في الدعوة والعداد = ساعة القاهرة). نهاية الحفل (5:00) في custom-invitations/nseQJ0k.js.
+    // بيتعمل بس لو الميعاد لسه ميعاد القالب القديم (28 فبراير 2027، 6 مساءً) — فلو المالك غيّره بعد كده مابنلمسوش.
+    name: 'nseQJ0k-dec12',
+    shortId: 'nseQJ0k',
+    select: 'weddingDateTime customizations',
+    when: (c, inv) => !!inv.weddingDateTime && new Date(inv.weddingDateTime).toISOString() === '2027-02-28T16:00:00.000Z',
+    apply: () => ({ weddingDateTime: new Date('2026-12-12T11:30:00.000Z') }),
+  },
+  {
+    // nseQJ0k — تهنئة صوتية تحت تأكيد الحضور (utils/guestExtras.js)، بلغة الدعوة (custom-invitations/nseQJ0k.js)
+    name: 'nseQJ0k-voice',
+    shortId: 'nseQJ0k',
+    select: 'customizations guestExtras',
+    when: (c, inv) => !(inv.guestExtras && inv.guestExtras.voice),
+    apply: () => ({ 'guestExtras.voice': true }),
+  },
 ];
 
 let done = false;
