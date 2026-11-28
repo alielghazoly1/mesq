@@ -2656,6 +2656,20 @@ const FIXES = [
     when: (c, inv) => !(inv.guestExtras && inv.guestExtras.voice),
     apply: () => ({ 'guestExtras.voice': true }),
   },
+  {
+    // 7jtry4o (Royal Maroon — د/ كريم ود/ شذى) — بطلب المالك (2026-11-28): الفرح 6/1/2027. ميعاد الدعوة نفسه متسجّل صح
+    // (الأربعاء 6 يناير 2027، 6 مساءً)، بس نتيجة الشهر كانت معلّمة على يوم 20 — ضغطة قديمة على رقم 20 في المحرر
+    // (customizations.calDay). بترجع صفر فالعلامة تمشي مع يوم الفرح لوحدها (views/royal-maroon.html → CAL.day).
+    // وتحت "بداية أجمل حكاية" الاسمين بالكامل: د/ كريم رمزي — د/ شذى الشاعر. الأسامي اللي فوق زي ما هي (د/ كريم & د/ شذى).
+    // مرة واحدة: بيتعمل بس والعلامة لسه على 20.
+    name: '7jtry4o-date-full-names',
+    shortId: '7jtry4o',
+    when: (c) => Number(c.calDay) === 20,
+    apply: (c) => ({
+      'customizations.calDay': 0,
+      'customizations.texts': { ...(c.texts || {}), '7000000000026': 'د/ كريم رمزي', '7000000000027': 'د/ شذى الشاعر' },
+    }),
+  },
 ];
 
 let done = false;
