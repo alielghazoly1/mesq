@@ -2607,6 +2607,36 @@ const FIXES = [
     when: (c, inv) => !(inv.guestExtras && inv.guestExtras.voice),
     apply: () => ({ 'guestExtras.voice': true }),
   },
+  {
+    // nseQJ0k (Ivory Swans) — بطلب المالك (2026-11-28): محمد ويارا، عربي (والإنجليزي بزرار جوه الدعوة —
+    // custom-invitations/nseQJ0k.js). التاريخ والساعة زي ما هما؛ المكان كلام عربي مؤقت لحد ما المالك يبعته.
+    // بيتعمل بس لو الدعوة لسه بأسامي البداية (Groom & Bride).
+    name: 'nseQJ0k-mohamed-yara',
+    shortId: 'nseQJ0k',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'ivory-swans'
+      && ['Groom', 'العريس'].includes(inv.groomName) && ['Bride', 'العروسة'].includes(inv.brideName),
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const d = new Date(inv.weddingDateTime);
+      const pad = (n) => String(n).padStart(2, '0');
+      const venueName = inv.venueName && !['Venue', 'القاعة'].includes(inv.venueName) ? inv.venueName : 'قاعة الاحتفال';
+      const venueCity = inv.venueCity && !['City', 'المدينة'].includes(inv.venueCity) ? inv.venueCity : 'مصر';
+      const data = await buildInvitationDataFromRequest({
+        templateId: 'ivory-swans', language: 'ar', occasionType: inv.occasionType || 'wedding',
+        hiddenSections: inv.hiddenSections || [], timeline: [], name: inv.name,
+        groomName: 'Mohamed', groomNameAr: 'محمد', brideName: 'Yara', brideNameAr: 'يارا',
+        venueName, venueCity, venueAddress: inv.venueAddress || '', venueMapQuery: '',
+        weddingDate: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+        weddingTime: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.templateId = 'ivory-swans';
+      set.language = 'ar';
+      return set;
+    },
+  },
 ];
 
 let done = false;
