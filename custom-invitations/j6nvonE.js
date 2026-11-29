@@ -1,3 +1,4 @@
+// (2026-11-29) ختم الفتحة: حرفين المالك أوضح وبارزين والبيضاوي اتنضف من بقايا القلب؛ صورة المكان = فندق ماريوت (venue.webp).
 // دعوة j6nvonE (قالب Ivory Swans) — حيان وفرح، الأربعاء 6/1/2027 الساعة 7:30 مساءً، فندق ماريوت عمّان. بطلب المالك (2026-11-28):
 //  • الفتحة = فتحة Mother of Pearl (ظرف الصدف بختم القلب → الفيونكة → الكارت — /templates/mother-of-pearl/open.mp4) فوق
 //    الدعوة؛ الضغطة بتشغّل الأغنية، وفي آخر الفيديو بندوس زرار فتح القالب نفسه (.popup-enter) فالطيور والنزول التلقائي
@@ -182,8 +183,8 @@ html.j6-en #j6Poem .j6-ptext{direction:ltr;font-family:'EB Garamond','Ovo',serif
 #j6Poem .j6-ptext p{margin:0}
 #j6Poem{opacity:0;transform:translateY(18px);transition:opacity 1.1s ease,transform 1.1s ease}
 #j6Poem.in{opacity:1;transform:none}
-/* صورة القاعة الافتراضية مش قاعتهم */
-[data-elem-id="iv5"]{display:none!important}
+/* صورة المكان = صورة فندق ماريوت اللي المالك بعتها (venue.webp — بتتحط في الصفحة من السيرفر، transform تحت)، كاملة من غير قص */
+#loc-section .loc-photo-wrap img[data-elem-id="iv5"]{aspect-ratio:900/1286;object-fit:cover;object-position:50% 50%;filter:none}
 </style>`;
 
 const NIGHT = `<section id="j6Night" aria-label="">
@@ -297,6 +298,10 @@ module.exports = {
     overrideImage: true,
     title: 'دعوة زفاف حيان وفرح 🤍',
     description: 'الأربعاء 6 يناير 2027 · 7:30 مساءً · فندق ماريوت عمّان',
+  },
+  transform(html) {
+    return html.replace('<img src="/templates/ivory-swans/venue-hall.webp" alt="قاعة القصر الكبير"',
+      () => `<img src="${A('venue.webp')}" data-original="${A('venue.webp')}" alt="فندق ماريوت عمّان"`);
   },
   render() {
     return { head: HEAD, bodyEnd: bodyEnd() };
