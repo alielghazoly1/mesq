@@ -149,6 +149,11 @@ html.j6-en .j6-names .j6-amp{width:100%;text-align:center}
 [data-elem-id="1779566247730000001"],[data-elem-id="1779566247730000001"] .tn-atom{overflow:visible!important}
 /* القوس في رسمة البجعتين مش في نص الصورة (مايل ناحية الشمال) — بنزقّها يمين لحد ما ييجي في نص الشاشة تحت الأسامي */
 [data-elem-id="1776948113983"]{translate:2.4% 0}
+/* آخر رسمة البجعتين: على الآيفون الماسك بتاع القالب ماكانش بيشتغل فكان بيبان خط رمادي تحتها — طبقة بلون القسم
+   بتخفي آخر الرسمة بالتدريج (من غير أي خط)، والرسمة مكبّرة شوية فمفيش شريط فاضي على الجنب */
+#wg-hero-swans-wrap{transform:scale(1.04);transform-origin:50% 0}
+#wg-hero-swans-wrap::after{content:'';position:absolute;left:-4px;right:-4px;bottom:-2px;height:24%;pointer-events:none;z-index:2;
+  background:linear-gradient(to bottom,rgba(249,230,212,0) 0,rgba(249,230,212,.75) 55%,#f9e6d4 82%)}
 /* خط عربي واحد في الدعوة كلها */
 html.j6-ar body :is(p,span,div,h1,h2,h3,h4,label,button,a,input,textarea,li,td,th):not(svg *):not(.gx-ic):not(.gx-mic){font-family:'Amiri','Times New Roman',serif!important}
 html.j6-ar #j6Lang button:not(.ar){font-family:'EB Garamond','Ovo',serif!important}
