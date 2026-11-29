@@ -2678,6 +2678,15 @@ const FIXES = [
     apply: () => ({ 'guestExtras.voice': false, 'guestExtras.photos': true }),
   },
   {
+    // nseQJ0k — المالك (2026-11-29): اسم العريس بالإنجليزي Mohammed (كان Mohamed) — اللي بيظهر في لوحة صاحب الدعوة
+    // وإشعارات الردود. الدعوة نفسها بالإنجليزي من custom-invitations/nseQJ0k.js.
+    name: 'nseQJ0k-mohammed-en',
+    shortId: 'nseQJ0k',
+    select: 'groomName customizations',
+    when: (c, inv) => inv.groomName === 'Mohamed',
+    apply: () => ({ groomName: 'Mohammed' }),
+  },
+  {
     // 7jtry4o (Royal Maroon — د/ كريم ود/ شذى) — بطلب المالك (2026-11-28): الفرح 6/1/2027. ميعاد الدعوة نفسه متسجّل صح
     // (الأربعاء 6 يناير 2027، 6 مساءً)، بس نتيجة الشهر كانت معلّمة على يوم 20 — ضغطة قديمة على رقم 20 في المحرر
     // (customizations.calDay). بترجع صفر فالعلامة تمشي مع يوم الفرح لوحدها (views/royal-maroon.html → CAL.day).

@@ -1,6 +1,6 @@
 // دعوة nseQJ0k (قالب Ivory Swans) — محمد ويارا. بطلب المالك (2026-11-28):
 //  • عربي (الافتراضي) وإنجليزي بزرار ع | EN فوق على اليمين — بيقلب الكلام في مكانه (الاختيار بيتفتكر، و?lang=en).
-//  • الأسامي بالعربي بخط المالك (صور محمد / يارا بلون القالب)، وبالإنجليزي Mohamed & Yara.
+//  • الأسامي بالعربي بخط المالك (صور محمد / يارا بلون القالب)، وبالإنجليزي Mohammed & Yara.
 //    محمد ويارا بنفس سُمك القلم (محمد كان أكبر وأتقل)، وبينهم "و" واضحة بخطين ذهبي على جنبها كفاصل.
 //  • أول صورتين من التلات صور المتعلّقة = صور المالك (الرسم المائي)، والتالتة زي ما هي لحد ما يبعت صورتها.
 //  • صورة المكان = رسمة البيت بالألوان المائية اللي المالك بعتها (كاملة من غير قص).
@@ -12,7 +12,9 @@
 //  • تحت تأكيد الحضور: الضيوف يرفعوا صور الفرح للعروسين (guest-extras.js — oneOffFix nseQJ0k-photos، كانت تهنئة صوتية
 //    والمالك طلب الصور مكانها) — بكلام الدعوة الفصحى، وبتتبني من جديد لما الضيف يغيّر اللغة.
 //  • الأرقام إنجليزي حتى في العربي. الأهل (المالك، 2026-11-29): والد العريس مصطفى عبد الحفيظ سليم، والد العروس هشام فاروق
-//    وافي — عائلة وافي وعائلة سليم.
+//    وافي — عائلة وافي وعائلة سليم. بعدها المالك: الأسامي ثنائي (مصطفى سليم / هشام وافي — Mustafa Selim / Hesham Wafi).
+//  • (2026-11-29) فقرات جدول اليوم بكلام المالك (عربي/إنجليزي)، وقسم "هدية العرسان" قبل تأكيد الحضور: زرار InstaPay
+//    بيفتح لينك المالك على طول + نسخ عنوان InstaPay.
 //  • (2026-11-29) من غير عصافير ولا ريش (طبقات القالب: عصافير الغلاف، عصافير وورق ورد الفتح، العصافير والورد اللي
 //    بيلفّوا في الصفحة) — مكانهم الفراشات والورق بتوعنا: بعد الفتح فراشات صغيرة بتطير في الصفحة وورق شجر صغير خالص
 //    بيتساقط على طول. رسمة أول الدعوة = الصورة اللي المالك رفعها من المحرر (زي ما هي). صورة العرسان (photo-3) في نص الصور
@@ -41,13 +43,16 @@ const DAYS = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
 
-// جدول اليوم (المالك): الأيقونات بالترتيب ده جنب الفقرات — استقبال/بوابة، كتب الكتاب/الكتاب والقلم، استراحة/الممر،
-// الغدا/الترابيزة، التصوير/المصوّر، التوديع/العربية
+// جدول اليوم (المالك): الأيقونات بالترتيب ده جنب الفقرات — الاستقبال/البوابة، دخول العروسين/الممر، عقد القران/الكتاب
+// والقلم، الضيافة/الترابيزة، التصوير/المصوّر، الختام/العربية
 const SCHEDULE = {
   times: ['1:30 – 2:00', '2:00 – 2:45', '2:45 – 3:00', '3:00 – 3:45', '3:45 – 4:45', '4:45 – 5:00'],
-  icons: ['gate', 'book', 'aisle', 'table', 'camera', 'car'],
+  icons: ['gate', 'aisle', 'book', 'table', 'camera', 'car'],
   venue: 'بيت يزد',
 };
+
+// هدية العرسان: لينك InstaPay بتاع المالك (بيفتح تطبيق InstaPay على الحساب على طول) — والعنوان من اللينك نفسه
+const GIFT = { link: 'https://ipn.eg/S/mohammed.selim/instapay/8KGyJF', ipa: 'mohammed.selim@instapay' };
 
 // نهاية الحفل (البداية من ميعاد الدعوة نفسه): 5:00 مساءً
 const END = { h: 17, m: 0 };
@@ -65,7 +70,7 @@ const TEXTS = {
     iv19: 'وهذه ليلتنا التي تملؤها السعادة والدفء، نتمنى أن تزيّنها وجوهكم وتكتمل فرحتنا بحضوركم،',
     iv20: 'لنلتقي على الفرح، ونشهد بداية عمرٍ جديد، تحيطه المحبة وتباركه الدعوات. 🤍',
     iv21: 'بمباركة أهلهما الكرام', iv22: 'عائلة وافي وعائلة سليم',
-    iv23: 'والد العريس', iv24: 'مصطفى عبد الحفيظ سليم', iv25: 'والد العروس', iv26: 'هشام فاروق وافي',
+    iv23: 'والد العريس', iv24: 'مصطفى سليم', iv25: 'والد العروس', iv26: 'هشام وافي',
     iv27: 'بقلوبٍ مفعمة بالفرح والامتنان، يتشرّف الأهل بدعوتكم لمشاركتهم هذا اليوم المبارك',
     iv28: 'مكان الحفل', iv41: 'الموقع على الخريطة', from: 'من', to: 'حتى', am: 'صباحًا', noon: 'ظهرًا', pm: 'مساءً',
     venueAlt: 'مكان الحفل',
@@ -74,7 +79,10 @@ const TEXTS = {
     rSubmit: 'تأكيد الحضور', rDoneTitle: 'تم تأكيد حضوركم', rDoneMsg: 'وصلنا ردّكم، شكراً لمشاركتنا فرحتنا 🤍',
     cal: 'Add to Calendar', calNote: 'مع تذكيرٍ قبل الحفل بساعة وبنصف ساعة',
     scTitle: 'جدول اليوم', scDate: 'السبت 12 ديسمبر 2026', city: 'الجيزة',
-    sc: ['استقبال الضيوف والترحيب', 'مراسم كتب الكتاب والإشهار', 'استراحة قصيرة', 'الغداء والضيافة', 'التصوير الرسمي مع الضيوف', 'توديع الضيوف وختام اليوم'],
+    gEye: 'هدية العرسان', gTitle: 'حضوركم أجمل هدية',
+    gSub: 'ولمن يرغب في مشاركتنا فرحتنا بهدية،\nيسعدنا استقبالها مباشرةً عبر InstaPay.',
+    gBtn: 'أرسل هديتك عبر InstaPay', gAddr: 'عنوان InstaPay', gCopy: 'نسخ', gCopied: 'تم النسخ ✓',
+    sc: ['استقبال الضيوف الكرام', 'موكب دخول العروسين', 'مراسم عقد القران المبارك', 'مأدبة الضيافة والكرم', 'التقاط الصور التذكارية', 'ختام الحفل وتوديع الضيوف'],
     calEv: 'حفل زفاف محمد ويارا', calTitle: 'احفظوا الموعد',
     calFile: 'تقويم الهاتف', calFileSub: 'سامسونج وأي تقويم على الهاتف — بتذكير قبل الحفل بساعة وبنصف ساعة',
     calFileDesk: 'ملف التقويم', calFileDeskSub: 'Outlook وتقويم Apple — بتذكير قبل الحفل بساعة وبنصف ساعة',
@@ -82,15 +90,15 @@ const TEXTS = {
     safari: 'لإضافة الموعد إلى تقويم الآيفون افتحوا الدعوة في Safari من زر •••', invite: 'الدعوة',
   },
   en: {
-    title: 'Mohamed & Yara | Wedding Invitation',
-    names: ['Mohamed', 'Yara'], amp: '&',
+    title: 'Mohammed & Yara | Wedding Invitation',
+    names: ['Mohammed', 'Yara'], amp: '&',
     cdTitle: 'The celebration begins.', cdLabels: ['Days', 'Hours', 'Minutes', 'Seconds'],
     iv12: 'SAVE THE DATE', iv14: 'Here', iv15: 'Starts', iv16: 'Forever',
     iv17: 'OUR WEDDING', iv18: 'The beginning of<br>our story',
     iv19: 'This is our night, full of joy and warmth — we hope your faces will grace it and complete our happiness,',
     iv20: 'as we gather in joy and witness the start of a new life, surrounded by love and blessed by your prayers. 🤍',
-    iv21: 'With the blessing of their families', iv22: 'The Wafy & Selim families',
-    iv23: 'Father of the groom', iv24: 'Mostafa Abdelhafiz Selim', iv25: 'Father of the bride', iv26: 'Hisham Farouk Wafy',
+    iv21: 'With the blessing of their families', iv22: 'The Wafi & Selim families',
+    iv23: 'Father of the groom', iv24: 'Mustafa Selim', iv25: 'Father of the bride', iv26: 'Hesham Wafi',
     iv27: 'With hearts full of joy and gratitude, the families are honoured to invite you to share this blessed day',
     iv28: 'THE VENUE', iv41: 'View on map', from: '', to: 'to', am: 'AM', noon: 'PM', pm: 'PM',
     venueAlt: 'The venue',
@@ -99,8 +107,11 @@ const TEXTS = {
     rSubmit: 'Confirm attendance', rDoneTitle: 'Your attendance is confirmed', rDoneMsg: 'Thank you — we received your reply and can’t wait to celebrate with you 🤍',
     cal: 'Add to Calendar', calNote: 'With reminders 1 hour and 30 minutes before',
     scTitle: 'Our Day', scDate: 'Saturday, 12 December 2026', city: 'Giza', venueEn: 'Beit Yazd',
-    sc: ['Welcoming the guests', 'Katb El-Kitab & announcement', 'A short break', 'Lunch & hospitality', 'Official photos with the guests', 'Farewell & close of the day'],
-    calEv: 'Mohamed & Yara’s Wedding', calTitle: 'Save the Date',
+    gEye: 'WEDDING GIFT', gTitle: 'Your presence is our gift',
+    gSub: 'Should you wish to honour us with a gift,\nyou can send it directly via InstaPay.',
+    gBtn: 'Send a gift via InstaPay', gAddr: 'InstaPay address', gCopy: 'Copy', gCopied: 'Copied ✓',
+    sc: ['Guest Arrival & Reception', 'Entrance of the Couple', 'Marriage Contract Ceremony', 'Hospitality & Banquet', 'Official Portraits & Photography', 'Farewell & Grand Departure'],
+    calEv: 'Mohammed & Yara’s Wedding', calTitle: 'Save the Date',
     calFile: 'Phone calendar', calFileSub: 'Samsung or any phone calendar — reminders 1 hour & 30 minutes before',
     calFileDesk: 'Calendar file', calFileDeskSub: 'Outlook & Apple Calendar — reminders 1 hour & 30 minutes before',
     calG: 'Google Calendar', calGSub: 'Opens with the event ready to save', cancel: 'Cancel',
@@ -261,6 +272,40 @@ html.ns-en #nsSched .ns-sc-l{font-family:'EB Garamond','Ovo',serif;font-size:cla
 #nsSched .ns-sc-b{position:absolute;pointer-events:none;animation:nsHover var(--h,3.6s) ease-in-out infinite alternate}
 #nsSched .ns-sc-b img{display:block;width:100%;height:auto;animation:nsFlap var(--f,.24s) ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#nsSched .ns-sc-b,#nsSched .ns-sc-b img{animation:none}#nsSched .ns-sc-row{opacity:1;transform:none;transition:none}}
+/* ===== هدية العرسان (قبل تأكيد الحضور) ===== */
+#nsGift{position:relative;background:#f9e6d4;padding:10px 20px 70px;text-align:center}
+#nsGift,#nsGift *{box-sizing:border-box}
+#nsGift .ns-g-card{position:relative;max-width:360px;margin:0 auto;padding:34px 24px 28px;background:linear-gradient(180deg,#fffdf8,#fbf3e6);border:1px solid rgba(201,173,122,.45);
+  border-radius:28px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 26px 52px -30px rgba(74,59,40,.55);opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
+#nsGift.in .ns-g-card{opacity:1;transform:none}
+#nsGift .ns-g-card::after{content:'';position:absolute;inset:7px;border:1px solid rgba(201,173,122,.28);border-radius:22px;pointer-events:none}
+#nsGift .ns-g-ic{display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin:0 auto 16px;border:1px solid rgba(201,173,122,.65);border-radius:50%;background:#f6ecda;color:#a8834c;
+  box-shadow:0 10px 20px -14px rgba(122,92,40,.7)}
+#nsGift .ns-g-ic svg{width:28px;height:28px}
+#nsGift .ns-g-eye{font-family:'Amiri',serif;font-size:15px;color:#b08a55}
+html.ns-en #nsGift .ns-g-eye{font-family:'EB Garamond','Ovo',serif;font-size:12px;letter-spacing:.3em}
+#nsGift .ns-g-ttl{margin-top:6px;font-family:'Amiri',serif;font-weight:700;font-size:27px;line-height:1.3;color:#4a3624}
+html.ns-en #nsGift .ns-g-ttl{font-family:'Alex Brush',cursive;font-weight:400;font-size:40px;line-height:1.15;color:#6b5738}
+#nsGift .ns-g-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 10px;color:#c9ad7a;font-size:13px}
+#nsGift .ns-g-orn i{display:block;width:40px;height:1px;background:linear-gradient(90deg,rgba(201,173,122,0),#c9ad7a)}
+#nsGift .ns-g-orn i+b+i{background:linear-gradient(90deg,#c9ad7a,rgba(201,173,122,0))}#nsGift .ns-g-orn b{font-weight:400}
+#nsGift .ns-g-sub{font-family:'Amiri',serif;font-size:16px;line-height:1.75;color:#7a6446;white-space:pre-line}
+html.ns-en #nsGift .ns-g-sub{font-family:'EB Garamond','Ovo',serif;font-size:16.5px;line-height:1.55}
+#nsGift .ns-g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:20px;padding:12px 20px;border-radius:999px;
+  background:linear-gradient(90deg,#c9a24f,#e5c88d);color:#3f3122;-webkit-text-fill-color:#3f3122;text-decoration:none;font-family:'Amiri',serif;font-weight:700;font-size:17px;
+  box-shadow:0 10px 22px -14px rgba(122,92,40,.7);-webkit-tap-highlight-color:transparent;transition:background .25s ease,transform .15s ease}
+#nsGift .ns-g-btn:link,#nsGift .ns-g-btn:visited{color:#3f3122;-webkit-text-fill-color:#3f3122}
+#nsGift .ns-g-btn svg{width:19px;height:19px;flex:none}
+@media (hover:hover){#nsGift .ns-g-btn:hover{background:linear-gradient(90deg,#bf9744,#dcbd7f)}}
+#nsGift .ns-g-btn:active{transform:scale(.98)}
+html.ns-en #nsGift .ns-g-btn{font-family:'EB Garamond','Ovo',serif;font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+#nsGift .ns-g-addr{display:flex;align-items:center;gap:10px;margin-top:14px;padding:8px 8px 8px 16px;border:1px solid #e6d5b4;border-radius:14px;background:#fffaf2;direction:ltr}
+#nsGift .ns-g-addr span{flex:1;min-width:0;text-align:left;font-family:'EB Garamond','Ovo',serif!important;font-size:16px;color:#4a3624;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nsGift .ns-g-copy{flex:none;border:1px solid #c9ad7a;background:#fffdf8;color:#8a6e4e;border-radius:999px;padding:6px 14px;font-family:'Amiri',serif;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ns-en #nsGift .ns-g-copy{font-family:'EB Garamond','Ovo',serif;letter-spacing:.06em}
+#nsGift .ns-g-copy.ok{background:#3f3122;border-color:#3f3122;color:#fffaf2}
+#nsGift .ns-g-lbl{margin-top:16px;font-family:'Amiri',serif;font-size:13.5px;color:#9a8158}
+html.ns-en #nsGift .ns-g-lbl{font-family:'EB Garamond','Ovo',serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
 /* ===== صور الضيوف (guest-extras): بألوان الدعوة — خلفية قسم تأكيد الحضور، كارت كريمي، زرار ذهبي زي "تأكيد الحضور" ===== */
 html .gx{--gx-ink:#4a3624;--gx-soft:#7a6446;--gx-paper:#f6efe2;--gx-card:#fffaf2;--gx-gold:#b89a63;--gx-gold2:#c9ad7a;--gx-line:rgba(74,54,36,.22)}
 html .gx{padding:6px 18px 78px}
@@ -308,6 +353,7 @@ function bodyEnd() {
     nm: { m: A('name-mohamed.webp'), y: A('name-yara.webp') },
     photos: { iv2: A('photo-1.webp'), iv3: A('photo-3.webp'), iv4: A('photo-2.webp') }, venue: A('venue.webp'),
     sc: { times: SCHEDULE.times, icons: SCHEDULE.icons.map((n) => A('ic-' + n + '.webp')), venue: SCHEDULE.venue },
+    gift: GIFT,
     b: SPRITES.b.map((n) => A(n + '.webp')), l: SPRITES.l.map((n) => A(n + '.webp')),
   }).replace(/</g, '\\u003c');
   return `<script>(function(){
@@ -327,6 +373,24 @@ var span=function(h,m,T){return '<span class="nw">'+clock(h,m,T,' ')+'</span>'};
 /* صور المالك في الصور المتعلّقة (صورة العرسان في النص)، ورسمة البيت مكان صورة المكان */
 Object.keys(K.photos).forEach(function(id){var im=by(id);if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.photos[id]);im.src=K.photos[id];im.loading='eager'}});
 (function(){var im=by('iv5');if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.venue);im.src=K.venue;im.removeAttribute('srcset')}})();
+
+/* هدية العرسان: قسم قبل تأكيد الحضور (بعد المكان) */
+(function(){if(document.getElementById('nsGift'))return;var loc=document.getElementById('loc-section');var rsvp=document.getElementById('mithaq-rsvp');
+ var host=rsvp||null;if(!loc&&!host)return;
+ var g=document.createElement('div');g.id='nsGift';
+ var gift='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.6"/><path d="M2.5 9h19v-2.4a1 1 0 0 0-1-1h-17a1 1 0 0 0-1 1z"/><path d="M12 5.6v14.9"/><path d="M12 5.6C10.4 3 7 2.6 6.5 4.6 6.1 6.2 9 6.4 12 5.6z"/><path d="M12 5.6c1.6-2.6 5-3 5.5-1 .4 1.6-2.5 1.8-5.5 1z"/></svg>';
+ var arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 15h3"/></svg>';
+ g.innerHTML='<div class="ns-g-card"><div class="ns-g-ic">'+gift+'</div><div class="ns-g-eye"></div><div class="ns-g-ttl"></div><div class="ns-g-orn"><i></i><b>❦</b><i></i></div>'
+  +'<div class="ns-g-sub"></div><a class="ns-g-btn" href="'+K.gift.link+'" target="_blank" rel="noopener">'+arrow+'<span></span></a>'
+  +'<div class="ns-g-lbl"></div><div class="ns-g-addr"><span>'+K.gift.ipa+'</span><button type="button" class="ns-g-copy"></button></div></div>';
+ if(host&&host.parentNode)host.parentNode.insertBefore(g,host);else loc.parentNode.insertBefore(g,loc.nextSibling);
+ var b=g.querySelector('.ns-g-copy');
+ b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var t=K.gift.ipa;
+  var done=function(){b.classList.add('ok');b.textContent=K.T[L].gCopied;setTimeout(function(){b.classList.remove('ok');b.textContent=K.T[L].gCopy},1800)};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb()});return}}catch(err){}
+  fb();function fb(){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+   try{document.execCommand('copy');done()}catch(err){}document.body.removeChild(ta)}});
+ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){g.classList.add('in');io.disconnect()}})},{threshold:.15});io.observe(g)}else g.classList.add('in')})();
 
 /* جدول اليوم تحت "وتباركه الدعوات" */
 (function(){var blk=$('#hf-section .hf-wedding-block');if(!blk||document.getElementById('nsSched'))return;
@@ -364,6 +428,8 @@ function apply(){var T=K.T[L];document.title=T.title;
  var vi=by('iv5');if(vi)vi.alt=T.venueAlt;
  // جدول اليوم + اسم المكان (بالإنجليزي في الإنجليزي لو المكان بيت يزد) والمدينة تحت الخريطة
  var VN=C.venueName||'';var enV=(L==='en'&&VN===K.sc.venue);var vName=enV?T.venueEn:VN;var vCity=enV?T.city:(C.venueCity||T.city);
+ var gf=document.getElementById('nsGift');if(gf){put($('.ns-g-eye',gf),T.gEye);put($('.ns-g-ttl',gf),T.gTitle);put($('.ns-g-sub',gf),T.gSub);put($('.ns-g-btn span',gf),T.gBtn);
+  put($('.ns-g-lbl',gf),T.gAddr);var cb2=$('.ns-g-copy',gf);if(cb2&&!cb2.classList.contains('ok'))put(cb2,T.gCopy);gf.dir=L==='ar'?'rtl':'ltr'}
  var sc=document.getElementById('nsSched');if(sc){put($('.ns-sc-ttl',sc),T.scTitle);put($('.ns-sc-date',sc),T.scDate);put($('.ns-sc-ven',sc),vName+' – '+vCity);
   $$('.ns-sc-l',sc).forEach(function(e,i){put(e,T.sc[i])})}
  if(enV)$$('.loc-hall-name, .loc-map-labels .name').forEach(function(e){put(e,vName)});else if(L==='ar'&&VN)$$('.loc-hall-name, .loc-map-labels .name').forEach(function(e){put(e,VN)});
