@@ -13,10 +13,10 @@
 //  • الأرقام إنجليزي حتى في العربي. الأهل مستخبيين لحد ما المالك يبعت الأسامي (كانوا أسامي القالب).
 //  • (2026-11-29) من غير عصافير ولا ريش (طبقات القالب: عصافير الغلاف، عصافير وورق ورد الفتح، العصافير والورد اللي
 //    بيلفّوا في الصفحة) — مكانهم الفراشات والورق بتوعنا: بعد الفتح فراشات صغيرة بتطير في الصفحة وورق شجر صغير خالص
-//    بيتساقط على طول. رسمة أول الدعوة = رسمة المالك من غير البجعتين (hero.webp). صورة العرسان (photo-3) في نص الصور
+//    بيتساقط على طول. رسمة أول الدعوة = الصورة اللي المالك رفعها من المحرر (زي ما هي). صورة العرسان (photo-3) في نص الصور
 //    المتعلّقة، والكلام تحتهم إنجليزي في اللغتين (Here · Starts · Forever)، وكذلك عنوان العدّاد وأيامه وساعاته.
-//    مربع التقويم بنفس شكل زرار "أضف الموعد" (كريمي بإطار ذهبي، ويوم الفرح دايرة بني). ختم المالك (بسم الله) بيتحط في
-//    الصفحة نفسها من السيرفر (transform تحت) — مابقاش يظهر الختم القديم الأول لحد ما الصورة تتبدّل.
+//    مربع التقويم بنفس شكل زرار "أضف الموعد" (كريمي بإطار ذهبي، ويوم الفرح دايرة بني). ختم المالك (بسم الله) وصورة
+//    أول الدعوة بتوعه بيتحطوا في الصفحة نفسها من السيرفر (transform تحت) — مابقاش يظهر القديم الأول لحد ما يتبدّلوا.
 // الصور في client/public/custom/nseQJ0k/. البيانات: oneOffFix nseQJ0k-mohamed-yara / nseQJ0k-dec12 / nseQJ0k-voice.
 const { asset } = require('./_asset');
 
@@ -402,21 +402,28 @@ module.exports = {
   render({ editMode } = {}) {
     return { head: HEAD, bodyEnd: bodyEnd() };
   },
-  // في الصفحة نفسها من السيرفر (مش تبديل بعد التحميل):
-  //  • رسمة أول الدعوة من غير البجعتين.
-  //  • ختم المالك (بسم الله — صورة متخزّنة في تخصيصات الدعوة) مكان ختم القالب، ومحمّل بدري — كان ساعات يظهر الختم القديم
-  //    الأول لحد ما التخصيصات تبدّله. في المحرر الختم بيتبدّل زي أي صورة.
+  // صور المالك من المحرر في الصفحة نفسها من السيرفر (مش تبديل بعد التحميل) — كانت ساعات تظهر صورة القالب القديمة
+  // الأول لحد ما التخصيصات تبدّلها: ختم الغلاف (بسم الله، ومحمّل بدري) وصورة أول الدعوة (البحر والقوس). في المحرر
+  // بيتبدّلوا زي أي صورة. لو المالك شال صورته، القالب بيرجع زي ما هو.
   transform(html, { editMode } = {}) {
-    let out = html.replace('<img src="/templates/ivory-swans/hero-swans.webp"', () => `<img src="${A('hero.webp')}"`);
-    if (!editMode) {
-      // الرابط في بيانات التخصيصات (JSON جوه الصفحة) — ممكن يبقى بشرطة مائلة مهرّبة (\/)
-      const m = /"1773847037346":"(https:(?:\\?\/){2}res\.cloudinary\.com\\?\/[^"\\]*(?:\\\/[^"\\]*)*)"/.exec(out);
-      if (m) {
-        const url = m[1].replace(/\\\//g, '/').replace(/[<>"'\\]/g, '');
-        out = out.replace('data-original="/templates/ivory-swans/logo.webp" src="/templates/ivory-swans/logo.webp"', () => `data-original="${url}" src="${url}" fetchpriority="high"`);
-        out = out.replace(/<\/head>/i, () => `<link rel="preload" as="image" href="${url}" fetchpriority="high"></head>`);
-      }
+    let out = html;
+    if (editMode) return out;
+    // رابط صورة المالك لعنصر معيّن من بيانات التخصيصات (JSON جوه الصفحة؛ الشرطة المائلة ممكن تبقى مهرّبة \/)
+    const owned = (id) => {
+      const key = `"${id}":"`;
+      const i = out.indexOf(key);
+      if (i < 0) return '';
+      const j = out.indexOf('"', i + key.length);
+      const url = out.slice(i + key.length, j).split('\\/').join('/');
+      return /^https:\/\/res\.cloudinary\.com\/[^\s<>"'\\]+$/.test(url) ? url : '';
+    };
+    const seal = owned('1773847037346');
+    if (seal) {
+      out = out.replace('data-original="/templates/ivory-swans/logo.webp" src="/templates/ivory-swans/logo.webp"', () => `data-original="${seal}" src="${seal}" fetchpriority="high"`);
+      out = out.replace(/<\/head>/i, () => `<link rel="preload" as="image" href="${seal}" fetchpriority="high"></head>`);
     }
+    const hero = owned('1776948113983');
+    if (hero) out = out.replace('<img src="/templates/ivory-swans/hero-swans.webp"', () => `<img src="${hero}"`);
     return out;
   },
 };
