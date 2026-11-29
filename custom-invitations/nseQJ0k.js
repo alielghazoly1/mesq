@@ -191,13 +191,15 @@ html.ns-en #fb-section,html.ns-en #loc-section,html.ns-en #std-section .std-sub,
 .ns-calw{display:flex;flex-direction:column;align-items:center;margin-top:24px;opacity:0;transform:translateY(12px);transition:opacity 1s ease 1.3s,transform 1s ease 1.3s}
 #std-section.std-inview .ns-calw{opacity:1;transform:none}
 .ns-cal{display:inline-flex;align-items:center;justify-content:center;gap:11px;box-sizing:border-box;min-height:48px;padding:12px 28px;border-radius:999px;
-  border:1px solid #c9ad7a;background:linear-gradient(180deg,#fffdf8,#f6eedd);color:#9a7b4f;text-decoration:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
+  border:0;background:linear-gradient(90deg,#c9a24f,#e5c88d);color:#3f3122;-webkit-text-fill-color:#3f3122;text-decoration:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
   font-family:'EB Garamond','Ovo',serif;font-weight:600;font-size:13.5px;letter-spacing:.2em;text-transform:uppercase;line-height:1.2;direction:ltr;
-  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 18px -10px rgba(74,59,40,.45);transition:background .25s ease,color .25s ease,border-color .25s ease,transform .15s ease}
+  box-shadow:0 10px 22px -14px rgba(122,92,40,.7);transition:background .25s ease,transform .15s ease}
+/* نفس الزرار الدهبي بتاع "تأكيد الحضور" و"أضيفوا صوركم" — والكلام بني غامق في كل الحالات (مش لون اللينكات) */
+.ns-cal:link,.ns-cal:visited,.ns-cal:active,.ns-cal:focus{color:#3f3122;-webkit-text-fill-color:#3f3122}
 /* الزرار مكتوب إنجليزي في اللغتين — بخط القالب الإنجليزي حتى في العربي */
 html.ns-ar .ns-cal,html.ns-ar .ns-cal span{font-family:'EB Garamond','Ovo',serif!important}
-.ns-cal svg{width:18px;height:18px;flex:none;color:#b89a63;transition:color .25s ease}
-@media (hover:hover){.ns-cal:hover{background:#c9ad7a;color:#fffdf8;border-color:#c9ad7a}.ns-cal:hover svg{color:#fffdf8}}
+.ns-cal svg{width:18px;height:18px;flex:none;color:#3f3122}
+@media (hover:hover){.ns-cal:hover{background:linear-gradient(90deg,#bf9744,#dcbd7f)}}
 .ns-cal:focus-visible{outline:2px solid #c9ad7a;outline-offset:3px}
 .ns-cal:active{transform:scale(.97)}
 .ns-cal-note{margin:11px 0 0;font-family:'Amiri',serif;font-size:14.5px;color:#9a8158}
@@ -248,7 +250,9 @@ html.ns-en #nsSched .ns-sc-sub{font-family:'EB Garamond','Ovo',serif;font-size:c
 #nsSched .ns-sc-ic img{display:block;max-width:100%;max-height:clamp(40px,12vw,50px);width:auto;height:auto}
 #nsSched .ns-sc-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;direction:rtl}
 html.ns-en #nsSched .ns-sc-tx{direction:ltr}
-#nsSched .ns-sc-t{font-family:'Ovo','EB Garamond',serif!important;font-weight:400;font-size:clamp(14.5px,4vw,17px);letter-spacing:.06em;color:#9a7b4f;direction:ltr;unicode-bidi:isolate;line-height:1.3}
+/* في العربي الميعاد بيتقري من اليمين (1:30 على اليمين و2:00 على الشمال)، وفي الإنجليزي من الشمال */
+#nsSched .ns-sc-t{font-family:'Ovo','EB Garamond',serif!important;font-weight:400;font-size:clamp(14.5px,4vw,17px);letter-spacing:.06em;color:#9a7b4f;direction:rtl;unicode-bidi:isolate;line-height:1.3}
+html.ns-en #nsSched .ns-sc-t{direction:ltr}
 #nsSched .ns-sc-l{font-family:'Amiri',serif;font-size:clamp(14px,3.9vw,16px);line-height:1.35;color:#4a3624}
 html.ns-en #nsSched .ns-sc-l{font-family:'EB Garamond','Ovo',serif;font-size:clamp(14px,3.9vw,16px)}
 /* فراشاتنا مكان المرسومة — بترفرف وتتهادى */
