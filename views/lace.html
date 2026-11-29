@@ -95,6 +95,8 @@ body{background:hsl(var(--background))}
 .lc-gift-btn span{color:inherit;letter-spacing:.14em}
 html.ar .lc-gift-btn span{font-size:14px;font-weight:600}
 .lc-gift-btn:not([href]){opacity:.55}
+.lc-gift-btn.lc-g-demo{opacity:1}
+[data-elem-id="lc72"]{text-wrap:balance}
 .lc-gift-hint{margin-top:12px;max-width:300px;font:400 12px/1.6 'Noto Naskh Arabic',Inter,sans-serif;color:hsl(var(--foreground)/.7);direction:rtl}
 /* ===== النسخة العربي ===== */
 html.ar .font-display{font-family:'Amiri','Times New Roman',serif}
@@ -297,6 +299,9 @@ html.ar .relative.left-1\/2.-translate-x-1\/2{left:auto;right:50%;transform:tran
       'Should you wish to give a gift, you can send it directly via InstaPay.', 'ولمن يرغب في تقديم هدية، يمكنه إرسالها مباشرةً عبر InstaPay.',
       'ولمن يرغب في تقديم هدية، يمكنه إرسالها مباشرةً عبر InstaPay'];
     var DEF73 = ['IBAN IT60 X054 2811 1010 0000 0123 456', 'IBAN EG00 0000 0000 0000 0000 0000 000'];
+    // معاينة التصميم في معرض القوالب (/preview-sample — مفيش دعوة محفوظة ولا لينك): الزرار بيبان بشكله الكامل
+    // عشان اللي بيتفرّج يشوف إن الهدية بزرار InstaPay (الضغط عليه مابيعملش حاجة)
+    var SAMPLE = !EDIT && !C.shortId;
     var isDef = function (el, list) { return !!el && list.indexOf((el.textContent || '').replace(/\s+/g, ' ').trim()) !== -1; };
     // InstaPay بس: https على ipn.eg أو instapay.eg (زي صفحة الدفع في الموقع)
     function valid(u) {
@@ -313,11 +318,12 @@ html.ar .relative.left-1\/2.-translate-x-1\/2{left:auto;right:50%;transform:tran
       if (url) { if (btn.getAttribute('href') !== url) btn.setAttribute('href', url); }
       else btn.removeAttribute('href');
       // للضيوف: من غير لينك مفيش زرار، والجملة الافتراضية ورقم الحساب التجريبي بيستخبّوا (كلام صاحب الدعوة بيفضل)
-      btn.classList.toggle('lc-g-off', !url && !EDIT);
+      btn.classList.toggle('lc-g-off', !url && !EDIT && !SAMPLE);
+      btn.classList.toggle('lc-g-demo', !url && SAMPLE);
       // صاحب الدعوة كاتب بيانات حسابه بنفسه في سطر الحساب (دعوات قبل InstaPay) ومن غير لينك: الجملة الافتراضية بتتكلم عن التحويل البنكي
       var ownBank = !!t73 && !isDef(t73, DEF73) && !!(t73.textContent || '').trim();
       if (t72 && isDef(t72, DEF72)) {
-        var want = url || EDIT ? NEW72 : (ownBank ? OLD72 : '');
+        var want = url || EDIT || SAMPLE ? NEW72 : (ownBank ? OLD72 : '');
         if (want) { if (t72.textContent !== want) t72.textContent = want; t72.classList.remove('lc-g-off'); }
         else t72.classList.add('lc-g-off');
       } else if (t72) t72.classList.remove('lc-g-off');
