@@ -11,7 +11,8 @@
 //    (ملف .ics) أو تقويم جوجل. ملف الموعد (/i/nseQJ0k/calendar.ics?e=ar|en) فيه تنبيه قبلها بساعة وقبلها بنص ساعة.
 //  • تحت تأكيد الحضور: الضيوف يرفعوا صور الفرح للعروسين (guest-extras.js — oneOffFix nseQJ0k-photos، كانت تهنئة صوتية
 //    والمالك طلب الصور مكانها) — بكلام الدعوة الفصحى، وبتتبني من جديد لما الضيف يغيّر اللغة.
-//  • الأرقام إنجليزي حتى في العربي. الأهل مستخبيين لحد ما المالك يبعت الأسامي (كانوا أسامي القالب).
+//  • الأرقام إنجليزي حتى في العربي. الأهل (المالك، 2026-11-29): والد العريس مصطفى عبد الحفيظ سليم، والد العروس هشام فاروق
+//    وافي — عائلة وافي وعائلة سليم.
 //  • (2026-11-29) من غير عصافير ولا ريش (طبقات القالب: عصافير الغلاف، عصافير وورق ورد الفتح، العصافير والورد اللي
 //    بيلفّوا في الصفحة) — مكانهم الفراشات والورق بتوعنا: بعد الفتح فراشات صغيرة بتطير في الصفحة وورق شجر صغير خالص
 //    بيتساقط على طول. رسمة أول الدعوة = الصورة اللي المالك رفعها من المحرر (زي ما هي). صورة العرسان (photo-3) في نص الصور
@@ -61,6 +62,9 @@ const TEXTS = {
     iv17: 'حفل زفافنا', iv18: 'بداية أجمل<br>حكاية',
     iv19: 'وهذه ليلتنا التي تملؤها السعادة والدفء، نتمنى أن تزيّنها وجوهكم وتكتمل فرحتنا بحضوركم،',
     iv20: 'لنلتقي على الفرح، ونشهد بداية عمرٍ جديد، تحيطه المحبة وتباركه الدعوات. 🤍',
+    iv21: 'بمباركة أهلهما الكرام', iv22: 'عائلة وافي وعائلة سليم',
+    iv23: 'والد العريس', iv24: 'مصطفى عبد الحفيظ سليم', iv25: 'والد العروس', iv26: 'هشام فاروق وافي',
+    iv27: 'بقلوبٍ مفعمة بالفرح والامتنان، يتشرّف الأهل بدعوتكم لمشاركتهم هذا اليوم المبارك',
     iv28: 'مكان الحفل', iv41: 'الموقع على الخريطة', from: 'من', to: 'حتى', am: 'صباحًا', noon: 'ظهرًا', pm: 'مساءً',
     venueAlt: 'مكان الحفل',
     rEyebrow: 'تأكيد الحضور', rTitle: 'يسعدنا تأكيد حضوركم', rIntro: 'نرجو كتابة الاسم وتأكيد الحضور',
@@ -83,6 +87,9 @@ const TEXTS = {
     iv17: 'OUR WEDDING', iv18: 'The beginning of<br>our story',
     iv19: 'This is our night, full of joy and warmth — we hope your faces will grace it and complete our happiness,',
     iv20: 'as we gather in joy and witness the start of a new life, surrounded by love and blessed by your prayers. 🤍',
+    iv21: 'With the blessing of their families', iv22: 'The Wafy & Selim families',
+    iv23: 'Father of the groom', iv24: 'Mostafa Abdelhafiz Selim', iv25: 'Father of the bride', iv26: 'Hisham Farouk Wafy',
+    iv27: 'With hearts full of joy and gratitude, the families are honoured to invite you to share this blessed day',
     iv28: 'THE VENUE', iv41: 'View on map', from: '', to: 'to', am: 'AM', noon: 'PM', pm: 'PM',
     venueAlt: 'The venue',
     rEyebrow: 'RSVP', rTitle: 'Kindly confirm your attendance', rIntro: 'Please write your name and let us know if you can join us',
@@ -176,8 +183,6 @@ html.ns-ar #countdownContainer .number,html.ns-ar #countdownContainer .label{fon
 html.ns-ar body :is(p,span,div,h1,h2,h3,h4,label,button,a,input,textarea,li,b,small):not(svg *){font-family:'Amiri','Times New Roman',serif!important}
 html.ns-ar #nsLang button:not(.ar){font-family:'EB Garamond','Ovo',serif!important}
 html.ns-en #fb-section,html.ns-en #loc-section,html.ns-en #std-section .std-sub,html.ns-en .ns-calw,html.ns-en #hf-section .hf-wedding-block{direction:ltr}
-/* الأهل: لحد ما المالك يبعت الأسامي */
-#fb-section{display:none!important}
 /* ===== سطر الميعاد تحت مربع "احفظ الموعد": التاريخ وتحته الساعة ===== */
 #std-section .std-sub{line-height:1.7}
 #std-section .std-sub .ns-time{display:block;font-size:.92em;color:#8a6e4e;letter-spacing:.01em}
@@ -252,8 +257,28 @@ html.ns-en #nsSched .ns-sc-l{font-family:'EB Garamond','Ovo',serif;font-size:cla
 @media (prefers-reduced-motion:reduce){#nsSched .ns-sc-b,#nsSched .ns-sc-b img{animation:none}#nsSched .ns-sc-row{opacity:1;transform:none;transition:none}}
 /* ===== صور الضيوف (guest-extras): بألوان الدعوة — خلفية قسم تأكيد الحضور، كارت كريمي، زرار ذهبي زي "تأكيد الحضور" ===== */
 html .gx{--gx-ink:#4a3624;--gx-soft:#7a6446;--gx-paper:#f6efe2;--gx-card:#fffaf2;--gx-gold:#b89a63;--gx-gold2:#c9ad7a;--gx-line:rgba(74,54,36,.22)}
-html .gx .gx-card{border-radius:20px}
-html .gx .gx-btn{border-radius:999px;background:linear-gradient(90deg,#c9a24f,#e5c88d);color:#3f3122;box-shadow:0 10px 22px -14px rgba(122,92,40,.7)}
+html .gx{padding:6px 18px 78px}
+html .gx .gx-orn{margin-bottom:28px;color:#c9ad7a}
+html .gx .gx-photos{max-width:360px;padding:34px 24px 26px;background:linear-gradient(180deg,#fffdf8,#fbf3e6);border:1px solid rgba(201,173,122,.45);border-radius:28px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 26px 52px -30px rgba(74,59,40,.55)}
+/* بدل الإطار الداخلي المربّع: أيقونة ألبوم صغيرة في دايرة ذهبي فوق الكارت */
+html .gx .gx-photos::before{content:'';position:static;inset:auto;display:block;width:60px;height:60px;margin:0 auto 16px;border:1px solid rgba(201,173,122,.65);border-radius:50%;
+  background:#f6ecda url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8834c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='2.6'/%3E%3Ccircle cx='9' cy='9.6' r='1.7'/%3E%3Cpath d='M20.5 15.2l-4.6-4.4-7.9 8.7'/%3E%3C/svg%3E") center/27px no-repeat;
+  box-shadow:0 10px 20px -14px rgba(122,92,40,.7)}
+html .gx .gx-eyebrow{color:#b08a55}
+html .gx .gx-title{margin-top:8px;color:#4a3624;-webkit-text-stroke:0}
+html .gx[dir="rtl"] .gx-title{font-size:28px;line-height:1.3}
+html.ns-en .gx .gx-title{font-family:'Alex Brush',cursive!important;font-weight:400;font-size:44px;line-height:1.1}
+html .gx .gx-sub{color:#7a6446}
+html.ns-en .gx .gx-sub{font-family:'EB Garamond','Ovo',serif;font-style:normal;font-size:16.5px;line-height:1.5}
+html .gx .gx-photos .gx-field{margin-top:24px}
+html .gx .gx-photos .gx-label{color:#9a8158;margin-bottom:8px}
+html .gx .gx-photos .gx-input{height:48px;padding:0 16px;border:1px solid #e6d5b4;border-radius:14px;background:#fffaf2;color:#4a3624;font-size:16px}
+html .gx .gx-photos .gx-input:focus{border-color:#c9ad7a;box-shadow:0 0 0 3px rgba(201,173,122,.2)}
+html .gx .gx-photos .gx-input::placeholder{font-style:normal;color:rgba(122,100,70,.55)}
+html .gx .gx-btn{height:52px;margin-top:18px;border-radius:999px;background:linear-gradient(90deg,#c9a24f,#e5c88d);color:#3f3122;box-shadow:0 10px 22px -14px rgba(122,92,40,.7)}
+html.ns-en .gx .gx-btn{font-family:'EB Garamond','Ovo',serif;letter-spacing:.2em}
+html .gx .gx-photos .gx-note{font-size:13.5px;color:#9a8158}
 @media (hover:hover){html .gx .gx-btn:hover{background:linear-gradient(90deg,#bf9744,#dcbd7f)}}
 html .gx .gx-btn:focus-visible{outline:2px solid #c9ad7a;outline-offset:3px;background:linear-gradient(90deg,#c9a24f,#e5c88d)}
 /* ===== صورة المكان: رسمة البيت كاملة (عرضية) ===== */
@@ -329,7 +354,7 @@ function apply(){var T=K.T[L];document.title=T.title;
  // العدّاد والكلام تحت الصور المتعلّقة إنجليزي في اللغتين (طلب المالك)
  var E=K.T.en;put(atom('1771277026942000001'),E.cdTitle);$$('#countdownContainer .label').forEach(function(e,i){put(e,E.cdLabels[i])});
  ['iv14','iv15','iv16'].forEach(function(k){put(by(k),E[k])});
- ['iv12','iv17','iv19','iv20','iv28','iv41'].forEach(function(k){put(by(k),T[k])});put(by('iv18'),T.iv18,true);
+ ['iv12','iv17','iv19','iv20','iv21','iv22','iv23','iv24','iv25','iv26','iv27','iv28','iv41'].forEach(function(k){put(by(k),T[k])});put(by('iv18'),T.iv18,true);
  var vi=by('iv5');if(vi)vi.alt=T.venueAlt;
  // جدول اليوم + اسم المكان (بالإنجليزي في الإنجليزي لو المكان بيت يزد) والمدينة تحت الخريطة
  var VN=C.venueName||'';var enV=(L==='en'&&VN===K.sc.venue);var vName=enV?T.venueEn:VN;var vCity=enV?T.city:(C.venueCity||T.city);
