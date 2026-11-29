@@ -15,6 +15,8 @@
 //    وافي — عائلة وافي وعائلة سليم. بعدها المالك: الأسامي ثنائي (مصطفى سليم / هشام وافي — Mustafa Selim / Hesham Wafi).
 //  • (2026-11-29) فقرات جدول اليوم بكلام المالك (عربي/إنجليزي) بنفس المواعيد والترتيب الأولاني، وقسم "هدية العرسان" قبل
 //    تأكيد الحضور: العنوان وزرار InstaPay بس (بيفتح لينك المالك على طول).
+//  • بعدها: الجدول بميعاد واحد لكل فقرة (دخول العروسين 2:00 وعقد القران 2:15)، رسالة الهدية بكلام المالك فوق InstaPay،
+//    وزرار "تحويل بنكي" بيفتح لوحة ببيانات الحساب وكل سطر جنبه نسخ؛ الأهل: عائلة سليم وعائلة وافي، وجملة الأهل بكلامه.
 //  • (2026-11-29) من غير عصافير ولا ريش (طبقات القالب: عصافير الغلاف، عصافير وورق ورد الفتح، العصافير والورد اللي
 //    بيلفّوا في الصفحة) — مكانهم الفراشات والورق بتوعنا: بعد الفتح فراشات صغيرة بتطير في الصفحة وورق شجر صغير خالص
 //    بيتساقط على طول. رسمة أول الدعوة = الصورة اللي المالك رفعها من المحرر (زي ما هي). صورة العرسان (photo-3) في نص الصور
@@ -46,13 +48,18 @@ const DAYS = {
 // جدول اليوم (المالك): المواعيد والترتيب زي أول جدول بعته بالظبط، والفقرات بكلامه الجديد كل واحدة مكان اللي بمعناها —
 // الاستقبال/البوابة، عقد القران/الكتاب والقلم، دخول العروسين/الممر (مكان الاستراحة)، الضيافة/الترابيزة، التصوير/المصوّر، الختام/العربية
 const SCHEDULE = {
-  times: ['1:30 – 2:00', '2:00 – 2:45', '2:45 – 3:00', '3:00 – 3:45', '3:45 – 4:45', '4:45 – 5:00'],
-  icons: ['gate', 'book', 'aisle', 'table', 'camera', 'car'],
+  // المالك (2026-11-29، بعدها): ميعاد واحد لكل فقرة (البداية بس)، ودخول العروسين قبل عقد القران (2:15)
+  times: ['1:30', '2:00', '2:15', '3:00', '3:45', '4:45'],
+  icons: ['gate', 'aisle', 'book', 'table', 'camera', 'car'],
   venue: 'بيت يزد',
 };
 
 // هدية العرسان: لينك InstaPay بتاع المالك (بيفتح تطبيق InstaPay على الحساب على طول) — والعنوان من اللينك نفسه
-const GIFT = { link: 'https://ipn.eg/S/mohammed.selim/instapay/8KGyJF', ipa: 'mohammed.selim@instapay' };
+const GIFT = {
+  link: 'https://ipn.eg/S/mohammed.selim/instapay/8KGyJF', ipa: 'mohammed.selim@instapay',
+  // تحويل بنكي (المالك) — بيظهر في لوحة لما الضيف يدوس "تحويل بنكي"، وكل سطر جنبه "نسخ"
+  bank: ['First Abu Dhabi Bank PJSC', 'MOHAMMED MUSTAFA SELIM', 'AE700359356496182023002', 'NBADAEAAXXX', 'AED'],
+};
 
 // نهاية الحفل (البداية من ميعاد الدعوة نفسه): 5:00 مساءً
 const END = { h: 17, m: 0 };
@@ -69,9 +76,9 @@ const TEXTS = {
     iv17: 'حفل زفافنا', iv18: 'بداية أجمل<br>حكاية',
     iv19: 'وهذه ليلتنا التي تملؤها السعادة والدفء، نتمنى أن تزيّنها وجوهكم وتكتمل فرحتنا بحضوركم،',
     iv20: 'لنلتقي على الفرح، ونشهد بداية عمرٍ جديد، تحيطه المحبة وتباركه الدعوات. 🤍',
-    iv21: 'بمباركة أهلهما الكرام', iv22: 'عائلة وافي وعائلة سليم',
+    iv21: 'بمباركة أهلهما الكرام', iv22: 'عائلة سليم وعائلة وافي',
     iv23: 'والد العريس', iv24: 'مصطفى سليم', iv25: 'والد العروس', iv26: 'هشام وافي',
-    iv27: 'بقلوبٍ مفعمة بالفرح والامتنان، يتشرّف الأهل بدعوتكم لمشاركتهم هذا اليوم المبارك',
+    iv27: 'بمباركة الأهل في عائلة سليم وعائلة وافي، يسعدنا ويشرفنا حضوركم ومشاركتنا فرحة هذا اليوم الغالي، ودعواتكم الصادقة التي تزيد يومنا بركةً وسروراً',
     iv28: 'مكان الحفل', iv41: 'الموقع على الخريطة', from: 'من', to: 'حتى', am: 'صباحًا', noon: 'ظهرًا', pm: 'مساءً',
     venueAlt: 'مكان الحفل',
     rEyebrow: 'تأكيد الحضور', rTitle: 'يسعدنا تأكيد حضوركم', rIntro: 'نرجو كتابة الاسم وتأكيد الحضور',
@@ -80,9 +87,11 @@ const TEXTS = {
     cal: 'Add to Calendar', calNote: 'مع تذكيرٍ قبل الحفل بساعة وبنصف ساعة',
     scTitle: 'جدول اليوم', scDate: 'السبت 12 ديسمبر 2026', city: 'الجيزة',
     gEye: 'هدية العرسان', gTitle: 'حضوركم أجمل هدية',
-    gSub: 'ولمن يرغب في مشاركتنا فرحتنا بهدية،\nيسعدنا استقبالها مباشرةً عبر InstaPay.',
+    gMsg: 'أغلى ما نملكه في هذا اليوم هو دفء حضوركم ودعواتكم الصادقة التي تكتمل بها سعادتنا.\nوإذا أحببتم إرسال هدية لنا في مستهل حياتنا، يسعدنا استقبالها بكل امتنان.',
+    gBank: 'تحويل بنكي', gBankTitle: 'بيانات الحساب البنكي', gClose: 'إغلاق',
+    bk: ['البنك', 'الاسم', 'IBAN', 'SWIFT', 'العملة'],
     gBtn: 'أرسل هديتك عبر InstaPay', gAddr: 'عنوان InstaPay', gCopy: 'نسخ', gCopied: 'تم النسخ ✓',
-    sc: ['استقبال الضيوف الكرام', 'مراسم عقد القران المبارك', 'موكب دخول العروسين', 'مأدبة الضيافة والكرم', 'التقاط الصور التذكارية', 'ختام الحفل وتوديع الضيوف'],
+    sc: ['استقبال الضيوف الكرام', 'موكب دخول العروسين', 'مراسم عقد القران المبارك', 'مأدبة الضيافة والكرم', 'التقاط الصور التذكارية', 'ختام الحفل وتوديع الضيوف'],
     calEv: 'حفل زفاف محمد ويارا', calTitle: 'احفظوا الموعد',
     calFile: 'تقويم الهاتف', calFileSub: 'سامسونج وأي تقويم على الهاتف — بتذكير قبل الحفل بساعة وبنصف ساعة',
     calFileDesk: 'ملف التقويم', calFileDeskSub: 'Outlook وتقويم Apple — بتذكير قبل الحفل بساعة وبنصف ساعة',
@@ -97,9 +106,9 @@ const TEXTS = {
     iv17: 'OUR WEDDING', iv18: 'The beginning of<br>our story',
     iv19: 'This is our night, full of joy and warmth — we hope your faces will grace it and complete our happiness,',
     iv20: 'as we gather in joy and witness the start of a new life, surrounded by love and blessed by your prayers. 🤍',
-    iv21: 'With the blessing of their families', iv22: 'The Wafi & Selim families',
+    iv21: 'With the blessing of their families', iv22: 'The Selim & Wafi families',
     iv23: 'Father of the groom', iv24: 'Mustafa Selim', iv25: 'Father of the bride', iv26: 'Hesham Wafi',
-    iv27: 'With hearts full of joy and gratitude, the families are honoured to invite you to share this blessed day',
+    iv27: 'With the blessing of the Selim and Wafi families, we are delighted and honoured by your presence and by sharing the joy of this precious day — and by your heartfelt prayers that fill our day with blessings and happiness.',
     iv28: 'THE VENUE', iv41: 'View on map', from: '', to: 'to', am: 'AM', noon: 'PM', pm: 'PM',
     venueAlt: 'The venue',
     rEyebrow: 'RSVP', rTitle: 'Kindly confirm your attendance', rIntro: 'Please write your name and let us know if you can join us',
@@ -108,9 +117,11 @@ const TEXTS = {
     cal: 'Add to Calendar', calNote: 'With reminders 1 hour and 30 minutes before',
     scTitle: 'Our Day', scDate: 'Saturday, 12 December 2026', city: 'Giza', venueEn: 'Beit Yazd',
     gEye: 'WEDDING GIFT', gTitle: 'Your presence is our gift',
-    gSub: 'Should you wish to honour us with a gift,\nyou can send it directly via InstaPay.',
+    gMsg: 'The most precious thing we have on this day is the warmth of your presence and your heartfelt prayers, which complete our happiness.\nShould you wish to send us a gift as we begin our life together, we will receive it with deep gratitude.',
+    gBank: 'Bank transfer', gBankTitle: 'Bank account details', gClose: 'Close',
+    bk: ['Bank', 'Name', 'IBAN', 'SWIFT', 'Currency'],
     gBtn: 'Send a gift via InstaPay', gAddr: 'InstaPay address', gCopy: 'Copy', gCopied: 'Copied ✓',
-    sc: ['Guest Arrival & Reception', 'Marriage Contract Ceremony', 'Entrance of the Couple', 'Hospitality & Banquet', 'Official Portraits & Photography', 'Farewell & Grand Departure'],
+    sc: ['Guest Arrival & Reception', 'Entrance of the Couple', 'Marriage Contract Ceremony', 'Hospitality & Banquet', 'Official Portraits & Photography', 'Farewell & Grand Departure'],
     calEv: 'Mohammed & Yara’s Wedding', calTitle: 'Save the Date',
     calFile: 'Phone calendar', calFileSub: 'Samsung or any phone calendar — reminders 1 hour & 30 minutes before',
     calFileDesk: 'Calendar file', calFileDeskSub: 'Outlook & Apple Calendar — reminders 1 hour & 30 minutes before',
@@ -304,6 +315,34 @@ html.ns-en #nsGift .ns-g-btn{font-family:'EB Garamond','Ovo',serif;font-weight:6
 #nsGift .ns-g-copy{flex:none;border:1px solid #c9ad7a;background:#fffdf8;color:#8a6e4e;border-radius:999px;padding:6px 14px;font-family:'Amiri',serif;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.ns-en #nsGift .ns-g-copy{font-family:'EB Garamond','Ovo',serif;letter-spacing:.06em}
 #nsGift .ns-g-copy.ok{background:#3f3122;border-color:#3f3122;color:#fffaf2}
+#nsGift .ns-g-msg{font-family:'Amiri',serif;font-size:17px;line-height:1.85;color:#4a3624;white-space:pre-line}
+html.ns-en #nsGift .ns-g-msg{font-family:'EB Garamond','Ovo',serif;font-size:17px;line-height:1.55}
+#nsGift .ns-g-msg+.ns-g-orn{margin:14px 0 14px}
+#nsGift .ns-g-bank{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:12px;padding:11px 20px;border-radius:999px;cursor:pointer;
+  border:1px solid #c9ad7a;background:linear-gradient(180deg,#fffdf8,#f6eedd);color:#3f3122;font-family:'Amiri',serif;font-weight:700;font-size:17px;-webkit-tap-highlight-color:transparent}
+#nsGift .ns-g-bank svg{width:19px;height:19px;flex:none;color:#a8834c}
+html.ns-en #nsGift .ns-g-bank{font-family:'EB Garamond','Ovo',serif;font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+#nsGift .ns-g-bank:active{transform:scale(.98)}
+/* لوحة الحساب البنكي */
+.ns-bk{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;background:rgba(58,44,30,0);transition:background .3s ease}
+.ns-bk.on{background:rgba(58,44,30,.45)}
+.ns-bk,.ns-bk *{box-sizing:border-box}
+.ns-bk-c{width:100%;max-width:460px;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:#fbf4ea;color:#3f3122;
+  box-shadow:0 -12px 40px rgba(58,44,30,.25);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);text-align:center}
+.ns-bk.on .ns-bk-c{transform:none}
+.ns-bk-bar{width:40px;height:4px;border-radius:4px;background:rgba(63,49,34,.22);margin:-8px auto 14px}
+.ns-bk-t{margin:0 0 14px;font-family:'Amiri',serif;font-weight:700;font-size:22px;color:#4a3624}
+html.ns-en .ns-bk-t{font-family:'EB Garamond','Ovo',serif;font-weight:600;font-size:21px;letter-spacing:.03em}
+.ns-bk-r{display:flex;align-items:center;gap:10px;margin:0 0 9px;padding:10px 10px 10px 14px;border:1px solid #e6d5b4;border-radius:16px;background:#fffdf8;direction:ltr;text-align:left}
+.ns-bk-r div{flex:1;min-width:0}
+.ns-bk-r small{display:block;font-family:'Amiri','EB Garamond',serif;font-size:13px;color:#9a8158;line-height:1.3}
+html.ns-ar .ns-bk-r small{text-align:right;direction:rtl}
+.ns-bk-r b{display:block;font-family:'EB Garamond','Ovo',serif!important;font-weight:600;font-size:16px;color:#3f3122;letter-spacing:.02em;overflow-wrap:anywhere;line-height:1.35}
+.ns-bk-cp{flex:none;border:1px solid #c9ad7a;background:#fbf4ea;color:#8a6e4e;border-radius:999px;padding:7px 14px;font-family:'Amiri',serif;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.ns-en .ns-bk-cp{font-family:'EB Garamond','Ovo',serif;letter-spacing:.06em}
+.ns-bk-cp.ok{background:#3f3122;border-color:#3f3122;color:#fffaf2}
+.ns-bk-x{margin-top:6px;padding:10px 24px;border:0;background:none;font-family:'Amiri',serif;font-size:16px;color:#7a6446;cursor:pointer}
+html.ns-en .ns-bk-x{font-family:'EB Garamond','Ovo',serif;font-size:17px}
 #nsGift .ns-g-lbl{margin-top:16px;font-family:'Amiri',serif;font-size:13.5px;color:#9a8158}
 html.ns-en #nsGift .ns-g-lbl{font-family:'EB Garamond','Ovo',serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
 /* ===== صور الضيوف (guest-extras): بألوان الدعوة — خلفية قسم تأكيد الحضور، كارت كريمي، زرار ذهبي زي "تأكيد الحضور" ===== */
@@ -380,8 +419,25 @@ Object.keys(K.photos).forEach(function(id){var im=by(id);if(im&&im.tagName==='IM
  var g=document.createElement('div');g.id='nsGift';
  var gift='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.6"/><path d="M2.5 9h19v-2.4a1 1 0 0 0-1-1h-17a1 1 0 0 0-1 1z"/><path d="M12 5.6v14.9"/><path d="M12 5.6C10.4 3 7 2.6 6.5 4.6 6.1 6.2 9 6.4 12 5.6z"/><path d="M12 5.6c1.6-2.6 5-3 5.5-1 .4 1.6-2.5 1.8-5.5 1z"/></svg>';
  var arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 15h3"/></svg>';
- g.innerHTML='<div class="ns-g-card"><div class="ns-g-ic">'+gift+'</div><div class="ns-g-eye"></div><div class="ns-g-ttl"></div><div class="ns-g-orn"><i></i><b>❦</b><i></i></div>'
-  +'<a class="ns-g-btn" href="'+K.gift.link+'" target="_blank" rel="noopener">'+arrow+'<span></span></a></div>';
+ var bank='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 9.5h15M5.5 10v7M9.5 10v7M14.5 10v7M18.5 10v7M3.5 19.5h17"/></svg>';
+ g.innerHTML='<div class="ns-g-card"><div class="ns-g-ic">'+gift+'</div><div class="ns-g-msg"></div><div class="ns-g-orn"><i></i><b>❦</b><i></i></div>'
+  +'<a class="ns-g-btn" href="'+K.gift.link+'" target="_blank" rel="noopener">'+arrow+'<span></span></a>'
+  +'<button type="button" class="ns-g-bank">'+bank+'<span></span></button></div>';
+ // لوحة الحساب البنكي: كل بيان جنبه "نسخ"
+ var copy=function(t,b){var T=K.T[L];var done=function(){b.classList.add('ok');b.textContent=T.gCopied;setTimeout(function(){b.classList.remove('ok');b.textContent=K.T[L].gCopy},1600)};
+  var fb=function(){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb);return}}catch(e){}fb()};
+ g.querySelector('.ns-g-bank').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(document.querySelector('.ns-bk'))return;var T=K.T[L];
+  var w=document.createElement('div');w.className='ns-bk';w.setAttribute('role','dialog');w.dir=L==='ar'?'rtl':'ltr';
+  var h='<div class="ns-bk-c"><div class="ns-bk-bar"></div><p class="ns-bk-t"></p>';
+  K.gift.bank.forEach(function(v,i){h+='<div class="ns-bk-r"><div><small></small><b></b></div><button type="button" class="ns-bk-cp" data-i="'+i+'"></button></div>'});
+  h+='<button type="button" class="ns-bk-x"></button></div>';w.innerHTML=h;
+  w.querySelector('.ns-bk-t').textContent=T.gBankTitle;w.querySelector('.ns-bk-x').textContent=T.gClose;w.setAttribute('aria-label',T.gBankTitle);
+  Array.prototype.forEach.call(w.querySelectorAll('.ns-bk-r'),function(r,i){r.querySelector('small').textContent=T.bk[i];r.querySelector('b').textContent=K.gift.bank[i];r.querySelector('.ns-bk-cp').textContent=T.gCopy});
+  document.body.appendChild(w);
+  var close=function(){w.classList.remove('on');setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w)},400)};
+  w.addEventListener('click',function(ev){if(ev.target===w||ev.target.closest('.ns-bk-x')){close();return}var b=ev.target.closest('.ns-bk-cp');if(b)copy(K.gift.bank[+b.getAttribute('data-i')],b)});
+  requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add('on')})})});
  if(host&&host.parentNode)host.parentNode.insertBefore(g,host);else loc.parentNode.insertBefore(g,loc.nextSibling);
  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){g.classList.add('in');io.disconnect()}})},{threshold:.15});io.observe(g)}else g.classList.add('in')})();
 
@@ -421,7 +477,7 @@ function apply(){var T=K.T[L];document.title=T.title;
  var vi=by('iv5');if(vi)vi.alt=T.venueAlt;
  // جدول اليوم + اسم المكان (بالإنجليزي في الإنجليزي لو المكان بيت يزد) والمدينة تحت الخريطة
  var VN=C.venueName||'';var enV=(L==='en'&&VN===K.sc.venue);var vName=enV?T.venueEn:VN;var vCity=enV?T.city:(C.venueCity||T.city);
- var gf=document.getElementById('nsGift');if(gf){put($('.ns-g-eye',gf),T.gEye);put($('.ns-g-ttl',gf),T.gTitle);put($('.ns-g-btn span',gf),T.gBtn);gf.dir=L==='ar'?'rtl':'ltr'}
+ var gf=document.getElementById('nsGift');if(gf){put($('.ns-g-msg',gf),T.gMsg);put($('.ns-g-btn span',gf),T.gBtn);put($('.ns-g-bank span',gf),T.gBank);gf.dir=L==='ar'?'rtl':'ltr'}
  var sc=document.getElementById('nsSched');if(sc){put($('.ns-sc-ttl',sc),T.scTitle);put($('.ns-sc-date',sc),T.scDate);put($('.ns-sc-ven',sc),vName+' – '+vCity);
   $$('.ns-sc-l',sc).forEach(function(e,i){put(e,T.sc[i])})}
  if(enV)$$('.loc-hall-name, .loc-map-labels .name').forEach(function(e){put(e,vName)});else if(L==='ar'&&VN)$$('.loc-hall-name, .loc-map-labels .name').forEach(function(e){put(e,VN)});
