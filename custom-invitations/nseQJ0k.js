@@ -577,6 +577,8 @@ module.exports = {
   transform(html, { editMode } = {}) {
     // غطا الظرف اللي فوق في الغلاف (1773847892509): الغطا المزخرف بحواف مموّجة وخط دهبي، مقصوص من صورة الظرف اللي
     // المالك بعتها (flap-top.webp — نفس مقاس صورة القالب ونفس مكان السن، فالحركة لما الختم يتداس زي ما هي)
+    // الموسيقى (المالك، 2026-11-29): أغنية قالب Finca بدل أغنية القالب — بتشتغل مع فتح الختم زي الأول وبتلف
+    html = html.replace('src="https://asmaa-mohamed.vercel.app/images/hessenelgassme.mp3"', 'src="/templates/finca/song.mp3"');
     let out = html.replace('data-original="/templates/ivory-swans/top.webp" src="/templates/ivory-swans/top.webp"',
       () => `data-original="${A('flap-top.webp')}" src="${A('flap-top.webp')}"`);
     // الأطراف التلاتة التانية (تحت/يمين/شمال — القالب بيلف نفس الصورة 180/90/270): الطرف اللي تحت من صورة المالك
