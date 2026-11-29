@@ -17,6 +17,10 @@
 //    المتعلّقة، والكلام تحتهم إنجليزي في اللغتين (Here · Starts · Forever)، وكذلك عنوان العدّاد وأيامه وساعاته.
 //    مربع التقويم بنفس شكل زرار "أضف الموعد" (كريمي بإطار ذهبي، ويوم الفرح دايرة بني). ختم المالك (بسم الله) وصورة
 //    أول الدعوة بتوعه بيتحطوا في الصفحة نفسها من السيرفر (transform تحت) — مابقاش يظهر القديم الأول لحد ما يتبدّلوا.
+//  • (2026-11-29، بعدها) جدول اليوم تحت "وتباركه الدعوات": رسمة المالك (الستاير) من غير الفراشات والورق المرسومين
+//    والمربعات (sched-bg.webp — حوافها فوق وتحت بتختفي في لون الدعوة)، والأيقونات مقصوصة لوحدها (ic-*.webp) على
+//    الشمال وجنبها الميعاد والفقرة (عربي/إنجليزي). فوقها فراشاتنا بترفرف مكان المرسومة. المكان: بيت يزد – الجيزة
+//    (oneOffFix nseQJ0k-beit-yazd). زرار التقويم مكتوب "Add to Calendar" في اللغتين بلون ذهبي.
 // الصور في client/public/custom/nseQJ0k/. البيانات: oneOffFix nseQJ0k-mohamed-yara / nseQJ0k-dec12 / nseQJ0k-voice.
 const { asset } = require('./_asset');
 
@@ -30,6 +34,14 @@ const MONTHS = {
 const DAYS = {
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+};
+
+// جدول اليوم (المالك): الأيقونات بالترتيب ده جنب الفقرات — استقبال/بوابة، كتب الكتاب/الكتاب والقلم، استراحة/الممر،
+// الغدا/الترابيزة، التصوير/المصوّر، التوديع/العربية
+const SCHEDULE = {
+  times: ['1:30 – 2:00', '2:00 – 2:45', '2:45 – 3:00', '3:00 – 3:45', '3:45 – 4:45', '4:45 – 5:00'],
+  icons: ['gate', 'book', 'aisle', 'table', 'camera', 'car'],
+  venue: 'بيت يزد',
 };
 
 // نهاية الحفل (البداية من ميعاد الدعوة نفسه): 5:00 مساءً
@@ -50,7 +62,9 @@ const TEXTS = {
     rEyebrow: 'تأكيد الحضور', rTitle: 'يسعدنا تأكيد حضوركم', rIntro: 'نرجو كتابة الاسم وتأكيد الحضور',
     rName: 'الاسم الكامل', rYes: 'سأحضر بكل سرور', rNo: 'أعتذر عن الحضور', rNote: 'رسالة للعروسين (اختياري)',
     rSubmit: 'تأكيد الحضور', rDoneTitle: 'تم تأكيد حضوركم', rDoneMsg: 'وصلنا ردّكم، شكراً لمشاركتنا فرحتنا 🤍',
-    cal: 'أضف الموعد إلى التقويم', calNote: 'مع تذكيرٍ قبل الحفل بساعة وبنصف ساعة',
+    cal: 'Add to Calendar', calNote: 'مع تذكيرٍ قبل الحفل بساعة وبنصف ساعة',
+    scTitle: 'جدول اليوم', scDate: 'السبت 12 ديسمبر 2026', city: 'الجيزة',
+    sc: ['استقبال الضيوف والترحيب', 'مراسم كتب الكتاب والإشهار', 'استراحة قصيرة', 'الغداء والضيافة', 'التصوير الرسمي مع الضيوف', 'توديع الضيوف وختام اليوم'],
     calEv: 'حفل زفاف محمد ويارا', calTitle: 'احفظوا الموعد',
     calFile: 'تقويم الهاتف', calFileSub: 'سامسونج وأي تقويم على الهاتف — بتذكير قبل الحفل بساعة وبنصف ساعة',
     calFileDesk: 'ملف التقويم', calFileDeskSub: 'Outlook وتقويم Apple — بتذكير قبل الحفل بساعة وبنصف ساعة',
@@ -71,6 +85,8 @@ const TEXTS = {
     rName: 'Full name', rYes: 'Joyfully accept', rNo: 'Regretfully decline', rNote: 'A message for the couple (optional)',
     rSubmit: 'Confirm attendance', rDoneTitle: 'Your attendance is confirmed', rDoneMsg: 'Thank you — we received your reply and can’t wait to celebrate with you 🤍',
     cal: 'Add to Calendar', calNote: 'With reminders 1 hour and 30 minutes before',
+    scTitle: 'Our Day', scDate: 'Saturday, 12 December 2026', city: 'Giza', venueEn: 'Beit Yazd',
+    sc: ['Welcoming the guests', 'Katb El-Kitab & announcement', 'A short break', 'Lunch & hospitality', 'Official photos with the guests', 'Farewell & close of the day'],
     calEv: 'Mohamed & Yara’s Wedding', calTitle: 'Save the Date',
     calFile: 'Phone calendar', calFileSub: 'Samsung or any phone calendar — reminders 1 hour & 30 minutes before',
     calFileDesk: 'Calendar file', calFileDeskSub: 'Outlook & Apple Calendar — reminders 1 hour & 30 minutes before',
@@ -168,15 +184,16 @@ html.ns-en #fb-section,html.ns-en #loc-section,html.ns-en #std-section .std-sub,
 /* ===== زرار "أضف الموعد إلى التقويم" ===== */
 .ns-calw{display:flex;flex-direction:column;align-items:center;margin-top:24px;opacity:0;transform:translateY(12px);transition:opacity 1s ease 1.3s,transform 1s ease 1.3s}
 #std-section.std-inview .ns-calw{opacity:1;transform:none}
-.ns-cal{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-height:48px;padding:11px 28px;border-radius:999px;
-  border:1px solid #c9ad7a;background:linear-gradient(180deg,#fffdf8,#f6eedd);color:#3f3122;text-decoration:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
-  font-family:'Amiri',serif;font-weight:700;font-size:17px;line-height:1.2;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 18px -10px rgba(74,59,40,.5);
-  transition:background .25s ease,color .25s ease,border-color .25s ease,transform .15s ease}
-.ns-cal svg{width:19px;height:19px;flex:none;color:#af9b6a;transition:color .25s ease}
-.ns-cal:hover,.ns-cal:focus-visible{background:#3f3122;color:#fffaf2;border-color:#3f3122;outline:none}
-.ns-cal:hover svg,.ns-cal:focus-visible svg{color:#e2cfa4}
+.ns-cal{display:inline-flex;align-items:center;justify-content:center;gap:11px;box-sizing:border-box;min-height:48px;padding:12px 28px;border-radius:999px;
+  border:1px solid #c9ad7a;background:linear-gradient(180deg,#fffdf8,#f6eedd);color:#9a7b4f;text-decoration:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
+  font-family:'EB Garamond','Ovo',serif;font-weight:600;font-size:13.5px;letter-spacing:.2em;text-transform:uppercase;line-height:1.2;direction:ltr;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 18px -10px rgba(74,59,40,.45);transition:background .25s ease,color .25s ease,border-color .25s ease,transform .15s ease}
+/* الزرار مكتوب إنجليزي في اللغتين — بخط القالب الإنجليزي حتى في العربي */
+html.ns-ar .ns-cal,html.ns-ar .ns-cal span{font-family:'EB Garamond','Ovo',serif!important}
+.ns-cal svg{width:18px;height:18px;flex:none;color:#b89a63;transition:color .25s ease}
+@media (hover:hover){.ns-cal:hover{background:#c9ad7a;color:#fffdf8;border-color:#c9ad7a}.ns-cal:hover svg{color:#fffdf8}}
+.ns-cal:focus-visible{outline:2px solid #c9ad7a;outline-offset:3px}
 .ns-cal:active{transform:scale(.97)}
-html.ns-en .ns-cal{font-family:'EB Garamond','Ovo',serif;font-weight:600;font-size:17px;letter-spacing:.04em}
 .ns-cal-note{margin:11px 0 0;font-family:'Amiri',serif;font-size:14.5px;color:#9a8158}
 html.ns-en .ns-cal-note{font-family:'EB Garamond','Ovo',serif;font-size:15px;font-style:italic}
 /* لوحة "أضف الموعد" (أندرويد والكمبيوتر) */
@@ -203,6 +220,37 @@ html.ns-en .ns-sheet-o b{font-size:18px}
 html.ns-en .ns-sheet-x{font-family:'EB Garamond','Ovo',serif;font-size:17px}
 .ns-hint{position:fixed;left:50%;bottom:24px;z-index:2147483647;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);padding:12px 20px;border-radius:14px;
   background:rgba(63,49,34,.95);color:#fbf4ea;font:400 15px/1.7 'Amiri',serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .3s ease}
+/* ===== جدول اليوم (تحت "وتباركه الدعوات") ===== */
+#nsSched{position:relative;margin:44px -20px -64px;aspect-ratio:714/1280;background:url('${A('sched-bg.webp')}') center top/100% 100% no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%)}
+@media (min-width:560px){#nsSched{width:520px;margin:44px auto -64px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-composite:intersect}}
+#nsSched .ns-sc-in{position:absolute;left:24%;right:22%;top:11.5%;bottom:13%;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+#nsSched .ns-sc-hd{display:flex;flex-direction:column;align-items:center}
+#nsSched .ns-sc-ttl{font-family:'Amiri',serif;font-weight:700;font-size:clamp(23px,6.6vw,28px);line-height:1.25;color:#4a3624}
+html.ns-en #nsSched .ns-sc-ttl{font-family:'Alex Brush',cursive;font-weight:400;font-size:clamp(34px,9.5vw,40px);line-height:1.1;color:#6b5738}
+#nsSched .ns-sc-orn{display:flex;align-items:center;gap:10px;margin:4px 0 5px;color:#c9ad7a;font-size:13px;line-height:1}
+#nsSched .ns-sc-orn i{display:block;width:34px;height:1px;background:linear-gradient(90deg,rgba(201,173,122,0),#c9ad7a)}
+#nsSched .ns-sc-orn i+b+i{background:linear-gradient(90deg,#c9ad7a,rgba(201,173,122,0))}
+#nsSched .ns-sc-orn b{font-weight:400}
+#nsSched .ns-sc-sub{font-family:'Amiri',serif;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.55;color:#8a6e4e}
+#nsSched .ns-sc-sub svg{width:13px;height:13px;vertical-align:-1px;margin-inline-end:4px;color:#b89a63}
+html.ns-en #nsSched .ns-sc-sub{font-family:'EB Garamond','Ovo',serif;font-size:clamp(14px,3.8vw,16px)}
+#nsSched .ns-sc-list{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:6px}
+#nsSched .ns-sc-row{display:flex;direction:ltr;align-items:center;gap:clamp(10px,3vw,14px);opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease}
+#nsSched.in .ns-sc-row{opacity:1;transform:none}
+#nsSched .ns-sc-ic{flex:none;width:clamp(40px,11.5vw,52px);display:flex;justify-content:center}
+#nsSched .ns-sc-ic img{display:block;max-width:100%;max-height:clamp(34px,10vw,46px);width:auto;height:auto}
+#nsSched .ns-sc-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;direction:rtl}
+html.ns-en #nsSched .ns-sc-tx{direction:ltr}
+#nsSched .ns-sc-t{font-family:'Ovo','EB Garamond',serif!important;font-weight:400;font-size:clamp(14.5px,4vw,17px);letter-spacing:.06em;color:#9a7b4f;direction:ltr;unicode-bidi:isolate;line-height:1.3}
+#nsSched .ns-sc-l{font-family:'Amiri',serif;font-size:clamp(12.5px,3.5vw,15px);line-height:1.3;color:#4a3624}
+html.ns-en #nsSched .ns-sc-l{font-family:'EB Garamond','Ovo',serif;font-size:clamp(12.5px,3.5vw,15px)}
+/* فراشاتنا مكان المرسومة — بترفرف وتتهادى */
+#nsSched .ns-sc-b{position:absolute;pointer-events:none;animation:nsHover var(--h,3.6s) ease-in-out infinite alternate}
+#nsSched .ns-sc-b img{display:block;width:100%;height:auto;animation:nsFlap var(--f,.24s) ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#nsSched .ns-sc-b,#nsSched .ns-sc-b img{animation:none}#nsSched .ns-sc-row{opacity:1;transform:none;transition:none}}
 /* ===== صورة المكان: رسمة البيت كاملة (عرضية) ===== */
 #loc-section .loc-photo-wrap img[data-elem-id="iv5"]{aspect-ratio:1200/805;object-fit:cover;object-position:50% 50%;filter:none}
 /* ===== الفراشات والورق على الغلاف ===== */
@@ -223,6 +271,7 @@ function bodyEnd() {
     T: TEXTS, MON: MONTHS, DAY: DAYS, END, H: CAL_HOURS, short: SHORT, icon: ICON,
     nm: { m: A('name-mohamed.webp'), y: A('name-yara.webp') },
     photos: { iv2: A('photo-1.webp'), iv3: A('photo-3.webp'), iv4: A('photo-2.webp') }, venue: A('venue.webp'),
+    sc: { times: SCHEDULE.times, icons: SCHEDULE.icons.map((n) => A('ic-' + n + '.webp')), venue: SCHEDULE.venue },
     b: SPRITES.b.map((n) => A(n + '.webp')), l: SPRITES.l.map((n) => A(n + '.webp')),
   }).replace(/</g, '\\u003c');
   return `<script>(function(){
@@ -243,6 +292,21 @@ var span=function(h,m,T){return '<span class="nw">'+clock(h,m,T,' ')+'</span>'};
 Object.keys(K.photos).forEach(function(id){var im=by(id);if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.photos[id]);im.src=K.photos[id];im.loading='eager'}});
 (function(){var im=by('iv5');if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.venue);im.src=K.venue;im.removeAttribute('srcset')}})();
 
+/* جدول اليوم تحت "وتباركه الدعوات" */
+(function(){var blk=$('#hf-section .hf-wedding-block');if(!blk||document.getElementById('nsSched'))return;
+ var s=document.createElement('div');s.id='nsSched';s.setAttribute('aria-label','Schedule');
+ var pin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>';
+ var h='<div class="ns-sc-in"><div class="ns-sc-hd"><div class="ns-sc-ttl"></div><div class="ns-sc-orn"><i></i><b>❦</b><i></i></div>'
+  +'<div class="ns-sc-sub ns-sc-date"></div><div class="ns-sc-sub">'+pin+'<span class="ns-sc-ven"></span></div></div><div class="ns-sc-list">';
+ K.sc.times.forEach(function(t,i){h+='<div class="ns-sc-row" style="transition-delay:'+(0.15+i*0.14).toFixed(2)+'s"><div class="ns-sc-ic"><img src="'+K.sc.icons[i]+'" alt="" loading="lazy" decoding="async"></div>'
+  +'<div class="ns-sc-tx"><b class="ns-sc-t">'+t+'</b><span class="ns-sc-l"></span></div></div>'});
+ h+='</div></div>';
+ // فراشاتنا مكان المرسومة: [x%, y%, عرض %, الصورة]
+ [[22,10.5,6.4,0],[68,7.8,5.6,3],[77,19.5,5.2,4]].forEach(function(b,i){h+='<div class="ns-sc-b" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;--h:'+(3.2+i*0.7)+'s;--f:'+(0.2+i*0.04).toFixed(2)+'s"><img src="'+K.b[b[3]]+'" alt=""></div>'});
+ s.innerHTML=h;blk.parentNode.insertBefore(s,blk.nextSibling);
+ var show=function(){s.classList.add('in')};
+ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show();io.disconnect()}})},{threshold:.18});io.observe(s)}else show()})();
+
 /* زرار "أضف الموعد إلى التقويم" تحت مربع احفظ الموعد */
 (function(){var sub=by('iv40');if(!sub||document.getElementById('nsCal'))return;var w=document.createElement('div');w.className='ns-calw';
  w.innerHTML='<a class="ns-cal" id="nsCal" href="/i/'+K.short+'/calendar.ics?e='+L+'" rel="nofollow">'+K.icon.cal+'<span></span></a><p class="ns-cal-note"></p>';
@@ -262,6 +326,12 @@ function apply(){var T=K.T[L];document.title=T.title;
  ['iv14','iv15','iv16'].forEach(function(k){put(by(k),E[k])});
  ['iv12','iv17','iv19','iv20','iv28','iv41'].forEach(function(k){put(by(k),T[k])});put(by('iv18'),T.iv18,true);
  var vi=by('iv5');if(vi)vi.alt=T.venueAlt;
+ // جدول اليوم + اسم المكان (بالإنجليزي في الإنجليزي لو المكان بيت يزد) والمدينة تحت الخريطة
+ var VN=C.venueName||'';var enV=(L==='en'&&VN===K.sc.venue);var vName=enV?T.venueEn:VN;var vCity=enV?T.city:(C.venueCity||T.city);
+ var sc=document.getElementById('nsSched');if(sc){put($('.ns-sc-ttl',sc),T.scTitle);put($('.ns-sc-date',sc),T.scDate);put($('.ns-sc-ven',sc),vName+' – '+vCity);
+  $$('.ns-sc-l',sc).forEach(function(e,i){put(e,T.sc[i])})}
+ if(enV)$$('.loc-hall-name, .loc-map-labels .name').forEach(function(e){put(e,vName)});else if(L==='ar'&&VN)$$('.loc-hall-name, .loc-map-labels .name').forEach(function(e){put(e,VN)});
+ put(by('iv30'),vCity);
  var cb=document.getElementById('nsCal');if(cb){put($('span',cb),T.cal);cb.setAttribute('href','/i/'+K.short+'/calendar.ics?e='+L);put($('.ns-cal-note'),T.calNote)}
  put(document.getElementById('mrsvp-eyebrow'),T.rEyebrow);put(document.getElementById('mrsvp-title'),T.rTitle);put(document.getElementById('mrsvp-intro'),T.rIntro);
  var n=document.getElementById('mrsvp-name');if(n)n.placeholder=T.rName;var no=document.getElementById('mrsvp-note');if(no)no.placeholder=T.rNote;
@@ -289,7 +359,7 @@ apply();document.addEventListener('DOMContentLoaded',apply);window.addEventListe
   var end=new Date(Date.UTC(Y,M,D,EH,EM));if(EH*60+EM<=H*60+MI)end=new Date(end.getTime()+864e5);
   var det=T.invite+': '+location.origin+'/i/'+K.short;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(T.calEv)+'&dates='+f(Y,M,D,H,MI)+'/'+f(end.getUTCFullYear(),end.getUTCMonth(),end.getUTCDate(),end.getUTCHours(),end.getUTCMinutes())
-   +'&ctz=Africa%2FCairo&details='+encodeURIComponent(det)}
+   +'&ctz=Africa%2FCairo&location='+encodeURIComponent(L==='en'?'Beit Yazd, Giza':'بيت يزد، الجيزة')+'&details='+encodeURIComponent(det)}
  function fileDl(){
   // متصفح جوه التطبيقات (إنستجرام/فيسبوك) مابينزّلش ملفات — بنفتحه في كروم
   if(android&&appBrowser){location.href='intent://'+location.host+icsPath()+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(icsUrl())+';end';return}
@@ -388,15 +458,15 @@ module.exports = {
     description: 'السبت 12 ديسمبر 2026 · من 1:30 ظهرًا حتى 5:00 مساءً',
   },
   // ملف الموعد (routes/invitations.js → /i/nseQJ0k/calendar.ics?e=ar|en — الزرار بيختار حسب لغة الضيف): الساعة من ميعاد
-  // الدعوة نفسه، والمدة 3.5 ساعة (1:30 → 5:00)، وتنبيه قبلها بساعة وقبلها بنص ساعة. المكان لسه مش متبعت (المكتوب في الدعوة
-  // كلام مؤقت) — فمن غير مكان ولا خريطة لحد ما المالك يبعتهم.
+  // الدعوة نفسه، والمدة 3.5 ساعة (1:30 → 5:00)، وتنبيه قبلها بساعة وقبلها بنص ساعة. المكان بيت يزد – الجيزة (من جدول اليوم
+  // اللي المالك بعته)؛ لينك الخريطة لسه مش متبعت.
   calendar: {
     title: TEXTS.ar.calEv,
     hours: CAL_HOURS,
     alarms: ['-PT1H', '-PT30M'],
     events: {
-      ar: { title: TEXTS.ar.calEv, hours: CAL_HOURS, location: '', map: '', lang: 'ar' },
-      en: { title: TEXTS.en.calEv, hours: CAL_HOURS, location: '', map: '', lang: 'en' },
+      ar: { title: TEXTS.ar.calEv, hours: CAL_HOURS, location: 'بيت يزد، الجيزة', map: '', lang: 'ar' },
+      en: { title: TEXTS.en.calEv, hours: CAL_HOURS, location: 'Beit Yazd, Giza', map: '', lang: 'en' },
     },
   },
   render({ editMode } = {}) {

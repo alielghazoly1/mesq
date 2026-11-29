@@ -2653,6 +2653,20 @@ const FIXES = [
     apply: () => ({ weddingDateTime: new Date(2026, 11, 12, 13, 30, 0) }),
   },
   {
+    // nseQJ0k — المالك بعت جدول اليوم وفيه المكان: بيت يزد – الجيزة (كان كلام مؤقت "قاعة الاحتفال، مصر"). لينك الخريطة
+    // لسه مااتبعتش، فالخريطة بتدوّر على اسم المكان. بيتعمل بس لو المكان لسه المؤقت.
+    name: 'nseQJ0k-beit-yazd',
+    shortId: 'nseQJ0k',
+    select: 'venueName venueCity customizations',
+    when: (c, inv) => inv.venueName === 'قاعة الاحتفال',
+    async apply() {
+      const { resolveMapInput } = require('./mapsLink');
+      const q = 'Beit Yazd, Giza, Egypt';
+      const { embedSrc, directLink } = await resolveMapInput({ raw: q, venueName: 'بيت يزد', venueCity: 'الجيزة', skipNetwork: true });
+      return { venueName: 'بيت يزد', venueCity: 'الجيزة', venueMapQuery: q, venueMapEmbedSrc: embedSrc, venueMapDirectLink: directLink };
+    },
+  },
+  {
     // nseQJ0k — تهنئة صوتية تحت تأكيد الحضور (utils/guestExtras.js)، بلغة الدعوة (custom-invitations/nseQJ0k.js)
     name: 'nseQJ0k-voice',
     shortId: 'nseQJ0k',
