@@ -289,7 +289,10 @@ router.get('/i/:shortId', async (req, res) => {
         customInvitation: !!custom,
         // دعوة كاستم متثبّتة على نسخة متجمّدة من القالب (مثلًا J3dUWhh → views/finca-classic.html)
         ...(custom && custom.templateFile ? { templateFile: custom.templateFile } : {}),
-        ...(custom && custom.share && custom.share.image ? { shareFallbackImage: `${req.protocol}://${req.get('host')}${custom.share.image}` } : {}),
+        // صورة الكارت باللغة المطلوبة لو الدعوة الكاستم عاملة صورة لكل لغة (shareByLang[lang].image — زي nseQJ0k /en)
+        ...(custom && ((lang && custom.shareByLang && custom.shareByLang[lang] && custom.shareByLang[lang].image) || (custom.share && custom.share.image))
+          ? { shareFallbackImage: `${req.protocol}://${req.get('host')}${(lang && custom.shareByLang && custom.shareByLang[lang] && custom.shareByLang[lang].image) || custom.share.image}` }
+          : {}),
       })
       : renderLegacyHtml(invitation, { pageUrl });
     if (custom) html = injectCustomInvitation(html, custom, { editMode });

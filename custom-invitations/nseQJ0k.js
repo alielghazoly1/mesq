@@ -462,6 +462,7 @@ Object.keys(K.photos).forEach(function(id){var im=by(id);if(im&&im.tagName==='IM
  sub.parentNode.insertBefore(w,sub.nextSibling)})();
 
 function apply(){var T=K.T[L];document.title=T.title;
+ put(atom('1777183175514000001'),L==='ar'?'اضغط للفتح':'Tap to open');
  var nm=atom('1779566247730000001');if(nm){nm.classList.add('ns-names');
   put(nm,L==='ar'?'<img class="ns-nm m" src="'+K.nm.m+'" alt="محمد"><span class="ns-amp">'+T.amp+'</span><img class="ns-nm y" src="'+K.nm.y+'" alt="يارا">'
    :'<span class="ns-nm">'+T.names[0]+'</span><span class="ns-amp">'+T.amp+'</span><span class="ns-nm">'+T.names[1]+'</span>',true)}
@@ -603,6 +604,16 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 
 module.exports = {
   shortId: SHORT,
+  // لينك بالإنجليزي: /i/nseQJ0k/en — الدعوة بتفتح إنجليزي، وكارت المشاركة (واتساب/فيسبوك) بالإنجليزي بصورته (share-en.jpg)
+  langs: ['ar', 'en'],
+  shareByLang: {
+    en: {
+      title: 'Mohammed & Yara — Wedding Invitation 🤍',
+      description: 'Saturday, 12 December 2026 · 1:30 PM · Beit Yazd – Giza',
+      overrideImage: true,
+      image: A('share-en.jpg'),
+    },
+  },
   // كارت اللينك (واتساب/فيسبوك): صورة العرسان في قوس، والأسامي بخط المالك، والتاريخ والمكان — share.jpg (1200×630)
   share: {
     image: A('share.jpg'),
