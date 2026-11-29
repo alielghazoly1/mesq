@@ -33,7 +33,7 @@ const TEXTS = {
     iv17: 'حفل زفافنا',
     iv18: 'بداية أجمل<br>حكاية',
     iv19: 'وهذه ليلتنا التي تملؤها السعادة والدفء، نتمنى أن تزيّنها وجوهكم وتكتمل فرحتنا بحضوركم،',
-    iv20: 'لنلتقي على الفرح، ونشهد بداية عمرٍ جديد، تحيطه المحبة وتباركه الدعوات. 🤍',
+    iv20: 'لنلتقي على الفرح، ونشهد بداية عمرٍ جديد، تحيطه المحبة وتباركه الدعوات. 🤎',
     iv21: 'بمباركة أهلهما الكرام',
     iv22: 'عائلة عبد الرحمن وعائلة عرفه',
     iv23: 'والد العريس', iv24: 'السيد عبد الفتاح عبد الرحمن',
@@ -65,7 +65,7 @@ const TEXTS = {
     iv17: 'OUR WEDDING',
     iv18: 'The beginning of<br>our story',
     iv19: 'This is our night, full of joy and warmth — we hope your faces will grace it and complete our happiness,',
-    iv20: 'as we gather in joy and witness the start of a new life, surrounded by love and blessed by your prayers. 🤍',
+    iv20: 'as we gather in joy and witness the start of a new life, surrounded by love and blessed by your prayers. 🤎',
     iv21: 'With the blessing of their families',
     iv22: 'The Abdulrahman & Arafeh families',
     iv23: 'Father of the groom', iv24: 'Mr. Abdulfattah Abdulrahman',
@@ -188,6 +188,9 @@ html.j6-en #j6Poem .j6-ptext{direction:ltr;font-family:'EB Garamond','Ovo',serif
 #j6Poem .j6-ptext p{margin:0}
 #j6Poem{opacity:0;transform:translateY(18px);transition:opacity 1.1s ease,transform 1.1s ease}
 #j6Poem.in{opacity:1;transform:none}
+/* (2026-11-29) المالك: من غير تأكيد الحضور — التهنئة الصوتية بس؛ والقلوب البيضا بعد "بداية أجمل حكاية" وآخر الفقرة بني */
+#mithaq-rsvp{display:none!important}
+#hf-section .hf-headline::after{content:" 🤎"}
 /* صورة المكان = صورة فندق ماريوت اللي المالك بعتها (venue.webp — بتتحط في الصفحة من السيرفر، transform تحت)، كاملة من غير قص */
 #loc-section .loc-photo-wrap img[data-elem-id="iv5"]{aspect-ratio:900/1286;object-fit:cover;object-position:50% 50%;filter:none}
 </style>`;
