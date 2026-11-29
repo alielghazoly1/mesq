@@ -11,6 +11,12 @@
 //    (ملف .ics) أو تقويم جوجل. ملف الموعد (/i/nseQJ0k/calendar.ics?e=ar|en) فيه تنبيه قبلها بساعة وقبلها بنص ساعة.
 //  • تهنئة صوتية تحت تأكيد الحضور بلغة الدعوة (oneOffFix nseQJ0k-voice) — بتتبني من جديد لما الضيف يغيّر اللغة.
 //  • الأرقام إنجليزي حتى في العربي. الأهل مستخبيين لحد ما المالك يبعت الأسامي (كانوا أسامي القالب).
+//  • (2026-11-29) من غير عصافير ولا ريش (طبقات القالب: عصافير الغلاف، عصافير وورق ورد الفتح، العصافير والورد اللي
+//    بيلفّوا في الصفحة) — مكانهم الفراشات والورق بتوعنا: بعد الفتح فراشات صغيرة بتطير في الصفحة وورق شجر صغير خالص
+//    بيتساقط على طول. رسمة أول الدعوة = رسمة المالك من غير البجعتين (hero.webp). صورة العرسان (photo-3) في نص الصور
+//    المتعلّقة، والكلام تحتهم إنجليزي في اللغتين (Here · Starts · Forever)، وكذلك عنوان العدّاد وأيامه وساعاته.
+//    مربع التقويم بنفس شكل زرار "أضف الموعد" (كريمي بإطار ذهبي، ويوم الفرح دايرة بني). ختم المالك (بسم الله) بيتحط في
+//    الصفحة نفسها من السيرفر (transform تحت) — مابقاش يظهر الختم القديم الأول لحد ما الصورة تتبدّل.
 // الصور في client/public/custom/nseQJ0k/. البيانات: oneOffFix nseQJ0k-mohamed-yara / nseQJ0k-dec12 / nseQJ0k-voice.
 const { asset } = require('./_asset');
 
@@ -129,12 +135,30 @@ html.ns-ar .ns-names .ns-amp{display:flex;align-items:center;justify-content:cen
 html.ns-ar .ns-names .ns-amp::before,html.ns-ar .ns-names .ns-amp::after{content:'';display:block;width:38px;height:1px;background:linear-gradient(90deg,rgba(201,173,122,0),#c9ad7a)}
 html.ns-ar .ns-names .ns-amp::after{background:linear-gradient(90deg,#c9ad7a,rgba(201,173,122,0))}
 html.ns-en .ns-names{font-size:60px!important}
-/* القوس في رسمة البجعتين مايل ناحية الشمال — في نص الشاشة تحت الأسامي */
-[data-elem-id="1776948113983"]{translate:2.4% 0}
+/* رسمة أول الدعوة (من غير البجعتين): القوس مايل ناحية الشمال شوية — في نص الشاشة تحت الأسامي */
+[data-elem-id="1776948113983"]{translate:1.6% 0}
+/* ===== من غير عصافير ولا ريش (طبقات القالب) ===== */
+#birds-fly-layer,#wg-ambient-birds,#wg-ambient-petals,#wg-open-fx .wg-bird,#wg-open-fx .wg-petal{display:none!important}
+/* ===== الصور المتعلّقة والعدّاد: الكلام إنجليزي في اللغتين وبخطوط القالب الإنجليزي ===== */
+html.ns-ar #hf-section .hf-caption{font-family:'Alex Brush',cursive!important}
+html.ns-ar #rec2443433753 [data-elem-id="1771277026942000001"] .tn-atom{font-family:'NewFonts',Arial,sans-serif!important}
+html.ns-ar #countdownContainer .number,html.ns-ar #countdownContainer .label{font-family:'Ovo',serif!important}
+#countdownContainer{direction:ltr}
+/* ===== مربع التقويم بنفس شكل زرار "أضف الموعد" ===== */
+#std-section .stdcal{position:relative;background:linear-gradient(180deg,#fffdf8,#f6eedd);border:1px solid #c9ad7a;border-radius:24px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 22px 44px -22px rgba(74,59,40,.55)}
+#std-section .stdcal::before{content:'';position:absolute;inset:7px;border:1px solid rgba(201,173,122,.42);border-radius:18px;pointer-events:none}
+#std-section .stdcal-orn{color:#b89a63}#std-section .stdcal-orn .h{color:#b0894f}
+#std-section .stdcal-month{color:#3f3122}
+#std-section .stdcal-wd{color:#af9b6a}
+#std-section .stdcal-day{color:#3f3122;isolation:isolate}
+#std-section .stdcal-day.is-wed{color:#fffaf2;font-weight:700}
+#std-section .stdcal-day.is-wed::before{inset:7%;border:0;border-radius:50%;background:#3f3122;z-index:-1;
+  box-shadow:0 0 0 2px #fffdf8,0 0 0 3px #c9ad7a,0 6px 14px -4px rgba(63,49,34,.55)}
 /* خط عربي واحد */
 html.ns-ar body :is(p,span,div,h1,h2,h3,h4,label,button,a,input,textarea,li,b,small):not(svg *){font-family:'Amiri','Times New Roman',serif!important}
 html.ns-ar #nsLang button:not(.ar){font-family:'EB Garamond','Ovo',serif!important}
-html.ns-en #fb-section,html.ns-en #loc-section,html.ns-en #std-section .std-sub,html.ns-en .ns-calw{direction:ltr}
+html.ns-en #fb-section,html.ns-en #loc-section,html.ns-en #std-section .std-sub,html.ns-en .ns-calw,html.ns-en #hf-section .hf-wedding-block{direction:ltr}
 /* الأهل: لحد ما المالك يبعت الأسامي */
 #fb-section{display:none!important}
 /* ===== سطر الميعاد تحت مربع "احفظ الموعد": التاريخ وتحته الساعة ===== */
@@ -198,7 +222,7 @@ function bodyEnd() {
   const cfg = JSON.stringify({
     T: TEXTS, MON: MONTHS, DAY: DAYS, END, H: CAL_HOURS, short: SHORT, icon: ICON,
     nm: { m: A('name-mohamed.webp'), y: A('name-yara.webp') },
-    photos: [A('photo-1.webp'), A('photo-2.webp')], venue: A('venue.webp'),
+    photos: { iv2: A('photo-1.webp'), iv3: A('photo-3.webp'), iv4: A('photo-2.webp') }, venue: A('venue.webp'),
     b: SPRITES.b.map((n) => A(n + '.webp')), l: SPRITES.l.map((n) => A(n + '.webp')),
   }).replace(/</g, '\\u003c');
   return `<script>(function(){
@@ -215,8 +239,8 @@ var EH=K.END.h,EM=K.END.m;if(ok&&(EH*60+EM)<=(H*60+MI)){var e2=H*60+MI+Math.roun
 var clock=function(h,m,T,sep){var p=L==='ar'?(h<12?T.am:h<15?T.noon:T.pm):(h<12?T.am:T.pm);return ((h%12)||12)+':'+pad(m)+(sep||'\\u00a0')+p};
 var span=function(h,m,T){return '<span class="nw">'+clock(h,m,T,' ')+'</span>'};
 
-/* صور المالك مكان أول صورتين من التلات المتعلّقين، ورسمة البيت مكان صورة المكان */
-['iv2','iv3'].forEach(function(id,i){var im=by(id);if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.photos[i]);im.src=K.photos[i];im.loading='eager'}});
+/* صور المالك في الصور المتعلّقة (صورة العرسان في النص)، ورسمة البيت مكان صورة المكان */
+Object.keys(K.photos).forEach(function(id){var im=by(id);if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.photos[id]);im.src=K.photos[id];im.loading='eager'}});
 (function(){var im=by('iv5');if(im&&im.tagName==='IMG'){im.setAttribute('data-original',K.venue);im.src=K.venue;im.removeAttribute('srcset')}})();
 
 /* زرار "أضف الموعد إلى التقويم" تحت مربع احفظ الموعد */
@@ -233,8 +257,10 @@ function apply(){var T=K.T[L];document.title=T.title;
   put(by('iv40'),(L==='ar'?wd+' '+D+' '+K.MON.ar[M]+' '+Y+'<span class="ns-time">'+T.from+' '+span(H,MI,T)+' '+T.to+' '+span(EH,EM,T)+'</span>'
    :wd+', '+D+' '+K.MON.en[M]+' '+Y+'<span class="ns-time">'+span(H,MI,T)+' '+T.to+' '+span(EH,EM,T)+'</span>'),true);
   put(document.getElementById('stdcal-month'),L==='ar'?K.MON.ar[M]+' '+Y:K.MON.en[M].toUpperCase()+' '+Y)}
- put(atom('1771277026942000001'),T.cdTitle);$$('#countdownContainer .label').forEach(function(e,i){put(e,T.cdLabels[i])});
- ['iv12','iv14','iv15','iv16','iv17','iv19','iv20','iv28','iv41'].forEach(function(k){put(by(k),T[k])});put(by('iv18'),T.iv18,true);
+ // العدّاد والكلام تحت الصور المتعلّقة إنجليزي في اللغتين (طلب المالك)
+ var E=K.T.en;put(atom('1771277026942000001'),E.cdTitle);$$('#countdownContainer .label').forEach(function(e,i){put(e,E.cdLabels[i])});
+ ['iv14','iv15','iv16'].forEach(function(k){put(by(k),E[k])});
+ ['iv12','iv17','iv19','iv20','iv28','iv41'].forEach(function(k){put(by(k),T[k])});put(by('iv18'),T.iv18,true);
  var vi=by('iv5');if(vi)vi.alt=T.venueAlt;
  var cb=document.getElementById('nsCal');if(cb){put($('span',cb),T.cal);cb.setAttribute('href','/i/'+K.short+'/calendar.ics?e='+L);put($('.ns-cal-note'),T.calNote)}
  put(document.getElementById('mrsvp-eyebrow'),T.rEyebrow);put(document.getElementById('mrsvp-title'),T.rTitle);put(document.getElementById('mrsvp-intro'),T.rIntro);
@@ -320,23 +346,37 @@ var flies=BS.map(function(p,i){var d=mk(K.b[i%K.b.length],'ns-b',p[2]);d.style.l
  d.style.setProperty('--f',(0.18+i*0.03).toFixed(2)+'s');d.style.setProperty('--h',(3+i*0.5)+'s');d.style.setProperty('--hx',(i%2?-12:12)+'px');d.style.setProperty('--hy',(-6-i*2)+'px');return d});
 var leaves=LS.map(function(p,i){var d=mk(K.l[i%K.l.length],'ns-l',p[2]);d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.style.setProperty('--r',p[3]+'deg');d.style.setProperty('--h',(3.6+i*0.4)+'s');return d});
 var opened=false;
+// ورق الغلاف وهو بيتساقط بيصغر لحد نص حجمه تقريبًا (بعد الفتح الورق صغير)
 function fall(d,delay,dur){var r=d.getBoundingClientRect();var dx=(Math.random()*2-1)*90,rot=(Math.random()<.5?-1:1)*(220+Math.random()*320);
  d.style.animation='none';d.style.left=r.left+'px';d.style.top=r.top+'px';d.style.rotate='0deg';
- var a=d.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+(dx*.45)+'px,'+((vh()-r.top)*.45)+'px) rotate('+(rot*.45)+'deg)',opacity:1,offset:.45},
-  {transform:'translate('+dx+'px,'+(vh()-r.top+60)+'px) rotate('+rot+'deg)',opacity:.9}],{duration:dur,delay:delay,easing:'cubic-bezier(.35,.1,.55,1)',fill:'forwards'});
+ var a=d.animate([{transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1},{transform:'translate('+(dx*.45)+'px,'+((vh()-r.top)*.45)+'px) rotate('+(rot*.45)+'deg) scale(.6)',opacity:1,offset:.45},
+  {transform:'translate('+dx+'px,'+(vh()-r.top+60)+'px) rotate('+rot+'deg) scale(.42)',opacity:.9}],{duration:dur,delay:delay,easing:'cubic-bezier(.35,.1,.55,1)',fill:'forwards'});
  a.onfinish=function(){d.remove()}}
 function flyAway(d,i){var r=d.getBoundingClientRect();var dx=(i%2?-1:1)*(80+Math.random()*120);
  var a=d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dx+'px,'+(-r.top-80)+'px)',opacity:0}],{duration:2600+i*300,delay:i*120,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
  a.onfinish=function(){d.remove()}}
-function rain(n,every){var k=0;var t=setInterval(function(){if(k++>=n){clearInterval(t);return}
- var w=26+Math.random()*16;var d=mk(K.l[Math.floor(Math.random()*K.l.length)],'ns-l',w);d.style.animation='none';d.style.left=(5+Math.random()*90)+'%';d.style.top=(-60)+'px';
- var dx=(Math.random()*2-1)*110,rot=(Math.random()<.5?-1:1)*(240+Math.random()*360),dur=6500+Math.random()*3500;
- var a=d.animate([{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+(dx*.5)+'px,'+(vh()*.5)+'px) rotate('+(rot*.5)+'deg)',offset:.5},{transform:'translate('+dx+'px,'+(vh()+120)+'px) rotate('+rot+'deg)'}],
-  {duration:dur,easing:'linear',fill:'forwards'});a.onfinish=function(){d.remove()}},every)}
+// ورقة شجر صغيرة خالص بتتساقط من فوق وهي بتلف وتتمايل
+function leaf(){var w=11+Math.random()*7;var d=mk(K.l[Math.floor(Math.random()*K.l.length)],'ns-l',w);d.style.animation='none';d.style.left=(3+Math.random()*94)+'%';d.style.top='-30px';
+ var dx=(Math.random()*2-1)*80,rot=(Math.random()<.5?-1:1)*(240+Math.random()*360),H=vh()+70,dur=9000+Math.random()*5000;
+ var a=d.animate([{transform:'translate(0,0) rotate(0deg)',opacity:0},{transform:'translate('+(dx*.08)+'px,'+(H*.06)+'px) rotate('+(rot*.06)+'deg)',opacity:.95,offset:.06},
+  {transform:'translate('+(dx*.45)+'px,'+(H*.36)+'px) rotate('+(rot*.36)+'deg)',opacity:.95,offset:.36},{transform:'translate('+(-dx*.15)+'px,'+(H*.68)+'px) rotate('+(rot*.68)+'deg)',opacity:.95,offset:.68},
+  {transform:'translate('+dx+'px,'+H+'px) rotate('+rot+'deg)',opacity:.85}],{duration:dur,easing:'linear',fill:'forwards'});a.onfinish=function(){d.remove()}}
+// فراشة صغيرة بتعدّي الشاشة بالراحة (موجة خفيفة) وبعدين ترجع من ناحية تانية
+var amb=false;
+function butterfly(i){var w=15+Math.random()*7;var d=mk(K.b[i%K.b.length],'ns-b',w);d.style.animation='none';
+ var W=(window.visualViewport&&visualViewport.width)||innerWidth,H=vh(),ltr=Math.random()<.5,y0=H*(.12+Math.random()*.66),n=7,ph=Math.random()*6.28,ks=[];
+ for(var k=0;k<=n;k++){var t=k/n;var x=ltr?(-40+(W+80)*t):(W+40-(W+80)*t);var y=y0+Math.sin(t*6.28+ph)*H*.07;
+  ks.push({transform:'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scaleX('+(ltr?1:-1)+')',opacity:k===0||k===n?0:1})}
+ var a=d.animate(ks,{duration:17000+Math.random()*9000,easing:'linear',fill:'forwards'});
+ a.onfinish=function(){d.remove();if(amb)setTimeout(function(){butterfly(i)},1500+Math.random()*5000)}}
+function ambient(){if(amb)return;amb=true;
+ for(var i=0;i<3;i++)(function(i){setTimeout(function(){butterfly(i)},800+i*4500)})(i);
+ setInterval(function(){if(document.hidden)return;if(fx.querySelectorAll('.ns-l').length<9)leaf()},1700)}
 function open(){if(opened)return;opened=true;
  flies.forEach(flyAway);leaves.forEach(function(d,i){fall(d,i*160,4200+i*500)});
- // الورق بيفضل ينزل بالراحة شوية بعد الفتح
- rain(16,850);setTimeout(function(){if(fx.parentNode&&!fx.children.length)fx.remove()},26000)}
+ // بعد الفتح: ورق شجر صغير بيتساقط على طول، وفراشات صغيرة بتطير في الصفحة (مكان عصافير وريش القالب)
+ for(var i=0;i<6;i++)setTimeout(leaf,500+i*520);
+ setTimeout(ambient,2600)}
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.popup-enter'))open()},true);
 })();</script>`;
 }
@@ -361,5 +401,22 @@ module.exports = {
   },
   render({ editMode } = {}) {
     return { head: HEAD, bodyEnd: bodyEnd() };
+  },
+  // في الصفحة نفسها من السيرفر (مش تبديل بعد التحميل):
+  //  • رسمة أول الدعوة من غير البجعتين.
+  //  • ختم المالك (بسم الله — صورة متخزّنة في تخصيصات الدعوة) مكان ختم القالب، ومحمّل بدري — كان ساعات يظهر الختم القديم
+  //    الأول لحد ما التخصيصات تبدّله. في المحرر الختم بيتبدّل زي أي صورة.
+  transform(html, { editMode } = {}) {
+    let out = html.replace('<img src="/templates/ivory-swans/hero-swans.webp"', () => `<img src="${A('hero.webp')}"`);
+    if (!editMode) {
+      // الرابط في بيانات التخصيصات (JSON جوه الصفحة) — ممكن يبقى بشرطة مائلة مهرّبة (\/)
+      const m = /"1773847037346":"(https:(?:\\?\/){2}res\.cloudinary\.com\\?\/[^"\\]*(?:\\\/[^"\\]*)*)"/.exec(out);
+      if (m) {
+        const url = m[1].replace(/\\\//g, '/').replace(/[<>"'\\]/g, '');
+        out = out.replace('data-original="/templates/ivory-swans/logo.webp" src="/templates/ivory-swans/logo.webp"', () => `data-original="${url}" src="${url}" fetchpriority="high"`);
+        out = out.replace(/<\/head>/i, () => `<link rel="preload" as="image" href="${url}" fetchpriority="high"></head>`);
+      }
+    }
+    return out;
   },
 };
