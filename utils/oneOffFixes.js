@@ -2653,26 +2653,29 @@ const FIXES = [
     apply: () => ({ weddingDateTime: new Date(2026, 11, 12, 13, 30, 0) }),
   },
   {
-    // nseQJ0k — المالك بعت جدول اليوم وفيه المكان: بيت يزد – الجيزة (كان كلام مؤقت "قاعة الاحتفال، مصر"). لينك الخريطة
-    // لسه مااتبعتش، فالخريطة بتدوّر على اسم المكان. بيتعمل بس لو المكان لسه المؤقت.
+    // nseQJ0k — المالك بعت جدول اليوم وفيه المكان: بيت يزد – الجيزة (كان كلام مؤقت "قاعة الاحتفال، مصر")، وبعدها لينك
+    // جوجل ماب بتاعه. اللينك المختصر بيتفك وقت التعديل (زي الحفظ من المحرر) عشان الخريطة جوه الدعوة تقف على المكان نفسه،
+    // وزرار "الموقع على الخريطة" بيفتح اللينك زي ما هو. بيتعمل بس لو المكان لسه المؤقت (اسم المكان أو بحث الخريطة القديم).
     name: 'nseQJ0k-beit-yazd',
     shortId: 'nseQJ0k',
-    select: 'venueName venueCity customizations',
-    when: (c, inv) => inv.venueName === 'قاعة الاحتفال',
+    select: 'venueName venueCity venueMapQuery customizations',
+    when: (c, inv) => inv.venueName === 'قاعة الاحتفال' || inv.venueMapQuery === 'قاعة الاحتفال, مصر',
     async apply() {
       const { resolveMapInput } = require('./mapsLink');
-      const q = 'Beit Yazd, Giza, Egypt';
-      const { embedSrc, directLink } = await resolveMapInput({ raw: q, venueName: 'بيت يزد', venueCity: 'الجيزة', skipNetwork: true });
-      return { venueName: 'بيت يزد', venueCity: 'الجيزة', venueMapQuery: q, venueMapEmbedSrc: embedSrc, venueMapDirectLink: directLink };
+      const link = 'https://maps.app.goo.gl/o4cD5S18Z4FtJM5c8';
+      // لو فك اللينك فشل، الخريطة بتدوّر على الاسم بالإنجليزي (أقرب لقائمة جوجل)
+      const { embedSrc, directLink } = await resolveMapInput({ raw: link, venueName: 'Beit Yazd', venueCity: 'Giza, Egypt', skipNetwork: false });
+      return { venueName: 'بيت يزد', venueCity: 'الجيزة', venueMapQuery: link, venueMapEmbedSrc: embedSrc, venueMapDirectLink: directLink };
     },
   },
   {
-    // nseQJ0k — تهنئة صوتية تحت تأكيد الحضور (utils/guestExtras.js)، بلغة الدعوة (custom-invitations/nseQJ0k.js)
-    name: 'nseQJ0k-voice',
+    // nseQJ0k — تحت تأكيد الحضور: الضيوف يرفعوا صور الفرح للعروسين (utils/guestExtras.js)، بكلام الدعوة
+    // (custom-invitations/nseQJ0k.js). كانت تهنئة صوتية (nseQJ0k-voice) — المالك طلب الصور مكانها، فالصوت بيتقفل.
+    name: 'nseQJ0k-photos',
     shortId: 'nseQJ0k',
     select: 'customizations guestExtras',
-    when: (c, inv) => !(inv.guestExtras && inv.guestExtras.voice),
-    apply: () => ({ 'guestExtras.voice': true }),
+    when: (c, inv) => !(inv.guestExtras && inv.guestExtras.photos && !inv.guestExtras.voice),
+    apply: () => ({ 'guestExtras.voice': false, 'guestExtras.photos': true }),
   },
   {
     // 7jtry4o (Royal Maroon — د/ كريم ود/ شذى) — بطلب المالك (2026-11-28): الفرح 6/1/2027. ميعاد الدعوة نفسه متسجّل صح

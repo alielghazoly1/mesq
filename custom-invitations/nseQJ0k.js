@@ -9,7 +9,8 @@
 //  • الميعاد السبت 12 ديسمبر 2026 من 1:30 ظهرًا حتى 5:00 مساءً (oneOffFix nseQJ0k-dec12) — تحت مربع "احفظ الموعد"
 //    زرار "أضف الموعد إلى التقويم": الآيفون بيفتح تقويم أبل على طول، وأندرويد/سامسونج لوحة فيها تقويم الموبايل
 //    (ملف .ics) أو تقويم جوجل. ملف الموعد (/i/nseQJ0k/calendar.ics?e=ar|en) فيه تنبيه قبلها بساعة وقبلها بنص ساعة.
-//  • تهنئة صوتية تحت تأكيد الحضور بلغة الدعوة (oneOffFix nseQJ0k-voice) — بتتبني من جديد لما الضيف يغيّر اللغة.
+//  • تحت تأكيد الحضور: الضيوف يرفعوا صور الفرح للعروسين (guest-extras.js — oneOffFix nseQJ0k-photos، كانت تهنئة صوتية
+//    والمالك طلب الصور مكانها) — بكلام الدعوة الفصحى، وبتتبني من جديد لما الضيف يغيّر اللغة.
 //  • الأرقام إنجليزي حتى في العربي. الأهل مستخبيين لحد ما المالك يبعت الأسامي (كانوا أسامي القالب).
 //  • (2026-11-29) من غير عصافير ولا ريش (طبقات القالب: عصافير الغلاف، عصافير وورق ورد الفتح، العصافير والورد اللي
 //    بيلفّوا في الصفحة) — مكانهم الفراشات والورق بتوعنا: بعد الفتح فراشات صغيرة بتطير في الصفحة وورق شجر صغير خالص
@@ -21,6 +22,7 @@
 //    والمربعات (sched-bg.webp — حوافها فوق وتحت بتختفي في لون الدعوة)، والأيقونات مقصوصة لوحدها (ic-*.webp) على
 //    الشمال وجنبها الميعاد والفقرة (عربي/إنجليزي). فوقها فراشاتنا بترفرف مكان المرسومة. المكان: بيت يزد – الجيزة
 //    (oneOffFix nseQJ0k-beit-yazd). زرار التقويم مكتوب "Add to Calendar" في اللغتين بلون ذهبي.
+//    بعدها: المالك شال الستاير — الجدول بقى على خلفية الدعوة نفسها بإضاءة دافية خفيفة (من غير صورة)، ولينك الخريطة بتاعه.
 // الصور في client/public/custom/nseQJ0k/. البيانات: oneOffFix nseQJ0k-mohamed-yara / nseQJ0k-dec12 / nseQJ0k-voice.
 const { asset } = require('./_asset');
 
@@ -47,6 +49,8 @@ const SCHEDULE = {
 // نهاية الحفل (البداية من ميعاد الدعوة نفسه): 5:00 مساءً
 const END = { h: 17, m: 0 };
 const CAL_HOURS = 3.5;
+// لينك جوجل ماب بتاع المالك (بيت يزد) — نفسه في بيانات الدعوة (oneOffFix nseQJ0k-beit-yazd)
+const MAP = 'https://maps.app.goo.gl/o4cD5S18Z4FtJM5c8';
 
 const TEXTS = {
   ar: {
@@ -95,23 +99,17 @@ const TEXTS = {
   },
 };
 
-// تهنئة صوتية تحت تأكيد الحضور (guest-extras.js — oneOffFix nseQJ0k-voice): بنفس لغة الدعوة
-const VOICE_T = {
+// صور الفرح من الضيوف تحت تأكيد الحضور (guest-extras.js — oneOffFix nseQJ0k-photos): بكلام الدعوة (فصحى) وبنفس لغتها.
+// الإنجليزي = كلام الإضافة الأصلي. (الجمل اللي بتتحسب بالعدد بتتضاف كدوال في الـ head.)
+const EXTRAS_T = {
   ar: {
-    vEyebrow: 'رسالة بصوتك', vTitle: 'شاركونا تهنئتكم بصوتكم 🎙️',
-    vSub: 'كلمةٌ حلوة أو دعوةٌ من القلب،\nنحتفظ بها ذكرى جميلة من يومنا.',
-    vNote: 'اضغطوا مطوّلًا على الميكروفون للتسجيل،\nأو اضغطوا مرة واحدة لبدء التسجيل',
-    idle: 'اضغط للتسجيل', slide: 'اسحب للإلغاء', namePh: 'اكتب اسمك',
-    sending: 'جارٍ إرسال تهنئتك…', sent: 'وصلت تهنئتك للعروسين 🤍', cancelled: 'تم إلغاء التسجيل', short: 'التسجيل قصير جدًا — سجّل مرة أخرى',
-    max: 'أقصى مدة دقيقة واحدة', noMic: 'هذا المتصفح لا يدعم تسجيل الصوت', allowMic: 'اسمح للمتصفح باستخدام الميكروفون لتسجيل تهنئتك',
-    needName: 'اكتب اسمك أولًا', fail: 'تعذّر الإرسال، حاول مرة أخرى', preview: 'هذه معاينة — لن تُرسل التهنئة', edit: 'التسجيل للضيوف — جرّبه من رابط الدعوة',
-    del: 'حذف', play: 'تشغيل', stop: 'إيقاف', send: 'إرسال', mic: 'اضغط مطوّلًا لتسجيل تهنئة صوتية',
+    pEyebrow: 'ألبوم الفرح', pTitle: 'شاركونا صور فرحتنا',
+    pSub: 'التقطتم صورًا جميلة في يومنا؟\nشاركونا إياها لنحتفظ بكل لحظةٍ حلوة.',
+    pName: 'الاسم', pNamePh: 'اكتب اسمك', pAdd: 'أضيفوا صوركم', pNote: 'تصل الصور إلى العروسين فقط — لا يراها غيرهما',
+    pSent: 'شكرًا لكم! وصلت صوركم 🤍', pNeedName: 'اكتب اسمك أولًا', pType: 'اختر صورًا فقط',
+    pFail: 'تعذّر رفع بعض الصور — حاول مرة أخرى', pNet: 'انقطع الاتصال — حاول مرة أخرى', pPreview: 'هذه معاينة — لن تُرفع الصور',
   },
-  en: {
-    vEyebrow: 'A VOICE NOTE', vTitle: 'Leave us your wishes in your voice 🎙️',
-    vSub: 'A kind word or a heartfelt prayer —\nwe’ll keep it as a beautiful memory of our day.',
-    vNote: 'Hold the mic to record,\nor tap once to start recording',
-  },
+  en: {},
 };
 
 const SPRITES = {
@@ -128,7 +126,10 @@ const HEAD = `<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@40
 <script>
 (function(){var q=/[?&]lang=(ar|en)/.exec(location.search);var L=q?q[1]:'';try{if(!L)L=localStorage.getItem('ns-lang')||''}catch(e){}
 if(L!=='en')L='ar';window.NS_LANG=L;document.documentElement.classList.add('ns-'+L);
-window.NS_VOICE_T=${JSON.stringify(VOICE_T).replace(/</g, '\\u003c')};window.MITHAQ_EXTRAS_OPTS={lang:L,attend:false,t:window.NS_VOICE_T[L]};})();
+var X=${JSON.stringify(EXTRAS_T).replace(/</g, '\\u003c')};
+X.ar.pCount=function(n){return n===1?'تم إرسال صورة واحدة':n===2?'تم إرسال صورتين':'تم إرسال '+n+(n<=10?' صور':' صورة')};
+X.ar.pUp=function(i,n){return 'جارٍ رفع '+i+' من '+n+'…'};
+window.NS_EXTRAS_T=X;window.MITHAQ_EXTRAS_OPTS={lang:L,attend:false,t:X[L]};})();
 </script>
 <style id="ns-css">
 /* ===== زرار اللغة ===== */
@@ -221,12 +222,10 @@ html.ns-en .ns-sheet-x{font-family:'EB Garamond','Ovo',serif;font-size:17px}
 .ns-hint{position:fixed;left:50%;bottom:24px;z-index:2147483647;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);padding:12px 20px;border-radius:14px;
   background:rgba(63,49,34,.95);color:#fbf4ea;font:400 15px/1.7 'Amiri',serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .3s ease}
 /* ===== جدول اليوم (تحت "وتباركه الدعوات") ===== */
-#nsSched{position:relative;margin:44px -20px -64px;aspect-ratio:714/1280;background:url('${A('sched-bg.webp')}') center top/100% 100% no-repeat;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%)}
-@media (min-width:560px){#nsSched{width:520px;margin:44px auto -64px;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 11%,#000 89%,transparent 100%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-composite:intersect}}
-#nsSched .ns-sc-in{position:absolute;left:24%;right:22%;top:11.5%;bottom:13%;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+/* على خلفية الدعوة نفسها (من غير ستاير) — إضاءة دافية خفيفة في النص بتختفي في لون القسم، فمفيش أي خط */
+#nsSched{position:relative;max-width:420px;margin:52px auto 0;padding:34px 0 26px;
+  background:radial-gradient(ellipse 47% 46% at 50% 54%,rgba(255,247,226,.85),rgba(255,247,226,.4) 55%,rgba(255,247,226,0) 100%)}
+#nsSched .ns-sc-in{position:relative;max-width:300px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;text-align:center}
 #nsSched .ns-sc-hd{display:flex;flex-direction:column;align-items:center}
 #nsSched .ns-sc-ttl{font-family:'Amiri',serif;font-weight:700;font-size:clamp(23px,6.6vw,28px);line-height:1.25;color:#4a3624}
 html.ns-en #nsSched .ns-sc-ttl{font-family:'Alex Brush',cursive;font-weight:400;font-size:clamp(34px,9.5vw,40px);line-height:1.1;color:#6b5738}
@@ -237,20 +236,26 @@ html.ns-en #nsSched .ns-sc-ttl{font-family:'Alex Brush',cursive;font-weight:400;
 #nsSched .ns-sc-sub{font-family:'Amiri',serif;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.55;color:#8a6e4e}
 #nsSched .ns-sc-sub svg{width:13px;height:13px;vertical-align:-1px;margin-inline-end:4px;color:#b89a63}
 html.ns-en #nsSched .ns-sc-sub{font-family:'EB Garamond','Ovo',serif;font-size:clamp(14px,3.8vw,16px)}
-#nsSched .ns-sc-list{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:6px}
+#nsSched .ns-sc-list{display:flex;flex-direction:column;gap:clamp(18px,5vw,24px);margin-top:26px}
 #nsSched .ns-sc-row{display:flex;direction:ltr;align-items:center;gap:clamp(10px,3vw,14px);opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease}
 #nsSched.in .ns-sc-row{opacity:1;transform:none}
-#nsSched .ns-sc-ic{flex:none;width:clamp(40px,11.5vw,52px);display:flex;justify-content:center}
-#nsSched .ns-sc-ic img{display:block;max-width:100%;max-height:clamp(34px,10vw,46px);width:auto;height:auto}
+#nsSched .ns-sc-ic{flex:none;width:clamp(48px,14vw,58px);display:flex;justify-content:center}
+#nsSched .ns-sc-ic img{display:block;max-width:100%;max-height:clamp(40px,12vw,50px);width:auto;height:auto}
 #nsSched .ns-sc-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;direction:rtl}
 html.ns-en #nsSched .ns-sc-tx{direction:ltr}
 #nsSched .ns-sc-t{font-family:'Ovo','EB Garamond',serif!important;font-weight:400;font-size:clamp(14.5px,4vw,17px);letter-spacing:.06em;color:#9a7b4f;direction:ltr;unicode-bidi:isolate;line-height:1.3}
-#nsSched .ns-sc-l{font-family:'Amiri',serif;font-size:clamp(12.5px,3.5vw,15px);line-height:1.3;color:#4a3624}
-html.ns-en #nsSched .ns-sc-l{font-family:'EB Garamond','Ovo',serif;font-size:clamp(12.5px,3.5vw,15px)}
+#nsSched .ns-sc-l{font-family:'Amiri',serif;font-size:clamp(14px,3.9vw,16px);line-height:1.35;color:#4a3624}
+html.ns-en #nsSched .ns-sc-l{font-family:'EB Garamond','Ovo',serif;font-size:clamp(14px,3.9vw,16px)}
 /* فراشاتنا مكان المرسومة — بترفرف وتتهادى */
 #nsSched .ns-sc-b{position:absolute;pointer-events:none;animation:nsHover var(--h,3.6s) ease-in-out infinite alternate}
 #nsSched .ns-sc-b img{display:block;width:100%;height:auto;animation:nsFlap var(--f,.24s) ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#nsSched .ns-sc-b,#nsSched .ns-sc-b img{animation:none}#nsSched .ns-sc-row{opacity:1;transform:none;transition:none}}
+/* ===== صور الضيوف (guest-extras): بألوان الدعوة — خلفية قسم تأكيد الحضور، كارت كريمي، زرار ذهبي زي "تأكيد الحضور" ===== */
+html .gx{--gx-ink:#4a3624;--gx-soft:#7a6446;--gx-paper:#f6efe2;--gx-card:#fffaf2;--gx-gold:#b89a63;--gx-gold2:#c9ad7a;--gx-line:rgba(74,54,36,.22)}
+html .gx .gx-card{border-radius:20px}
+html .gx .gx-btn{border-radius:999px;background:linear-gradient(90deg,#c9a24f,#e5c88d);color:#3f3122;box-shadow:0 10px 22px -14px rgba(122,92,40,.7)}
+@media (hover:hover){html .gx .gx-btn:hover{background:linear-gradient(90deg,#bf9744,#dcbd7f)}}
+html .gx .gx-btn:focus-visible{outline:2px solid #c9ad7a;outline-offset:3px;background:linear-gradient(90deg,#c9a24f,#e5c88d)}
 /* ===== صورة المكان: رسمة البيت كاملة (عرضية) ===== */
 #loc-section .loc-photo-wrap img[data-elem-id="iv5"]{aspect-ratio:1200/805;object-fit:cover;object-position:50% 50%;filter:none}
 /* ===== الفراشات والورق على الغلاف ===== */
@@ -302,7 +307,7 @@ Object.keys(K.photos).forEach(function(id){var im=by(id);if(im&&im.tagName==='IM
   +'<div class="ns-sc-tx"><b class="ns-sc-t">'+t+'</b><span class="ns-sc-l"></span></div></div>'});
  h+='</div></div>';
  // فراشاتنا مكان المرسومة: [x%, y%, عرض %, الصورة]
- [[22,10.5,6.4,0],[68,7.8,5.6,3],[77,19.5,5.2,4]].forEach(function(b,i){h+='<div class="ns-sc-b" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;--h:'+(3.2+i*0.7)+'s;--f:'+(0.2+i*0.04).toFixed(2)+'s"><img src="'+K.b[b[3]]+'" alt=""></div>'});
+ [[8,3,8.5,0],[84,1,7.5,3],[88,30,7,4]].forEach(function(b,i){h+='<div class="ns-sc-b" style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;--h:'+(3.2+i*0.7)+'s;--f:'+(0.2+i*0.04).toFixed(2)+'s"><img src="'+K.b[b[3]]+'" alt=""></div>'});
  s.innerHTML=h;blk.parentNode.insertBefore(s,blk.nextSibling);
  var show=function(){s.classList.add('in')};
  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show();io.disconnect()}})},{threshold:.18});io.observe(s)}else show()})();
@@ -357,7 +362,7 @@ apply();document.addEventListener('DOMContentLoaded',apply);window.addEventListe
    :wd+', '+D+' '+K.MON.en[M]+' '+Y+' — '+clock(H,MI,T)+' '+T.to+' '+clock(EH,EM,T)}
  function gLink(){var T=K.T[L];if(!ok)return 'https://calendar.google.com/';
   var end=new Date(Date.UTC(Y,M,D,EH,EM));if(EH*60+EM<=H*60+MI)end=new Date(end.getTime()+864e5);
-  var det=T.invite+': '+location.origin+'/i/'+K.short;
+  var det=(C.venueMapDirectLink?(L==='en'?'Map: ':'الموقع على الخريطة: ')+C.venueMapDirectLink+'\\n':'')+T.invite+': '+location.origin+'/i/'+K.short;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(T.calEv)+'&dates='+f(Y,M,D,H,MI)+'/'+f(end.getUTCFullYear(),end.getUTCMonth(),end.getUTCDate(),end.getUTCHours(),end.getUTCMinutes())
    +'&ctz=Africa%2FCairo&location='+encodeURIComponent(L==='en'?'Beit Yazd, Giza':'بيت يزد، الجيزة')+'&details='+encodeURIComponent(det)}
  function fileDl(){
@@ -391,15 +396,15 @@ apply();document.addEventListener('DOMContentLoaded',apply);window.addEventListe
 })();
 
 if(EDIT)return;
-/* ===== التهنئة الصوتية بلغة الدعوة ===== */
-function voiceLang(){var X=document.getElementById('mithaq-extras');var sc=document.querySelector('script[src*="guest-extras.js"]');if(!X||!sc||!window.MITHAQ_EXTRAS_OPTS)return;
- window.MITHAQ_EXTRAS_OPTS.lang=L;window.MITHAQ_EXTRAS_OPTS.t=(window.NS_VOICE_T||{})[L]||{};X.parentNode.removeChild(X);
+/* ===== صور الضيوف (guest-extras) بلغة الدعوة ===== */
+function extrasLang(){var X=document.getElementById('mithaq-extras');var sc=document.querySelector('script[src*="guest-extras.js"]');if(!X||!sc||!window.MITHAQ_EXTRAS_OPTS)return;
+ window.MITHAQ_EXTRAS_OPTS.lang=L;window.MITHAQ_EXTRAS_OPTS.t=(window.NS_EXTRAS_T||{})[L]||{};X.parentNode.removeChild(X);
  var n=document.createElement('script');n.src=sc.src.split('#')[0]+(sc.src.indexOf('?')<0?'?':'&')+'l='+L+'&r='+Date.now();document.body.appendChild(n)}
 
 /* زرار اللغة */
 var bar=document.createElement('div');bar.id='nsLang';bar.setAttribute('role','group');bar.setAttribute('aria-label','Language');
 [['ar','ع'],['en','EN']].forEach(function(o){var b=document.createElement('button');b.type='button';b.className=o[0]+(o[0]===L?' on':'');b.setAttribute('data-l',o[0]);b.textContent=o[1];
- b.addEventListener('click',function(e){e.stopPropagation();if(L===o[0])return;L=o[0];try{localStorage.setItem('ns-lang',L)}catch(err){}apply();voiceLang()});bar.appendChild(b)});
+ b.addEventListener('click',function(e){e.stopPropagation();if(L===o[0])return;L=o[0];try{localStorage.setItem('ns-lang',L)}catch(err){}apply();extrasLang()});bar.appendChild(b)});
 document.body.appendChild(bar);
 var place=function(){var vv=window.visualViewport;if(!vv)return;bar.style.right='auto';bar.style.left=Math.round(vv.offsetLeft+vv.width-bar.offsetWidth-14)+'px';bar.style.top=Math.round(vv.offsetTop+14)+'px'};
 place();window.addEventListener('load',place);if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
@@ -459,14 +464,14 @@ module.exports = {
   },
   // ملف الموعد (routes/invitations.js → /i/nseQJ0k/calendar.ics?e=ar|en — الزرار بيختار حسب لغة الضيف): الساعة من ميعاد
   // الدعوة نفسه، والمدة 3.5 ساعة (1:30 → 5:00)، وتنبيه قبلها بساعة وقبلها بنص ساعة. المكان بيت يزد – الجيزة (من جدول اليوم
-  // اللي المالك بعته)؛ لينك الخريطة لسه مش متبعت.
+  // اللي المالك بعته) ولينك الخريطة بتاعه.
   calendar: {
     title: TEXTS.ar.calEv,
     hours: CAL_HOURS,
     alarms: ['-PT1H', '-PT30M'],
     events: {
-      ar: { title: TEXTS.ar.calEv, hours: CAL_HOURS, location: 'بيت يزد، الجيزة', map: '', lang: 'ar' },
-      en: { title: TEXTS.en.calEv, hours: CAL_HOURS, location: 'Beit Yazd, Giza', map: '', lang: 'en' },
+      ar: { title: TEXTS.ar.calEv, hours: CAL_HOURS, location: 'بيت يزد، الجيزة', map: MAP, lang: 'ar' },
+      en: { title: TEXTS.en.calEv, hours: CAL_HOURS, location: 'Beit Yazd, Giza', map: MAP, lang: 'en' },
     },
   },
   render({ editMode } = {}) {
