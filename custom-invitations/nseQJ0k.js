@@ -487,9 +487,14 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 
 module.exports = {
   shortId: SHORT,
+  // كارت اللينك (واتساب/فيسبوك): صورة العرسان في قوس، والأسامي بخط المالك، والتاريخ والمكان — share.jpg (1200×630)
   share: {
+    image: A('share.jpg'),
+    width: 1200,
+    height: 630,
+    overrideImage: true,
     title: 'دعوة زفاف محمد ويارا 🤍',
-    description: 'السبت 12 ديسمبر 2026 · من 1:30 ظهرًا حتى 5:00 مساءً',
+    description: 'السبت 12 ديسمبر 2026 · من 1:30 ظهرًا حتى 5:00 مساءً · بيت يزد – الجيزة',
   },
   // ملف الموعد (routes/invitations.js → /i/nseQJ0k/calendar.ics?e=ar|en — الزرار بيختار حسب لغة الضيف): الساعة من ميعاد
   // الدعوة نفسه، والمدة 3.5 ساعة (1:30 → 5:00)، وتنبيه قبلها بساعة وقبلها بنص ساعة. المكان بيت يزد – الجيزة (من جدول اليوم
