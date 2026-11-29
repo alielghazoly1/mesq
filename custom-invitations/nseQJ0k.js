@@ -415,7 +415,9 @@ module.exports = {
       if (i < 0) return '';
       const j = out.indexOf('"', i + key.length);
       const url = out.slice(i + key.length, j).split('\\/').join('/');
-      return /^https:\/\/res\.cloudinary\.com\/[^\s<>"'\\]+$/.test(url) ? url : '';
+      if (!/^https:\/\/res\.cloudinary\.com\/[^\s<>"'\\]+$/.test(url)) return '';
+      // نفس النسخة المخففة اللي طبقة التخصيصات بتحطها (utils/customizations.js → optimizeImg) — فالصورة بتتحمّل مرة واحدة
+      return url.replace(/\/image\/upload\/(v\d+\/)/, '/image/upload/f_auto,q_auto,c_limit,w_1080/$1');
     };
     const seal = owned('1773847037346');
     if (seal) {
