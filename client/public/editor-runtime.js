@@ -162,6 +162,12 @@
     '.wda-icon-pick .wda-ip-grid img{ width:100%; height:100%; object-fit:contain; pointer-events:none; }',
     '.wda-icon-pick .wda-ip-up{ margin-top:8px; width:100%; border:1px dashed rgba(230,198,132,.5); background:transparent; color:#e6c684;',
     '  border-radius:10px; padding:8px; font-size:12px; cursor:pointer; font-family:inherit; }',
+    '.wda-link-pick .wda-lp-in{ display:block; width:100%; box-sizing:border-box; height:42px; border-radius:10px; border:1px solid rgba(230,198,132,.4);',
+    '  background:#fbf8f1; color:#2b2117; padding:0 12px; font:500 14px/1.2 system-ui,-apple-system,sans-serif; direction:ltr; text-align:left; outline:none; }',
+    '.wda-link-pick .wda-lp-in:focus{ border-color:#e6c684; box-shadow:0 0 0 2px rgba(230,198,132,.45); }',
+    '.wda-link-pick .wda-lp-note{ color:rgba(255,255,255,.72); font-size:11.5px; line-height:1.6; margin:8px 4px 10px; }',
+    '.wda-link-pick .wda-lp-err{ color:#ffb4a8; font-size:12px; margin:6px 4px 0; min-height:0; }',
+    '.wda-link-pick .wda-lp-save{ width:100%; height:40px; border:0; border-radius:10px; background:#e6c684; color:#2b2117; font:700 14px/1 inherit; cursor:pointer; }',
   ].join('\n');
   document.head.appendChild(style);
 
@@ -177,6 +183,7 @@
   var ICON_PALETTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
   var ICON_RESIZE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>';
   var ICON_MOVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/></svg>';
+  var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
   var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   var ICON_SHAPES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>';
   var ICON_FORM ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>';
@@ -1152,6 +1159,12 @@
       send('pick-map', { id: elemId(mapEl || state.selected) });
     }
     else if (act === 'color') openColorPicker(state.selected);
+    else if (act === 'link') {
+      // من جوه الكتابة (كلام الزرار): نحفظ الكلام الأول وبعدين نفتح خانة اللينك
+      var linkEl = state.selected;
+      if (state.writing) stopWriting(true);
+      openLinkPanel(linkEl || state.selected);
+    }
     else if (act === 'resize') send('pick-scale', { id: elemId(state.selected) });
     else if (act === 'rsvp') send('pick-rsvp', {});
     else if (act === 'align') cycleAlign(state.selected);
@@ -1319,9 +1332,16 @@
     // ونصوص التصميم بتتلوّن لو باقته فيها ميزة الألوان. مش بيبان وإنت
     // بتكتب (mode=writing) ولا على الصور/الخرايط/العدادات.
     var isAdded = !!el.getAttribute('data-wda-added');
-    var canColor = kind === 'text' && mode !== 'writing' && (isAdded || state.colorsEnabled);
+    // رسمة خطوط بتتلوّن (data-wda-tint — العرسان الماشيين في Lace): نفس زرار اللون، على الرسمة كلها
+    var isTint = kind === 'image' && el.hasAttribute && el.hasAttribute('data-wda-tint');
+    var canColor = (kind === 'text' || isTint) && mode !== 'writing' && (isAdded || state.colorsEnabled);
     var colorBtn = canColor
-      ? '<button type="button" data-act="color" title="غيّر لون الخط">' + ICON_PALETTE + '</button>'
+      ? '<button type="button" data-act="color" title="' + (isTint ? 'غيّر لون الرسمة' : 'غيّر لون الخط') + '">' + ICON_PALETTE + '</button>'
+      : '';
+
+    // زرار عليه لينك بيحطه صاحب الدعوة (زي زرار الهدية بـ InstaPay في Lace — [data-wda-link])
+    var linkBtn = (mode !== 'moving' && linkHostOf(el))
+      ? '<button type="button" data-act="link" title="حط اللينك">' + ICON_LINK + '</button>'
       : '';
 
     // زرار محاذاة النص (شمال/توسيط/يمين) — بيبان على أي نص، متاح لكل
@@ -1365,7 +1385,7 @@
     if (mode === 'moving') {
       tools.innerHTML = '<button type="button" data-act="done-move" class="go" title="خلصت تحريك">' + ICON_CHECK + '</button>';
     } else {
-      tools.innerHTML = iconsBtn + first + mapLinkBtn + moveBtn + downloadBtn + resizeBtn + rsvpBtn + alignBtn + colorBtn
+      tools.innerHTML = iconsBtn + first + linkBtn + mapLinkBtn + moveBtn + downloadBtn + resizeBtn + rsvpBtn + alignBtn + colorBtn
         + '<button type="button" data-act="delete" class="danger" title="احذف">' + ICON_TRASH + '</button>';
     }
 
@@ -1605,6 +1625,7 @@
 
   /** اللون الحالي للعنصر — لون الخط للكلام، ولون الخلفية للمربع */
   function currentColorOf(el) {
+    if (el.hasAttribute && el.hasAttribute('data-wda-tint')) return el.getAttribute('data-wda-tint-color') || el.getAttribute('data-wda-tint-default') || '#4e1f2c';
     var cs = getComputedStyle(isSwatchEl(el) ? (el.querySelector('.tn-atom') || el) : textTarget(el));
     return rgbToHex(isSwatchEl(el) ? cs.backgroundColor : cs.color);
   }
@@ -2139,6 +2160,81 @@
   function iconChoices() { var l = window.__wdaIcons; return Array.isArray(l) ? l : []; }
   function canPickIcon(el) { return !!(el && el.closest && el.closest('[data-wda-icons]') && iconChoices().length); }
   function closeIconPicker() { if (iconPick) { iconPick.remove(); iconPick = null; } }
+
+  // ===== لينك الزرار ([data-wda-link="<id العنصر اللي شايل اللينك>"]) =====
+  // صاحب الدعوة بيحط لينكه (زي لينك InstaPay لزرار الهدية في Lace). اللينك بيتحفظ نص على عنصر مستخبي
+  // (نفس مسار حفظ الكلام)، والقالب بيقراه ويحطه على الزرار. الدومينات المسموحة في data-wda-link-hosts.
+  function linkHostOf(el) { return el && el.closest ? el.closest('[data-wda-link]') : null; }
+  var linkPick = null;
+  function closeLinkPanel() { if (linkPick) { linkPick.remove(); linkPick = null; } }
+  function cleanLink(raw, hosts) {
+    var u = String(raw || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+    try {
+      var x = new URL(u);
+      if (hosts.length && !hosts.some(function (h) { return x.hostname === h || x.hostname.slice(-(h.length + 1)) === '.' + h; })) return '';
+      x.protocol = 'https:';
+      return x.href;
+    } catch (e) { return ''; }
+  }
+  function openLinkPanel(el) {
+    closeLinkPanel();
+    var host = linkHostOf(el);
+    if (!host) return;
+    var holderId = host.getAttribute('data-wda-link');
+    var holder = byUid(holderId) || document.querySelector('[data-elem-id="' + holderId + '"]');
+    if (!holder) return;
+    var hosts = String(host.getAttribute('data-wda-link-hosts') || '').split(',').map(function (h) { return h.trim().toLowerCase(); }).filter(Boolean);
+    linkPick = document.createElement('div');
+    linkPick.className = 'wda-icon-pick wda-link-pick';
+    linkPick.setAttribute('data-wda-ui', '1');
+    linkPick.innerHTML = '<div class="wda-ip-head"></div><input type="url" class="wda-lp-in" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://' + (hosts[0] || '') + '/…">'
+      + '<p class="wda-lp-note"></p><button type="button" class="wda-lp-save">حفظ اللينك</button><p class="wda-lp-err"></p>';
+    linkPick.querySelector('.wda-ip-head').textContent = host.getAttribute('data-wda-link-title') || 'اللينك';
+    linkPick.querySelector('.wda-lp-note').textContent = host.getAttribute('data-wda-link-note') || '';
+    var input = linkPick.querySelector('.wda-lp-in');
+    var err = linkPick.querySelector('.wda-lp-err');
+    input.value = (holder.textContent || '').trim();
+    document.body.appendChild(linkPick);
+    var r = host.getBoundingClientRect();
+    var w = linkPick.offsetWidth;
+    var vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
+    var top = r.bottom + 12;
+    if (top + linkPick.offsetHeight > visibleBottom() - 8 && r.top - linkPick.offsetHeight - 60 > 0) top = r.top - linkPick.offsetHeight - 60;
+    linkPick.style.left = (left + window.scrollX) + 'px';
+    linkPick.style.top = (top + window.scrollY) + 'px';
+    try { input.focus({ preventScroll: true }); } catch (e) { /* */ }
+    function save() {
+      var url = cleanLink(input.value, hosts);
+      if (!url) {
+        err.textContent = hosts.length ? 'اللينك لازم يكون من ' + hosts.join(' أو ') + ' — انسخه زي ما هو من التطبيق' : 'اكتب لينك صحيح';
+        return;
+      }
+      var before = (holder.textContent || '').trim();
+      closeLinkPanel();
+      if (url === before) return;
+      holder.textContent = url;
+      send('text-change', { id: elemId(holder), oldText: before, newText: url });
+      setBadge('اتحفظ اللينك ✓');
+      setTimeout(function () { setBadge('وضع التحرير'); }, 1800);
+    }
+    linkPick.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target.closest('.wda-lp-save')) { e.preventDefault(); save(); }
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); save(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeLinkPanel(); }
+      e.stopPropagation();
+    });
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (!linkPick) return;
+    if (e.target.closest && (e.target.closest('.wda-link-pick') || e.target.closest('.wda-tools'))) return;
+    closeLinkPanel();
+  }, true);
   function openIconPicker(el) {
     closeIconPicker();
     if (!canPickIcon(el)) return;

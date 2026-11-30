@@ -137,6 +137,8 @@ const noticeHtml = (l) => `<div class="rv"><section class="ye-nt" aria-label="${
 
 module.exports = {
   shortId: SHORT,
+  // متثبّتة على نسخة Lace زي ما كانت لما الدعوة اتعملت (views/lace-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lace-classic.html',
   // العربي الافتراضي (لغة البيانات) — /en أو ?lang=en للإنجليزي
   langs: ['ar', 'en'],
   // كارت لينك المشاركة (المالك 2026-11-20): الختم بحروفهم F & S جنب الأسامي عربي وإنجليزي والتاريخ والمكان (1200×630).

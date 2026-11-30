@@ -10,6 +10,8 @@ const CSS = `<style id="ku-css">
 
 module.exports = {
   shortId: SHORT,
+  // متثبّتة على نسخة Lace زي ما كانت لما الدعوة اتعملت (views/lace-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lace-classic.html',
 
   render() {
     return { head: CSS };

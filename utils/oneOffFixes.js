@@ -2599,6 +2599,107 @@ const FIXES = [
       return { 'customizations.images': images, 'customizations.scales': scales };
     },
   },
+  {
+    // j6nvonE — بطلب المالك (2026-11-28): تهنئة صوتية (فويس نوت) تحت تأكيد الحضور
+    name: 'j6nvonE-voice',
+    shortId: 'j6nvonE',
+    select: 'customizations guestExtras',
+    when: (c, inv) => !(inv.guestExtras && inv.guestExtras.voice),
+    apply: () => ({ 'guestExtras.voice': true }),
+  },
+  {
+    // nseQJ0k (Ivory Swans) — بطلب المالك (2026-11-28): محمد ويارا، عربي (والإنجليزي بزرار جوه الدعوة —
+    // custom-invitations/nseQJ0k.js). التاريخ والساعة زي ما هما؛ المكان كلام عربي مؤقت لحد ما المالك يبعته.
+    // بيتعمل بس لو الدعوة لسه بأسامي البداية (Groom & Bride).
+    name: 'nseQJ0k-mohamed-yara',
+    shortId: 'nseQJ0k',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'ivory-swans'
+      && ['Groom', 'العريس'].includes(inv.groomName) && ['Bride', 'العروسة'].includes(inv.brideName),
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const d = new Date(inv.weddingDateTime);
+      const pad = (n) => String(n).padStart(2, '0');
+      const venueName = inv.venueName && !['Venue', 'القاعة'].includes(inv.venueName) ? inv.venueName : 'قاعة الاحتفال';
+      const venueCity = inv.venueCity && !['City', 'المدينة'].includes(inv.venueCity) ? inv.venueCity : 'مصر';
+      const data = await buildInvitationDataFromRequest({
+        templateId: 'ivory-swans', language: 'ar', occasionType: inv.occasionType || 'wedding',
+        hiddenSections: inv.hiddenSections || [], timeline: [], name: inv.name,
+        groomName: 'Mohamed', groomNameAr: 'محمد', brideName: 'Yara', brideNameAr: 'يارا',
+        venueName, venueCity, venueAddress: inv.venueAddress || '', venueMapQuery: '',
+        weddingDate: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+        weddingTime: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.templateId = 'ivory-swans';
+      set.language = 'ar';
+      return set;
+    },
+  },
+  {
+    // nseQJ0k — المالك (2026-11-28، بعدها): الفرح السبت 12 ديسمبر 2026 من 1:30 ظهرًا حتى 5:00 مساءً (مصر).
+    // الميعاد بيتخزّن ساعة حائط بتوقيت السيرفر (زي buildInvitationDataFromRequest: new Date(y,m,d,h,mi)) وبيتحوّل
+    // لتوقيت مصر وقت العرض (utils/cairoTime.js). نهاية الحفل (5:00) في custom-invitations/nseQJ0k.js.
+    // بيتعمل بس لو الميعاد لسه ميعاد القالب القديم (28 فبراير 2027، 6 مساءً) — فلو المالك غيّره بعد كده مابنلمسوش.
+    name: 'nseQJ0k-dec12',
+    shortId: 'nseQJ0k',
+    select: 'weddingDateTime customizations',
+    when: (c, inv) => {
+      if (!inv.weddingDateTime) return false;
+      const d = new Date(inv.weddingDateTime);
+      return d.getFullYear() === 2027 && d.getMonth() === 1 && d.getDate() === 28 && d.getHours() === 18 && d.getMinutes() === 0;
+    },
+    apply: () => ({ weddingDateTime: new Date(2026, 11, 12, 13, 30, 0) }),
+  },
+  {
+    // nseQJ0k — المالك بعت جدول اليوم وفيه المكان: بيت يزد – الجيزة (كان كلام مؤقت "قاعة الاحتفال، مصر")، وبعدها لينك
+    // جوجل ماب بتاعه. اللينك المختصر بيتفك وقت التعديل (زي الحفظ من المحرر) عشان الخريطة جوه الدعوة تقف على المكان نفسه،
+    // وزرار "الموقع على الخريطة" بيفتح اللينك زي ما هو. بيتعمل بس لو المكان لسه المؤقت (اسم المكان أو بحث الخريطة القديم).
+    name: 'nseQJ0k-beit-yazd',
+    shortId: 'nseQJ0k',
+    select: 'venueName venueCity venueMapQuery customizations',
+    when: (c, inv) => inv.venueName === 'قاعة الاحتفال' || inv.venueMapQuery === 'قاعة الاحتفال, مصر',
+    async apply() {
+      const { resolveMapInput } = require('./mapsLink');
+      const link = 'https://maps.app.goo.gl/o4cD5S18Z4FtJM5c8';
+      // لو فك اللينك فشل، الخريطة بتدوّر على الاسم بالإنجليزي (أقرب لقائمة جوجل)
+      const { embedSrc, directLink } = await resolveMapInput({ raw: link, venueName: 'Beit Yazd', venueCity: 'Giza, Egypt', skipNetwork: false });
+      return { venueName: 'بيت يزد', venueCity: 'الجيزة', venueMapQuery: link, venueMapEmbedSrc: embedSrc, venueMapDirectLink: directLink };
+    },
+  },
+  {
+    // nseQJ0k — تحت تأكيد الحضور: الضيوف يرفعوا صور الفرح للعروسين (utils/guestExtras.js)، بكلام الدعوة
+    // (custom-invitations/nseQJ0k.js). كانت تهنئة صوتية (nseQJ0k-voice) — المالك طلب الصور مكانها، فالصوت بيتقفل.
+    name: 'nseQJ0k-photos',
+    shortId: 'nseQJ0k',
+    select: 'customizations guestExtras',
+    when: (c, inv) => !(inv.guestExtras && inv.guestExtras.photos && !inv.guestExtras.voice),
+    apply: () => ({ 'guestExtras.voice': false, 'guestExtras.photos': true }),
+  },
+  {
+    // nseQJ0k — المالك (2026-11-29): اسم العريس بالإنجليزي Mohammed (كان Mohamed) — اللي بيظهر في لوحة صاحب الدعوة
+    // وإشعارات الردود. الدعوة نفسها بالإنجليزي من custom-invitations/nseQJ0k.js.
+    name: 'nseQJ0k-mohammed-en',
+    shortId: 'nseQJ0k',
+    select: 'groomName customizations',
+    when: (c, inv) => inv.groomName === 'Mohamed',
+    apply: () => ({ groomName: 'Mohammed' }),
+  },
+  {
+    // 7jtry4o (Royal Maroon — د/ كريم ود/ شذى) — بطلب المالك (2026-11-28): الفرح 6/1/2027. ميعاد الدعوة نفسه متسجّل صح
+    // (الأربعاء 6 يناير 2027، 6 مساءً)، بس نتيجة الشهر كانت معلّمة على يوم 20 — ضغطة قديمة على رقم 20 في المحرر
+    // (customizations.calDay). بترجع صفر فالعلامة تمشي مع يوم الفرح لوحدها (views/royal-maroon.html → CAL.day).
+    // وتحت "بداية أجمل حكاية" الاسمين بالكامل: د/ كريم رمزي — د/ شذى الشاعر. الأسامي اللي فوق زي ما هي (د/ كريم & د/ شذى).
+    // مرة واحدة: بيتعمل بس والعلامة لسه على 20.
+    name: '7jtry4o-date-full-names',
+    shortId: '7jtry4o',
+    when: (c) => Number(c.calDay) === 20,
+    apply: (c) => ({
+      'customizations.calDay': 0,
+      'customizations.texts': { ...(c.texts || {}), '7000000000026': 'د/ كريم رمزي', '7000000000027': 'د/ شذى الشاعر' },
+    }),
+  },
 ];
 
 let done = false;

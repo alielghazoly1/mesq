@@ -26,6 +26,8 @@ const CSS = `<style id="qc-css">
 
 module.exports = {
   shortId: SHORT,
+  // متثبّتة على نسخة Lace زي ما كانت لما الدعوة اتعملت (views/lace-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lace-classic.html',
   share: {
     image: asset(`/custom/${SHORT}/share.jpg`), width: 1200, height: 630, overrideImage: true,
     title: 'دعوة زفاف عمران وفاطمة 🤍',
