@@ -9,6 +9,9 @@ const { asset } = require('./_asset');
 
 const SHORT = 'LZjXOkC';
 const TURKEY_OFFSET_H = 3;
+const DIR = `/custom/${SHORT}/`;
+// صوت المالك (مقصوص منه نغمة ختام تيك توك والصمت اللي في الآخر)
+const SONG = asset(`${DIR}song.mp3`);
 const MOON = asset('/custom/1KKXOzW/kids-moon.webp');
 
 const CSS = `<style id="lz-style">
@@ -41,12 +44,23 @@ const KIDS_PAGE = `
 module.exports = {
   shortId: SHORT,
 
+  share: {
+    image: asset(`${DIR}share.jpg`),
+    width: 1200,
+    height: 630,
+    overrideImage: true,
+    title: 'دعوة زفاف ماهر ونعيمة',
+    description: 'الأربعاء ٩ ديسمبر ٢٠٢٦ · الساعة ٦:٣٠ مساءً · Simge Düğün Salonu، إسطنبول',
+  },
+
   render() {
     return { head: CSS };
   },
 
   transform(html) {
     let out = html;
+    // لو العميل حط أغنية من المحرر، بتاعته هي اللي بتشتغل
+    out = out.replace('src="/templates/velvet-voice/music.mp3"', `src="${SONG}"`);
     // العدّاد بتوقيت تركيا: الساعة المكتوبة (countdown) هي ساعة إسطنبول
     const m = out.match(/"countdown":\{"year":(\d{4}),"monthIndex":(\d{1,2}),"day":(\d{1,2}),"hour":(\d{1,2}),"minute":(\d{1,2})/);
     if (m) {
