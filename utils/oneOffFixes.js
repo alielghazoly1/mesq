@@ -2779,6 +2779,55 @@ const FIXES = [
       return set;
     },
   },
+  {
+    // L0OUEuO (Ivory Swans — ماهر ونعيمة) — بطلب المالك (2026-12-01): نفس معلومات LZjXOkC بالظبط على التصميم ده، عربي.
+    // صورة القاعة الافتراضية (مش صالتهم) وسطر العائلات اتخفوا. الباقي في custom-invitations/L0OUEuO.js.
+    // بيتعمل بس لو الدعوة لسه بأسامي المسودة ومكانها.
+    name: 'L0OUEuO-maher-naima',
+    shortId: 'L0OUEuO',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'ivory-swans' && inv.groomName === 'Groom' && inv.brideName === 'Bride' && inv.venueName === 'Venue',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const link = 'https://maps.app.goo.gl/Ju5FBpV4rZRBdxNq8';
+      const address = 'Nuripaşa Mahallesi, Merv Caddesi, 235. Sk. No:1/A, 34025 Zeytinburnu/İstanbul';
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: 'ar', occasionType: 'wedding',
+        hiddenSections: inv.hiddenSections, timeline: inv.timeline, name: inv.name,
+        groomName: 'ماهر', groomNameAr: 'ماهر',
+        brideName: 'نعيمة', brideNameAr: 'نعيمة',
+        venueName: 'Simge Düğün Salonu', venueCity: 'İstanbul', venueAddress: address,
+        venueMapQuery: link,
+        weddingDate: '2026-12-09', weddingTime: '18:30',
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.language = 'ar';
+      set.venueMapQuery = link;
+      set.venueMapDirectLink = link;
+      // معرّف المكان نفسه من لينك المالك
+      set.venueMapEmbedSrc = 'https://www.google.com/maps?cid=1897599246182738009&hl=ar&z=16&output=embed';
+      if (inv.coverStyle) set.coverStyle = inv.coverStyle;
+      set['customizations.texts'] = {
+        ...(c.texts || {}),
+        '1779566247730000001__1': 'ماهر',
+        '1779566247730000001__2': 'نعيمة',
+        '1779566247730000004': 'و',
+        '1771277026942000001': 'يتبقّى على ليلة العمر',
+        iv11: 'سورة الروم — الآية ٢١',
+        iv12: 'احفظوا الموعد',
+        iv40: 'الأربعاء ٩ ديسمبر ٢٠٢٦ — الساعة ٦:٣٠ مساءً',
+        iv14: 'هنا', iv15: 'تبدأ', iv16: 'الحكاية',
+        iv17: 'حفل زفافنا',
+        iv23: 'والد العريس', iv24: 'محمد بوظ',
+        iv25: 'والد العروسة', iv26: 'ياسر النومه',
+        iv28: 'مكان الحفل',
+        iv30: address,
+      };
+      set['customizations.hidden'] = [...new Set([...(c.hidden || []), 'iv5', 'iv10', 'iv22'])];
+      return set;
+    },
+  },
 ];
 
 let done = false;
