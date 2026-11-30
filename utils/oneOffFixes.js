@@ -2172,6 +2172,35 @@ const FIXES = [
     },
   },
   {
+    // E3iWqZ9 — ندى ومحمود (2026-11-30، بطلب المالك): الدعوة كانت مسودة Pearl Peony فاضية (Groom/Bride) — "تمسح منها
+    // كل حاجة" وتبقى دعوة مخصوصة جديدة (custom-invitations/E3iWqZ9.js + .html). العريس محمود، العروسة ندى، السبت
+    // 26/12/2026، Dusit Thani LakeView Cairo (لينك المالك). الوصول ٧ مساءً بتوقيت القاهرة.
+    // التخصيصات بتتمسح (كانت فاضية أصلًا). بيتعمل بس لو الدعوة لسه فاضية.
+    name: 'E3iWqZ9-nada-mahmoud',
+    shortId: 'E3iWqZ9',
+    select: '-__v',
+    when: (c, inv) => inv.groomName === 'Groom' && inv.brideName === 'Bride' && inv.venueName === 'Venue',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const link = 'https://maps.app.goo.gl/e1bHrzuVYMVLeeVo6';
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: 'ar', occasionType: 'wedding',
+        hiddenSections: inv.hiddenSections, timeline: inv.timeline, name: inv.name,
+        groomName: 'Mahmoud', groomNameAr: 'محمود', brideName: 'Nada', brideNameAr: 'ندى',
+        venueName: 'Dusit Thani LakeView Cairo', venueCity: 'Cairo',
+        venueMapQuery: link,
+        weddingDate: '2026-12-26', weddingTime: '19:00',
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.venueMapQuery = link;
+      set.venueMapDirectLink = link;
+      set.venueMapEmbedSrc = 'https://www.google.com/maps?q=' + encodeURIComponent('Dusit Thani LakeView Cairo, El-Tessen street, Cairo') + '&z=16&output=embed';
+      set.customizations = {};
+      return set;
+    },
+  },
+  {
     // Ye053hU — بطلب المالك (2026-11-20): الدعوة ترجع لشكل قالب Lace الطبيعي. كل الكلام اللي اتحط في
     // Ye053hU-fares-safaa (البسملة، رقية عصر، الفقرات الأربعة، التنويه القديم…) والعناصر المستخبية بيتشالوا،
     // ويستخبى بس: الإقامة والهدية والمواصلات (عينات روما) والخريطة (المالك عايز زرار الاتجاهات بس) وجملة روما (lc20).
