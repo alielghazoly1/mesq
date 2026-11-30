@@ -4,16 +4,7 @@ const { asset } = require('./_asset');
 
 const SHORT = 'E3iWqZ9';
 const DIR = `/custom/${SHORT}/`;
-const DEFAULT_SONG = '/templates/pearl-peony/song.mp3';
-/** أغنية الدعوة زي ما هي (أغنية القالب، أو اللي العميل اختارها من المحرر) */
-function songOf(templateHtml) {
-  // أغنية اختارها العميل من المحرر (طبقة التخصيصات) بتغلب أغنية القالب
-  const custom = /"audioUrl":"(https:\/\/res\.cloudinary\.com\/[^"\\]+)"/.exec(templateHtml || '');
-  if (custom) return custom[1];
-  const m = /id="invitation-audio"[^>]*\ssrc="([^"]+)"/.exec(templateHtml || '');
-  const src = m ? m[1].replace(/&amp;/g, '&') : '';
-  return /^\/templates\/[a-z0-9-]+\/[a-z0-9_-]+\.mp3$/.test(src) ? src : DEFAULT_SONG;
-}
+const weddingMusic = asset(DIR + 'wedding-music.mp3');
 
 let PAGE = null;
 function page() {
@@ -31,13 +22,12 @@ function shareTags(templateHtml) {
 module.exports = {
   shortId: SHORT,
 
-  // كارت لينك المشاركة: الظرف بالختم والخيط (من غير كلام على الصورة)
   share: {
-    image: asset(DIR + 'envelope.jpg'),
-    width: 1062,
-    height: 1600,
+    image: asset(DIR + 'wedding-share.jpg'),
+    width: 1200,
+    height: 630,
     overrideImage: true,
-    title: 'ندى & محمود — دعوة زفاف 🤍',
+    title: 'دعوة زفاف ندى ومحمود',
     description: 'السبت 26 ديسمبر 2026 · Dusit Thani LakeView Cairo',
   },
 
@@ -47,7 +37,7 @@ module.exports = {
 
   transform(templateHtml, { editMode } = {}) {
     if (!PAGE) PAGE = page();
-    let out = PAGE.split('__SONG__').join(songOf(templateHtml));
+    let out = PAGE.split('__SONG__').join(weddingMusic);
     const tags = shareTags(templateHtml);
     if (tags) {
       out = out.replace(/<title>[^<]*<\/title>\s*/i, '');
