@@ -223,6 +223,17 @@ router.post('/api/invitations', requireSubscriber, async (req, res) => {
   }
 });
 
+// GET /i/:shortId/n — نسخة تانية من دعوة كاستم (custom.variants.n) على نفس الدعوة، زي E3iWqZ9/n من غير صور العرسان.
+// اللينك بيفضل /n. الدعوات اللي مالهاش نسخة: 404 زي ما كانت.
+router.get('/i/:shortId/n', (req, res, next) => {
+  const custom = getCustomInvitation(req.params.shortId);
+  if (!custom || !custom.variants || !custom.variants.n) return next();
+  const q = req.url.indexOf('?');
+  req.inviteVariant = 'n';
+  req.url = `/i/${encodeURIComponent(req.params.shortId)}${q === -1 ? '' : req.url.slice(q)}`;
+  return next();
+});
+
 // GET /i/:shortId — عرض دعوة (دعوات قديمة بدون templateId بتتعرض بالتصميم
 // الأصلي حرفيًا، من غير أي تغيير)
 router.get('/i/:shortId', async (req, res) => {
@@ -268,11 +279,13 @@ router.get('/i/:shortId', async (req, res) => {
     const cardVer = /^[a-z0-9]{1,12}$/.test(String(req.query.c || '')) ? `?c=${req.query.c}` : '';
 
     // دعوة "كاستم" معمولة لعميل معيّن (custom-invitations/) — محتواها فوق المحفوظ
-    const custom = invitation.templateId ? getCustomInvitation(invitation.shortId) : null;
+    const baseCustom = invitation.templateId ? getCustomInvitation(invitation.shortId) : null;
+    const variant = req.inviteVariant || '';
+    const custom = baseCustom && variant ? { ...baseCustom, ...baseCustom.variants[variant] } : baseCustom;
     // دعوة كاستم بلغتين: ?lang=ar|en (لينك /ar و /en بيحوّل هنا) — الصفحة وكارت المشاركة باللغة دي،
     // ولينك الكارت (og:url) بلغته كمان عشان واتساب/فيسبوك يرجّعوا الضيف لنفس اللغة
     const lang = customLang(custom, req.query.lang);
-    const pageUrl = `${req.protocol}://${req.get('host')}/i/${invitation.shortId}${lang ? `/${lang}` : ''}${cardVer}`;
+    const pageUrl = `${req.protocol}://${req.get('host')}/i/${invitation.shortId}${lang ? `/${lang}` : ''}${custom && variant ? `/${variant}` : ''}${cardVer}`;
     const renderData = invitation.templateId ? (custom ? applyCustomData(invitation, custom, { lang }) : invitation) : null;
     // مقاس صورة كارت المشاركة الحقيقي — إنستجرام/فيسبوك محتاجينه عشان يعرضوا
     // الصورة من أول مرة (utils/shareImageSize.js). متخزّن في الذاكرة بعد أول مرة.

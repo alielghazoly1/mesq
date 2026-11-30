@@ -19,16 +19,33 @@ function shareTags(templateHtml) {
   return tags ? tags.join('\n') : '';
 }
 
+const share = {
+  image: asset(DIR + 'wedding-share.jpg'),
+  width: 1200,
+  height: 630,
+  overrideImage: true,
+  title: 'دعوة زفاف ندى ومحمود',
+  description: 'السبت 26 ديسمبر 2026 · Dusit Thani LakeView Cairo',
+};
+
+/** نسخة /n (بطلب المالك 2026-12-01): نفس الدعوة من غير صور العرسان — الصورة المقصوصة في إطار الدانتيل والتلات صور اللي تحت */
+function withoutPhotos(html) {
+  return html
+    .replace(/<svg class="photo-inlay"[\s\S]*?<\/svg>/, '')
+    .replace(/[ 	]*<section class="memories"[\s\S]*?<\/section>\s*/, '');
+}
+
 module.exports = {
   shortId: SHORT,
 
-  share: {
-    image: asset(DIR + 'wedding-share.jpg'),
-    width: 1200,
-    height: 630,
-    overrideImage: true,
-    title: 'دعوة زفاف ندى ومحمود',
-    description: 'السبت 26 ديسمبر 2026 · Dusit Thani LakeView Cairo',
+  share,
+
+  // لينك /i/E3iWqZ9/n — routes/invitations.js
+  variants: {
+    n: {
+      share: { ...share, image: asset(DIR + 'wedding-share-n.jpg') },
+      transform: (templateHtml, opts) => withoutPhotos(module.exports.transform(templateHtml, opts)),
+    },
   },
 
   render() {
