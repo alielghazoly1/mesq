@@ -1300,6 +1300,14 @@ const FIXES = [
     apply: (c) => ({ 'customizations.texts.pp6': c.texts.pp6.replace('﴾ يسعدنا', '﴾\nيسعدنا') }),
   },
   {
+    // 9BWH1rw (Ivory Swans، إنجليزي) — بطلب المالك (2026-11-30): السطر اللي تحت نتيجة الشهر بالظبط زي ما كتبه
+    // (الساعة من 4 لـ 8). بس لو لسه مفيش نص مكتوب بإيده على السطر ده.
+    name: '9BWH1rw-date-line-4-to-8',
+    shortId: '9BWH1rw',
+    when: (c) => !(c.texts && typeof c.texts.iv40 === 'string'),
+    apply: () => ({ 'customizations.texts.iv40': '18 December 2026 - Starting at 4 PM : 8 PM' }),
+  },
+  {
     // MslhLFz — بطلب المالك (2026-11-25): الجملة اللي على الغلاف قبل فتح الدعوة كانت "With all our love," بس —
     // كمّلناها: "With all our love," / "we invite you to share our joy" (سطرين). بس لو النص لسه زي ما العميل كتبه.
     name: 'MslhLFz-cover-share-our-joy',
