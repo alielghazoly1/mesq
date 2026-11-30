@@ -4,6 +4,7 @@
 // للملف — يعني العميل يقدر يعدّله في أي وقت، والملف بيفضل واحد.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ButtonFill } from '../upload/UploadProgress.jsx';
 import {
   Search, Music, Upload, Loader2, Play, Pause, Check, Scissors, RotateCcw,
 } from 'lucide-react';
@@ -17,7 +18,7 @@ function fmt(sec) {
 }
 
 export default function MusicPanel({
-  audioUrl, audioStart, audioEnd, onPick, onTrim, onUpload, uploading,
+  audioUrl, audioStart, audioEnd, onPick, onTrim, onUpload, uploading, uploadPct = null,
 }) {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
@@ -137,10 +138,13 @@ export default function MusicPanel({
         data-help="music-upload"
         disabled={uploading}
         onClick={() => fileRef.current?.click()}
-        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-line py-2.5 text-[12.5px] font-bold text-ink hover:border-ink/35 disabled:opacity-50"
+        className="relative mt-4 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-line py-2.5 text-[12.5px] font-bold text-ink hover:border-ink/35 disabled:opacity-80"
       >
-        {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-        {uploading ? t('editor.photoUploading') : t('editor.musicUpload')}
+        {uploading && <ButtonFill pct={uploadPct} />}
+        <span className="relative inline-flex items-center gap-2">
+          {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+          {uploading ? `${t('editor.photoUploading').replace(/[.…]+$/, '')}${uploadPct != null ? ` \u2066${uploadPct}%\u2069` : ''}` : t('editor.musicUpload')}
+        </span>
       </button>
       {/* الحد لازم يبان **قبل** ما يختار ملف — مش بعد ما يستنى الرفع ويفشل */}
       <p className="mt-2 text-center text-[11.5px] text-ink-dim">{t('editor.musicHint')}</p>

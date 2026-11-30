@@ -1855,6 +1855,106 @@
     }
   }
 
+  // ===== غطا الرفع فوق الصورة =====
+  // عنصر منفصل position:fixed فوق مكان الصورة (الصورة ممكن تكون <img> مايتحطش جواها حاجة)،
+  // ومكانه بيتحدّث مع كل فريم طول ما فيه رفع شغال بس. مابيمسكش أي ضغطة.
+  var veils = {};
+  var veilRaf = 0;
+  function veilCss() {
+    if (document.getElementById('wda-upl-css')) return;
+    var st = document.createElement('style');
+    st.id = 'wda-upl-css';
+    st.textContent = ''
+      + '.wda-upl{position:fixed;z-index:2147483000;pointer-events:none;display:flex;align-items:center;justify-content:center;'
+      + 'border-radius:10px;background:rgba(15,29,24,.38);-webkit-backdrop-filter:blur(2px) saturate(.9);backdrop-filter:blur(2px) saturate(.9);'
+      + 'opacity:0;transition:opacity .25s ease,background .3s ease}'
+      + '.wda-upl.on{opacity:1}'
+      + '.wda-upl .r{position:relative;width:var(--s,56px);height:var(--s,56px);filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}'
+      + '.wda-upl svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}'
+      + '.wda-upl .bg{fill:rgba(8,19,15,.55);stroke:rgba(255,255,255,.28);stroke-width:3}'
+      + '.wda-upl .fg{fill:none;stroke:#e6c684;stroke-width:3.4;stroke-linecap:round;transition:stroke-dashoffset .3s ease-out}'
+      + '.wda-upl .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;'
+      + 'font:700 calc(var(--s,56px)*.27)/1 system-ui,-apple-system,"Segoe UI",sans-serif;direction:ltr;letter-spacing:0}'
+      + '.wda-upl.proc .fg{stroke-dasharray:30 200;animation:wda-upl-spin 1s linear infinite;transform-origin:50% 50%}'
+      + '.wda-upl.done{background:rgba(47,156,128,.22)}'
+      + '.wda-upl.done .bg{fill:#2f9c80;stroke:#fff}'
+      + '.wda-upl.done .fg{opacity:0}'
+      + '.wda-upl.err{background:rgba(217,97,79,.28)}'
+      + '.wda-upl.err .bg{fill:#d9614f;stroke:#fff}'
+      + '.wda-upl.err .fg{opacity:0}'
+      + '.wda-upl .t i{font-style:normal;display:inline-block;animation:wda-upl-pop .35s cubic-bezier(.3,1.6,.5,1) both}'
+      + '@keyframes wda-upl-spin{to{transform:rotate(360deg)}}'
+      + '@keyframes wda-upl-pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function veilPlace() {
+    veilRaf = 0;
+    var any = false;
+    Object.keys(veils).forEach(function (id) {
+      var v = veils[id];
+      var host = byUid(id);
+      if (!host || !host.isConnected) { v.el.style.display = 'none'; any = true; return; }
+      var r = host.getBoundingClientRect();
+      v.el.style.display = r.width && r.height ? 'flex' : 'none';
+      v.el.style.left = r.left + 'px'; v.el.style.top = r.top + 'px';
+      v.el.style.width = r.width + 'px'; v.el.style.height = r.height + 'px';
+      v.el.style.setProperty('--s', Math.max(34, Math.min(62, Math.min(r.width, r.height) * 0.42)) + 'px');
+      any = true;
+    });
+    if (any) veilRaf = requestAnimationFrame(veilPlace);
+  }
+  function veilDrop(id, delay) {
+    var v = veils[id];
+    if (!v) return;
+    clearTimeout(v.timer);
+    v.timer = setTimeout(function () {
+      v.el.classList.remove('on');
+      setTimeout(function () {
+        if (veils[id] === v) { delete veils[id]; }
+        if (v.el.parentNode) v.el.parentNode.removeChild(v.el);
+      }, 300);
+    }, delay || 0);
+  }
+  function uploadVeil(id, phase, frac) {
+    try {
+      if (phase === 'cancelled') { veilDrop(id, 0); return; }
+      veilCss();
+      var v = veils[id];
+      if (!v) {
+        var el = document.createElement('div');
+        el.className = 'wda-upl';
+        el.setAttribute('data-wda-ui', '1');
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = '<div class="r"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="21"/>'
+          + '<circle class="fg" cx="24" cy="24" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><span class="t"></span></div>';
+        document.body.appendChild(el);
+        v = veils[id] = { el: el, timer: 0 };
+        requestAnimationFrame(function () { el.classList.add('on'); });
+      }
+      clearTimeout(v.timer);
+      v.el.classList.add('on');
+      var fg = v.el.querySelector('.fg'), t = v.el.querySelector('.t');
+      v.el.classList.toggle('proc', phase === 'processing' || phase === 'preparing');
+      v.el.classList.toggle('done', phase === 'done');
+      v.el.classList.toggle('err', phase === 'error');
+      if (phase === 'uploading') {
+        var f = Math.max(0.02, Math.min(1, +frac || 0));
+        fg.setAttribute('stroke-dashoffset', String(131.95 * (1 - f)));
+        t.textContent = Math.min(99, Math.round(f * 100)) + '%';
+      } else if (phase === 'processing' || phase === 'preparing') {
+        fg.removeAttribute('stroke-dashoffset');
+        t.textContent = '';
+      } else if (phase === 'done') {
+        t.innerHTML = '<i>✓</i>';
+        veilDrop(id, 900);
+      } else if (phase === 'error') {
+        t.innerHTML = '<i>!</i>';
+        veilDrop(id, 2600);
+      }
+      if (!veilRaf) veilRaf = requestAnimationFrame(veilPlace);
+    } catch (e) { /* الغطا شكل بس — مايوقفش أي حاجة */ }
+  }
+
   // ===== الصور =====
   function markImages() {
     if (!state.imagesEnabled) return;
@@ -2346,6 +2446,10 @@
       var host = byUid(p.id);
       if (host) applyImageTo(host, p.url);
     }
+
+    // حالة رفع الصورة فوق الصورة نفسها (طلب المالك 2026-11-30): حلقة بالنسبة وهي بتترفع،
+    // لفّة وهي بتتحفظ، وعلامة صح لما تخلص — والكارت العايم في المحرر بيقول نفس الكلام
+    if (msg.type === 'upload-state' && p.id) uploadVeil(p.id, p.phase, p.p);
 
     // معاينة لحظية للون (مربعات الزي المقترح، أو لون خط من الشريط الجانبي)
     if (msg.type === 'set-color' && p.id) {

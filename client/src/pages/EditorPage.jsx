@@ -30,16 +30,15 @@ import {
   usePublishInvitationMutation,
   useResetInvitationMutation,
   useDeleteDraftMutation,
-  useUploadImageMutation,
-  useUploadAudioMutation,
 } from '../store/api.js';
 import MusicPanel from '../components/editor/MusicPanel.jsx';
 import SharePanel from '../components/editor/SharePanel.jsx';
 import BigScreenNotice, { hintDismissed } from '../components/editor/BigScreenNotice.jsx';
 import EditWindowEnded from '../components/editor/EditWindowEnded.jsx';
 import useIsCompact from '../hooks/useIsCompact.js';
-import { tooBig, sizeError, uploadError } from '../lib/uploadLimits.js';
 import { prepareImage } from '../lib/prepareImage.js';
+import useUploads from '../hooks/useUploads.js';
+import { UploadTray, ButtonFill } from '../components/upload/UploadProgress.jsx';
 import { installSoloAudio, setFramePauser } from '../lib/soloAudio.js';
 import PanelBoundary from '../components/PanelBoundary.jsx';
 import { invitationShareUrl } from '../lib/shareLink.js';
@@ -203,8 +202,15 @@ export default function EditorPage() {
   const [publishInvitation, { isLoading: publishing }] = usePublishInvitationMutation();
   const [resetInvitation, { isLoading: resetting }] = useResetInvitationMutation();
   const [deleteDraft, { isLoading: deleting }] = useDeleteDraftMutation();
-  const [uploadImage, { isLoading: uploadingImage }] = useUploadImageMutation();
-  const [uploadAudio, { isLoading: uploadingAudio }] = useUploadAudioMutation();
+  // حالة الرفع (صور + أغنية + صورة المشاركة) — كارت عايم تحت الشاشة بالنسبة والوقت الفاضل
+  // (hooks/useUploads.js + components/upload/UploadProgress.jsx)
+  const uploads = useUploads();
+  const uploadingImage = uploads.busy('image');
+  const uploadingAudio = uploads.busy('audio');
+  const pctOf = (kind) => {
+    const it = uploads.items.find((x) => x.kind === kind && (x.phase === 'uploading' || x.phase === 'processing'));
+    return it ? Math.min(100, Math.round((it.phase === 'processing' ? 1 : it.progress || 0) * 100)) : null;
+  };
 
   const iframeRef = useRef(null);
   const imageInputRef = useRef(null);
@@ -870,66 +876,67 @@ export default function EditorPage() {
     try { await downloadImage(draft?.images?.[id] || src, `mithaq-${shortId}-${n}`, base); } catch { /* */ }
   };
 
-  /** يرفع الصورة ويحطها مكان العنصر ده فورًا (من الشريط أو من زرار الصورة جوه الدعوة) */
-  async function applyImageFile(rawFile, targetId) {
+  /** يرفع الصورة ويحطها مكان العنصر ده فورًا (من الشريط أو من زرار الصورة جوه الدعوة).
+   *  الحالة بتبان في كارت عايم تحت الشاشة، وكمان فوق الصورة نفسها جوه الدعوة (upload-state). */
+  function applyImageFile(rawFile, targetId) {
     if (!rawFile || !targetId) return;
     setError('');
-    // صور الموبايل الكبيرة بتتصغّر هنا بدل ما تترفض
-    const file = await prepareImage(rawFile);
-    if (tooBig(file)) { setError(sizeError(file)); if (compact) setSheetOpen(true); return; }
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await uploadImage(fd).unwrap();
-      remember(); // بعد نجاح الرفع — عشان رفعة فاشلة ماتسجّلش خطوة
-      setDraft((d) => ({ ...d, images: { ...d.images, [targetId]: res.url } }));
-      post('set-image', { id: targetId, url: res.url });
-      setDirty(true);
-    } catch (err) {
-      setError(uploadError(err, t));
-      if (compact) setSheetOpen(true); // الرسالة بتظهر في الدرج — نفتحه عشان العميل يشوفها
-    }
+    uploads.start({
+      key: `img:${targetId}`,
+      kind: 'image',
+      file: rawFile,
+      url: '/api/uploads/image',
+      // صور الموبايل الكبيرة بتتصغّر هنا بدل ما تترفض
+      prepare: prepareImage,
+      onState: (it) => post('upload-state', { id: targetId, phase: it.phase, p: it.progress || 0 }),
+      onSuccess: (res) => {
+        remember(); // بعد نجاح الرفع — عشان رفعة فاشلة ماتسجّلش خطوة
+        setDraft((d) => ({ ...d, images: { ...d.images, [targetId]: res.url } }));
+        post('set-image', { id: targetId, url: res.url });
+        setDirty(true);
+      },
+    });
   }
 
-  async function onAudioFile(e) {
+  function onAudioFile(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setError('');
-    // الفحص هنا قبل ما نبعت: العميل ياخد الرسالة الصح فورًا بدل ما
-    // يستنى الملف يترفع كله وبعدين يترفض
-    if (tooBig(file)) { setError(sizeError(file)); return; }
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await uploadAudio(fd).unwrap();
-      remember();
-      setDraft((d) => ({ ...d, audioUrl: res.url }));
-      post('set-audio', { url: res.url });
-      setDirty(true);
-    } catch (err) {
-      setError(uploadError(err, t));
-    }
+    // الحجم بيتفحص قبل ما نبعت (useUploads): العميل ياخد الرسالة الصح فورًا
+    uploads.start({
+      key: 'audio',
+      kind: 'audio',
+      file,
+      url: '/api/uploads/audio',
+      label: file.name,
+      onSuccess: (res) => {
+        remember();
+        setDraft((d) => ({ ...d, audioUrl: res.url }));
+        post('set-audio', { url: res.url });
+        setDirty(true);
+      },
+    });
   }
 
   /** صورة كارت المشاركة — بتترفع زي أي صورة بس مبتتحطش في التصميم */
-  async function onShareImage(e) {
-    let file = e.target.files?.[0];
+  function onShareImage(e) {
+    const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setError('');
-    file = await prepareImage(file);
-    if (tooBig(file)) { setError(sizeError(file)); return; }
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await uploadImage(fd).unwrap();
-      remember();
-      setDraft((d) => ({ ...d, share: { ...(d.share || {}), image: res.url } }));
-      setDirty(true);
-    } catch (err) {
-      setError(uploadError(err, t));
-    }
+    uploads.start({
+      key: 'share',
+      kind: 'image',
+      file,
+      url: '/api/uploads/image',
+      prepare: prepareImage,
+      onSuccess: (res) => {
+        remember();
+        setDraft((d) => ({ ...d, share: { ...(d.share || {}), image: res.url } }));
+        setDirty(true);
+      },
+    });
   }
 
   /** تحريك العنصر المختار بالبكسل من الأسهم */
@@ -1589,6 +1596,7 @@ export default function EditorPage() {
     // dvh مش vh: على الموبايل شريط عنوان المتصفح بيدخل ويطلع، و vh
     // بيحسبه غلط فيطلع جزء من الصفحة تحت الشاشة
     <div className="flex h-dvh flex-col overflow-hidden bg-ivory">
+      <UploadTray items={uploads.items} onCancel={uploads.cancel} onRetry={uploads.retry} onDismiss={uploads.dismiss} />
       <PublishedDialog
         open={!!publishedInfo}
         inviteUrl={publishedInfo ? publishedInfo.inviteUrl : ''}
@@ -2632,10 +2640,13 @@ export default function EditorPage() {
                         data-help="photo-upload"
                         disabled={!pickedImage || uploadingImage}
                         onClick={() => imageInputRef.current?.click()}
-                        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-night px-5 py-3 text-[13px] font-bold text-ivory hover:bg-emerald disabled:opacity-40"
+                        className={`relative mt-3 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-night px-5 py-3 text-[13px] font-bold text-ivory hover:bg-emerald ${uploadingImage ? 'disabled:opacity-90' : 'disabled:opacity-40'}`}
                       >
-                        {uploadingImage ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                        {uploadingImage ? t('editor.photoUploading') : t('editor.photoUpload')}
+                        {uploadingImage && <ButtonFill pct={pctOf('image')} className="bg-brass/45" />}
+                        <span className="relative inline-flex items-center gap-2">
+                          {uploadingImage ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                          {uploadingImage ? `${t('editor.photoUploading').replace(/[.…]+$/, '')}${pctOf('image') != null ? ` \u2066${pctOf('image')}%\u2069` : ''}` : t('editor.photoUpload')}
+                        </span>
                       </button>
 
                       {/* ختم الغلاف — بدّله بختم أي تصميم تاني */}
@@ -2766,6 +2777,7 @@ export default function EditorPage() {
                       audioStart={draft.audioStart || 0}
                       audioEnd={draft.audioEnd || 0}
                       uploading={uploadingAudio}
+                      uploadPct={pctOf('audio')}
                       onPick={pickTrack}
                       onTrim={setTrim}
                       onUpload={onAudioFile}
@@ -2779,6 +2791,7 @@ export default function EditorPage() {
                       defaults={data.shareDefaults || {}}
                       canImages={has('images')}
                       uploading={uploadingImage}
+                      uploadPct={pctOf('image')}
                       onUploadImage={onShareImage}
                       onCopyLink={copyLink}
                       copied={copied}

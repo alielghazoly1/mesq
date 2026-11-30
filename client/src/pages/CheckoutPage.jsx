@@ -22,10 +22,12 @@ import {
 import { VodafoneCashLogo, VodafoneMark, BankMark } from '../components/PayBrand.jsx';
 import {
   useGetPackagesQuery, useGetPaymentInfoQuery, useOrderPackageMutation,
-  useUploadPaymentProofMutation, useSendPaymentPhoneMutation, useGetMeQuery,
+  useSendPaymentPhoneMutation, useGetMeQuery, api,
 } from '../store/api.js';
 import { openAuthModal } from '../store/uiSlice.js';
-import { tooBig, sizeError, uploadError } from '../lib/uploadLimits.js';
+import { prepareImage } from '../lib/prepareImage.js';
+import useUploads from '../hooks/useUploads.js';
+import { UploadList, ButtonFill } from '../components/upload/UploadProgress.jsx';
 import { whatsappLink } from '../lib/contact.js';
 import Footer from '../components/Footer.jsx';
 import { ReviewsStrip } from '../components/ReviewsTeaser.jsx';
@@ -189,7 +191,11 @@ export default function CheckoutPage() {
     skip: !meData?.user && !(signedInHint && meLoading),
   });
   const [orderPackage] = useOrderPackageMutation();
-  const [uploadProof, { isLoading: uploading }] = useUploadPaymentProofMutation();
+  // رفع الإيصال بشريط تقدّم (hooks/useUploads.js) — الكارت تحت زرار الرفع، والزرار نفسه بيتملا
+  const uploads = useUploads();
+  const uploading = uploads.busy('receipt');
+  const upItem = uploads.items.find((x) => x.kind === 'receipt' && (x.phase === 'uploading' || x.phase === 'processing'));
+  const upPct = upItem ? Math.round((upItem.phase === 'processing' ? 1 : upItem.progress || 0) * 100) : null;
   // بديل الإيصال للمصري على الكمبيوتر/اللابتوب: رقم الموبايل اللي حوّل منه
   const [sendPhone, { isLoading: sendingPhone }] = useSendPaymentPhoneMutation();
   const [senderPhone, setSenderPhone] = useState('');
@@ -269,23 +275,33 @@ export default function CheckoutPage() {
     return stop;
   }, [payLoading, payInfo, pkg]);
 
-  async function onPickFile(e) {
+  function onPickFile(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setError('');
-    if (tooBig(file)) { setError(sizeError(file)); return; }
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const r = await uploadProof(fd).unwrap();
-      setUploaded(true);
-      if (r && r.orderId) pixelTrack('AddPaymentInfo', pixelPackage(pkg), 'pay:' + r.orderId, 'pay_' + r.orderId);
-    } catch (err) {
+    uploads.start({
+      key: 'receipt',
+      kind: 'receipt',
+      file,
+      url: '/api/uploads/payment-proof',
+      // صورة إيصال من كاميرا الموبايل ممكن تبقى فوق الحد — بتتصغّر بدل ما تترفض (نفس المحرر)
+      prepare: prepareImage,
+      onSuccess: (r) => {
+        dispatch(api.util.invalidateTags(['Packages', 'OrderStatus']));
+        setUploaded(true);
+        if (r && r.orderId) pixelTrack('AddPaymentInfo', pixelPackage(pkg), 'pay:' + r.orderId, 'pay_' + r.orderId);
+      },
       // السيرفر عنده إيصال للطلب ده خلاص — نوريه حالة المراجعة
-      if (err?.data?.code === 'RECEIPT_UNDER_REVIEW') { setUploaded(true); return; }
-      setError(uploadError(err, t));
-    }
+      onError: (err) => {
+        if (err?.data?.code === 'RECEIPT_UNDER_REVIEW') {
+          dispatch(api.util.invalidateTags(['Packages', 'OrderStatus']));
+          setUploaded(true);
+          return true;
+        }
+        return false;
+      },
+    });
   }
 
   async function onSendPhone(e) {
@@ -908,11 +924,17 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-night py-3.5 text-[13.5px] font-bold text-ivory transition hover:bg-emerald disabled:opacity-60"
+                  className={`relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-night py-3.5 text-[13.5px] font-bold text-ivory transition hover:bg-emerald ${uploading ? 'disabled:opacity-90' : 'disabled:opacity-60'}`}
                 >
-                  {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-                  {uploading ? t('payment.uploading') : t('payment.uploadProof')}
+                  {uploading && <ButtonFill pct={upPct} className="bg-brass/45" />}
+                  <span className="relative inline-flex items-center gap-2">
+                    {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+                    {uploading ? `${t('payment.uploading').replace(/[.…]+$/, '')}${upPct != null ? ` \u2066${upPct}%\u2069` : ''}` : t('payment.uploadProof')}
+                  </span>
                 </button>
+                {uploads.items.length > 0 && (
+                  <UploadList items={uploads.items} className="mt-3" onCancel={uploads.cancel} onRetry={uploads.retry} onDismiss={uploads.dismiss} />
+                )}
                 <p className="mt-2.5 text-center text-[11.5px] text-ink-dim">{t('payment.proofHint')}</p>
                 {/* على الكمبيوتر واللابتوب: صورة الإيصال غالبًا على الموبايل — فالعميل
                     المصري (فودافون كاش / إنستاباي) يقدر يكتب الرقم اللي حوّل منه بدلها */}
@@ -1022,11 +1044,14 @@ export default function CheckoutPage() {
             type="button"
             onClick={() => (uploaded ? navigate('/dashboard') : fileRef.current?.click())}
             disabled={uploading}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-l from-brass to-brass-soft px-5 py-3 text-[13px] font-extrabold text-[#241608] disabled:opacity-60"
+            className={`relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-l from-brass to-brass-soft px-5 py-3 text-[13px] font-extrabold text-[#241608] ${uploading ? 'disabled:opacity-95' : 'disabled:opacity-60'}`}
           >
-            {uploading ? <Loader2 size={14} className="animate-spin" />
-              : uploaded ? <Check size={14} /> : <Upload size={14} />}
-            {uploaded ? t('checkout.goDashboard') : t('payment.uploadProof')}
+            {uploading && <ButtonFill pct={upPct} className="bg-white/35" />}
+            <span className="relative inline-flex items-center gap-2">
+              {uploading ? <Loader2 size={14} className="animate-spin" />
+                : uploaded ? <Check size={14} /> : <Upload size={14} />}
+              {uploaded ? t('checkout.goDashboard') : uploading && upPct != null ? `\u2066${upPct}%\u2069` : t('payment.uploadProof')}
+            </span>
           </button>
         </div>
       </div>

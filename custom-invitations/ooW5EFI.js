@@ -474,8 +474,21 @@ const LOGIC = `
       const name = nameIn.value.trim().replace(/\\s+/g, ' ');
       if (name.length < 2) { err.textContent = 'اكتب اسمك عشان العروسين يعرفوا التهنئة من مين'; nameIn.focus(); return; }
       sendB.disabled = true; err.textContent = '';
-      try { await uploadVoice(blob, name, secs); store.set(NAME_KEY, name); wrap.classList.remove('ready'); wrap.classList.add('sent'); }
-      catch (ex) { err.textContent = (ex && ex.userMessage) || 'تعذّر الإرسال، حاول مرة أخرى'; }
+      // كارت حالة الإرسال المشترك (/wda-upload.js) مكان زرار الإرسال لحد ما يخلص
+      let pan = null; let box = null;
+      if (window.WDAUpload) {
+        box = document.createElement('div'); box.style.margin = '12px 0 4px';
+        sendB.parentNode.insertBefore(box, sendB); sendB.style.display = 'none';
+        pan = window.WDAUpload.panel({ mount: box, kind: 'voice', lang: 'ar', accent: '#8a6a32', accent2: '#c9a46a', ink: '#5a3f1c', soft: '#8a7458', track: 'rgba(138,106,50,.16)', card: 'rgba(255,252,245,.92)' }).file(1, 1, null);
+      }
+      const endPan = () => { if (pan) { pan.destroy(); if (box.parentNode) box.parentNode.removeChild(box); sendB.style.display = ''; pan = null; } };
+      try {
+        await uploadVoice(blob, name, secs, pan ? { onProgress: (f, l, t) => pan.progress(f, l, t), onSent: () => pan.processing() } : null);
+        if (pan) { pan.done(); await new Promise((d) => setTimeout(d, 700)); }
+        endPan();
+        store.set(NAME_KEY, name); wrap.classList.remove('ready'); wrap.classList.add('sent');
+      }
+      catch (ex) { endPan(); err.textContent = (ex && ex.userMessage) || 'تعذّر الإرسال، حاول مرة أخرى'; }
       sendB.disabled = false;
     });
   }

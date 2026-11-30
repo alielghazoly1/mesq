@@ -374,6 +374,19 @@
       if (attending) fd.append('attending', attending);
       fd.append('duration', String(Math.round(dur * 10) / 10));
       fd.append('file', blob, 'voice.' + ext);
+      // حالة الإرسال المشتركة (wda-upload.js): النسبة الحقيقية جوه شريط التسجيل نفسه
+      var U = window.WDAUpload;
+      if (U) {
+        var pan = U.panel(upLook({ mount: sendingEl, kind: 'voice', compact: true, card: 'transparent' })).file(1, 1, null);
+        U.send('/i/' + encodeURIComponent(shortId) + '/voice', fd, {
+          onProgress: function (f, l, t) { pan.progress(f, l, t); },
+          onSent: function () { pan.processing(); },
+        }).then(function (r) {
+          if (r.ok) { pan.done(); setTimeout(function () { pan.destroy(); done(T.sent); }, 650); return; }
+          pan.destroy(); toReview(); toast(r.body && r.body.error ? r.body.error : T.fail, 'err', 5000);
+        });
+        return;
+      }
       fetch('/i/' + encodeURIComponent(shortId) + '/voice', { method: 'POST', body: fd, credentials: 'same-origin' })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, b: b }; }); })
         .then(function (res) {
@@ -430,6 +443,16 @@
     setState('idle');
   })();
 
+  // ألوان وخط كارت الرفع المشترك من ستايل الإضافات نفسه (لو دعوة كاستم غيّرت الألوان بتمشي معاها)
+  function upLook(o) {
+    var cs = getComputedStyle(root);
+    var v = function (k) { return (cs.getPropertyValue(k) || '').trim(); };
+    o.lang = AR ? 'ar' : 'en';
+    o.accent = v('--gx-gold'); o.accent2 = v('--gx-gold2'); o.ink = v('--gx-ink'); o.soft = v('--gx-soft');
+    o.track = v('--gx-line'); o.font = v('--gx-body');
+    return o;
+  }
+
   // ===================== صور الضيوف =====================
   if (X.photos) (function () {
     var card = root.querySelector('.gx-photos');
@@ -438,6 +461,7 @@
     var statusEl = card.querySelector('.gx-status'), sent = card.querySelector('.gx-sent'), sentN = card.querySelector('.gx-sent-n');
     var KEY = 'mithaq_gp_key_' + (shortId || 'preview');
     var MAX_SIDE = 2560, totalSent = 0, busy = false;
+    var pan = null; // كارت الرفع المشترك (wda-upload.js) لو اتحمّل
     // الاسم بييجي من رد تأكيد الحضور أو من التهنئة الصوتية — لو الخانة لسه فاضية
     function fillName() { if (!nameIn.value.trim()) nameIn.value = knownName(); }
     fillName();
@@ -485,7 +509,9 @@
         var xhr = new XMLHttpRequest();
         xhr.open('POST', '/i/' + encodeURIComponent(shortId) + '/photos');
         xhr.setRequestHeader('X-Guest-Key', guestKey());
-        xhr.upload.onprogress = function (e) { if (e.lengthComputable) onPart(e.loaded / e.total); };
+        xhr.upload.onprogress = function (e) { if (e.lengthComputable) onPart(e.loaded / e.total, e.loaded, e.total); };
+        // الملف كله وصل — السيرفر بيحفظه
+        xhr.upload.onload = function () { if (pan) pan.processing(); };
         xhr.onload = function () {
           var j = null; try { j = JSON.parse(xhr.responseText); } catch (e) { /* */ }
           if (xhr.status === 201) { resolve(true); return; }
@@ -519,16 +545,26 @@
       var n = files.length, done = 0, ok = 0;
       busy = true; addBtn.setAttribute('aria-disabled', 'true');
       prog.hidden = false; fill.style.width = '0%';
-      function show(part) {
+      pan = window.WDAUpload ? window.WDAUpload.panel(upLook({ mount: prog, kind: 'photo' })) : null;
+      function show(part, loaded, total) {
         fill.style.width = Math.round(((done + part) / n) * 100) + '%';
         statusEl.textContent = T.pUp(Math.min(done + 1, n), n);
+        if (pan && loaded != null) pan.progress(part, loaded, total);
       }
       show(0);
       files.reduce(function (p, f) {
         return p.then(function () {
+          if (pan) pan.file(done + 1, n, f);
           return shrink(f).then(function (ff) { return upload(ff, show); }).then(function (good) { if (good) ok++; done++; show(0); });
         });
       }, Promise.resolve()).then(function () {
+        // لحظة "وصلت ✓" على الكارت قبل رسالة الشكر
+        var wait = pan && ok ? 900 : 0;
+        if (pan) { if (ok) pan.done(); }
+        setTimeout(function () { finish(); }, wait);
+      });
+      function finish() {
+        if (pan) { pan.destroy(); pan = null; }
         busy = false; addBtn.removeAttribute('aria-disabled');
         prog.hidden = true;
         if (ok) {
@@ -537,7 +573,7 @@
           sent.hidden = false; sent.style.animation = 'none'; void sent.offsetWidth; sent.style.animation = '';
         }
         if (ok < n && !errEl.textContent) errEl.textContent = T.pFail;
-      });
+      }
     });
   })();
 })();

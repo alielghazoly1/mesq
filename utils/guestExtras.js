@@ -42,6 +42,8 @@ function guestExtrasTags(invitation, options) {
   return [
     `<link rel="stylesheet" href="/guest-extras.css?v=${VERSION}">`,
     `<script>window.MITHAQ_EXTRAS = ${safeJsonForScript(cfg)};</script>`,
+    // كارت حالة الرفع المشترك (نسبة + وقت فاضل) — لو ماتحمّلش، الإضافات بترجع لشكلها القديم
+    `<script src="/wda-upload.js?v=${VERSION}" defer></script>`,
     `<script src="/guest-extras.js?v=${VERSION}" defer></script>`,
   ].join('\n');
 }

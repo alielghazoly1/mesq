@@ -212,6 +212,7 @@ img{display:block;width:100%;height:100%;-webkit-user-drag:none}
 .vx.review .vpanel .rmic,.vx.naming .vpanel .rmic,.vx.naming .vpanel .t{display:none}
 .vx.review .vbtn,.vx.sending .vbtn,.vx.naming .vbtn{opacity:0;transform:scale(.6);pointer-events:none}
 .vx.sending .vpanel{opacity:.6;pointer-events:none}
+.vx.sending .vpanel.wdau-host{opacity:1}
 .vx.cancel .vpanel{opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .4s cubic-bezier(.5,0,.75,0)}
 
 /* entrance after the envelope opens */
@@ -463,6 +464,8 @@ html.vv-en .vtoast{font-size:22px;font-weight:600}
 
 @media (prefers-reduced-motion: reduce){.rv{filter:none}.sec.in .rv{transition-duration:.4s}}
 </style>
+<!-- حالة رفع الصور والتهاني الصوتية (مشتركة بين الدعوات) -->
+<script src="/wda-upload.js" defer></script>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"></div>
@@ -987,8 +990,9 @@ html.vv-en .vtoast{font-size:22px;font-weight:600}
     set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
   };
 
-  // رفع التهنئة لصاحب الدعوة (بتوصله في لوحته: "التهاني الصوتية")
-  async function uploadVoice(blob, name, seconds) {
+  // رفع التهنئة لصاحب الدعوة (بتوصله في لوحته: "التهاني الصوتية").
+  // hooks (اختياري): { onProgress(frac, loaded, total), onSent() } — النسبة الحقيقية عن طريق /wda-upload.js
+  async function uploadVoice(blob, name, seconds, hooks) {
     if (!C.shortId) { await new Promise(r => setTimeout(r, 700)); return { preview: true }; }
     const fd = new FormData();
     const type = (blob.type || '').split(';')[0];
@@ -996,6 +1000,11 @@ html.vv-en .vtoast{font-size:22px;font-weight:600}
     fd.append('guestName', name || '');
     fd.append('duration', String(Math.round(seconds * 10) / 10));
     fd.append('file', blob, `voice.${ext}`);
+    if (window.WDAUpload) {
+      const r = await window.WDAUpload.send(`/i/${encodeURIComponent(C.shortId)}/voice`, fd, hooks || {});
+      if (!r.ok) { const e = new Error((r.body && r.body.error) || 'upload failed'); e.userMessage = r.body && r.body.error; throw e; }
+      return r.body;
+    }
     const res = await fetch(`/i/${encodeURIComponent(C.shortId)}/voice`, { method: 'POST', body: fd, credentials: 'same-origin' });
     let body = {};
     try { body = await res.json(); } catch (_) {}
@@ -1160,13 +1169,24 @@ html.vv-en .vtoast{font-size:22px;font-weight:600}
     async function upload(name) {
       if (!blob) return;
       dropPlayerKeepBlob(); setState('sending');
+      // كارت حالة الإرسال المشترك فوق شريط التسجيل بالظبط (النسبة + لحظة "وصلت ✓")
+      const vp = $('#vpanel');
+      const pan = window.WDAUpload && C.shortId ? window.WDAUpload.panel({
+        mount: vp, overlay: true, compact: true, kind: 'voice', lang: EN ? 'en' : 'ar',
+        accent: '#7b2a37', accent2: '#c4a06e', ink: '#5b2229', soft: '#8a5a5f', track: 'rgba(123,42,55,.16)', card: '#f6ede4',
+      }).file(1, 1, null) : null;
+      if (pan) vp.classList.add('wdau-host');
+      const endPan = () => { if (pan) { pan.destroy(); vp.classList.remove('wdau-host'); } };
       try {
-        const r = await uploadVoice(blob, name, dur);
+        const r = await uploadVoice(blob, name, dur, pan ? { onProgress: (f, l, t) => pan.progress(f, l, t), onSent: () => pan.processing() } : null);
+        if (pan) { pan.done(); await new Promise(ok => setTimeout(ok, 700)); }
+        endPan();
         dropPlayer(); blob = null; buzz(20);
         setState('idle');
         hint(r && r.preview ? L('هذه معاينة — التهنئة لا تُرسل', 'This is a preview — nothing is sent') : L('وصلت تهنئتك للعروسين 🤍', 'Your greeting reached the couple 🤍'), 3200);
         restoreMusic();
       } catch (e) {
+        endPan();
         setState('review'); sizeCanvas(); drawBars(levels, null);
         hint(e && e.userMessage ? e.userMessage : L('تعذّر الإرسال، حاول مرة أخرى', 'Couldn’t send, please try again'), 3000);
       }

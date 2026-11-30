@@ -47,5 +47,7 @@ export function uploadError(err, t) {
   const serverMsg = err && err.data && err.data.error;
   if (serverMsg) return serverMsg;
   if (status === 'FETCH_ERROR') return 'الاتصال اتقطع وإنت بترفع — جرّب تاني.';
+  if (status === 'TIMEOUT_ERROR') return 'الرفع أخد وقت أطول من اللازم — اتأكد من النت وجرّب تاني.';
+  if (status === 'ABORTED') return 'اتلغى الرفع.';
   return t ? t('editor.errorUpload') : 'الرفع فشل — جرّب تاني.';
 }

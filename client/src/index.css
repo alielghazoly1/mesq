@@ -168,3 +168,29 @@ iframe {
 .karim-card.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .karim-card { opacity: 1; transform: none; transition: none; } }
 
+
+/* ===== كارت حالة الرفع (components/upload/UploadProgress.jsx) ===== */
+/* لمعة ماشية على الشريط وهو بيتملا */
+.upl-sheen {
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .75) 50%, rgba(255, 255, 255, 0) 70%, transparent 100%);
+  background-size: 220% 100%;
+  animation: upl-sheen 1.4s linear infinite;
+}
+@keyframes upl-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+/* قبل ما النسبة تبدأ (بنجهّز الصورة): حتة شريط رايحة جاية */
+.upl-indet { animation: upl-indet 1.15s cubic-bezier(.45, 0, .25, 1) infinite; }
+@keyframes upl-indet { 0% { inset-inline-start: -35%; } 100% { inset-inline-start: 100%; } }
+/* مسحة نور على الصورة المصغّرة */
+.upl-sweep {
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .38) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: upl-sheen 1.8s ease-in-out infinite;
+}
+/* السيرفر بيحفظ: نقطة نور بتلف حوالين الحلقة */
+.upl-orbit {
+  background: conic-gradient(from 0deg, transparent 0 78%, rgba(230, 198, 132, .95) 92%, transparent 100%);
+  -webkit-mask: radial-gradient(circle, transparent 19px, #000 20px, #000 24px, transparent 25px);
+  mask: radial-gradient(circle, transparent 19px, #000 20px, #000 24px, transparent 25px);
+  animation: upl-orbit 1.1s linear infinite;
+}
+@keyframes upl-orbit { to { transform: rotate(360deg); } }

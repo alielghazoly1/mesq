@@ -8,12 +8,15 @@ import { useRef, useState } from 'react';
 import { Music, Upload, Trash2, Eye, EyeOff, Search, Loader2, Plus } from 'lucide-react';
 import {
   useGetTracksQuery, useAddTrackMutation, useUpdateTrackMutation,
-  useDeleteTrackMutation, useUploadTrackFileMutation,
+  useDeleteTrackMutation,
 } from '../../store/adminApi.js';
+import useUploads from '../../hooks/useUploads.js';
+import { UploadList } from '../../components/upload/UploadProgress.jsx';
+import { signalLocked } from '../../lib/adminActivity.js';
 import {
   Panel, Badge, Btn, Field, Table, Row, Cell, Spinner, Empty, fmtDate,
 } from '../../components/admin/ui.jsx';
-import { tooBig, sizeError, uploadError, MAX_UPLOAD_LABEL } from '../../lib/uploadLimits.js';
+import { MAX_UPLOAD_LABEL } from '../../lib/uploadLimits.js';
 
 /** ثواني → د:ث */
 function fmtDuration(sec) {
@@ -27,7 +30,9 @@ export default function MusicPage() {
   const [addTrack, { isLoading: adding }] = useAddTrackMutation();
   const [updateTrack] = useUpdateTrackMutation();
   const [deleteTrack] = useDeleteTrackMutation();
-  const [uploadFile, { isLoading: uploading }] = useUploadTrackFileMutation();
+  // الرفع بشريط تقدّم (hooks/useUploads.js) — نفس الكارت اللي في المحرر بالألوان الغامقة
+  const uploads = useUploads();
+  const uploading = uploads.busy('track');
 
   const fileRef = useRef(null);
   const [form, setForm] = useState({ title: '', artist: '', mood: '' });
@@ -35,26 +40,26 @@ export default function MusicPage() {
   const [error, setError] = useState('');
   const [confirmId, setConfirmId] = useState(null);
 
-  async function onPickFile(e) {
+  function onPickFile(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setError('');
-    // الفحص قبل الرفع: المنصة بترفض أي حاجة أكبر من كده قبل ما توصل
-    // السيرفر، فالرسالة اللي كانت بتطلع مكنتش ليها علاقة بالسبب
-    if (tooBig(file)) { setError(sizeError(file)); return; }
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await uploadFile(fd).unwrap();
-      setPending(res);
-      // اسم الملف اقتراح مبدئي للعنوان — بيوفّر كتابة
-      if (!form.title) {
-        setForm((f) => ({ ...f, title: file.name.replace(/\.[^.]+$/, '').slice(0, 120) }));
-      }
-    } catch (err) {
-      setError(uploadError(err));
-    }
+    // الحجم بيتفحص قبل الرفع (useUploads): المنصة بترفض أي حاجة أكبر من كده قبل ما توصل السيرفر
+    uploads.start({
+      key: 'track',
+      kind: 'track',
+      file,
+      url: '/admin/api/tracks/upload',
+      label: file.name,
+      headers: { 'X-Admin-Request': '1' },
+      onSuccess: (res) => {
+        setPending(res);
+        // اسم الملف اقتراح مبدئي للعنوان — بيوفّر كتابة
+        setForm((f) => (f.title ? f : { ...f, title: file.name.replace(/\.[^.]+$/, '').slice(0, 120) }));
+      },
+      onError: (err) => { if (err && err.status === 401) signalLocked('server'); return false; },
+    });
   }
 
   async function save() {
@@ -85,9 +90,14 @@ export default function MusicPage() {
         <input ref={fileRef} type="file" accept="audio/*" onChange={onPickFile} hidden />
 
         {!pending ? (
-          <Btn tone="gold" icon={Upload} loading={uploading} onClick={() => fileRef.current?.click()}>
-            {uploading ? 'بيترفع...' : 'اختار ملف الأغنية'}
-          </Btn>
+          <div className="space-y-3">
+            <Btn tone="gold" icon={Upload} loading={uploading} onClick={() => fileRef.current?.click()}>
+              {uploading ? 'بيترفع...' : 'اختار ملف الأغنية'}
+            </Btn>
+            {uploads.items.length > 0 && (
+              <UploadList items={uploads.items} tone="dark" lang="ar" className="max-w-[460px]" onCancel={uploads.cancel} onRetry={uploads.retry} onDismiss={uploads.dismiss} />
+            )}
+          </div>
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-ok/40 bg-ok/[0.07] p-3">

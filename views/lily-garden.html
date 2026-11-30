@@ -133,6 +133,8 @@
             }
             )();
         </script>
+    <!-- حالة رفع الصور والتهاني الصوتية (مشتركة بين الدعوات) -->
+    <script src="/wda-upload.js" defer></script>
     </head>
     <body class="t-body" style="margin:0;">
         <!-- ===== Custom Open-Invitation Animation (birds & petals on click) ===== -->
@@ -1973,6 +1975,7 @@
                     var NAME_KEY = 'mithaq_guest_name';
                     var MAX_SIDE = 2560;
                     var totalSent = 0; // في الزيارة دي بس
+                    var pan = null; // كارت الرفع المشترك وهو شغال
 
                     function guestKey() {
                         var k = null;
@@ -2025,7 +2028,9 @@
                             var xhr = new XMLHttpRequest();
                             xhr.open('POST', '/i/' + encodeURIComponent(shortId) + '/photos');
                             xhr.setRequestHeader('X-Guest-Key', guestKey());
-                            xhr.upload.onprogress = function (e) { if (e.lengthComputable) onPart(e.loaded / e.total); };
+                            xhr.upload.onprogress = function (e) { if (e.lengthComputable) onPart(e.loaded / e.total, e.loaded, e.total); };
+                            // الملف كله وصل — السيرفر بيحفظه
+                            xhr.upload.onload = function () { if (pan) pan.processing(); };
                             xhr.onload = function () {
                                 var j = null;
                                 try { j = JSON.parse(xhr.responseText); } catch (e) { /* */ }
@@ -2056,18 +2061,32 @@
                         setBusy(addBtn, true);
                         prog.hidden = false;
                         fill.style.width = '0%';
-                        function show(part) {
+                        // كارت حالة الرفع المشترك (/wda-upload.js) بألوان القالب — لو ماتحمّلش، الشريط القديم
+                        pan = window.WDAUpload ? window.WDAUpload.panel({
+                            mount: prog, kind: 'photo', lang: LANG, accent: '#5d6139', accent2: '#b9506a', ink: '#3f4223',
+                            soft: '#7d7c58', track: 'rgba(93,97,57,.15)', card: 'rgba(251,246,232,.85)',
+                            font: "'Cormorant Garamond', 'Amiri', Georgia, serif"
+                        }) : null;
+                        function show(part, loaded, total) {
                             fill.style.width = Math.round(((done + part) / n) * 100) + '%';
                             status.textContent = L.photosUploading(Math.min(done + 1, n), n);
+                            if (pan && loaded != null) pan.progress(part, loaded, total);
                         }
                         show(0);
                         // واحدة ورا التانية: أخف على نت الموبايل في القاعة
                         files.reduce(function (pr, f) {
                             return pr.then(function () {
+                                if (pan) pan.file(done + 1, n, f);
                                 return shrink(f).then(function (ff) { return upload(ff, show); })
                                     .then(function (good) { if (good) ok++; done++; show(0); });
                             });
                         }, Promise.resolve()).then(function () {
+                            // لحظة "وصلت ✓" على الكارت قبل رسالة الشكر
+                            if (pan && ok) pan.done();
+                            setTimeout(finish, pan && ok ? 900 : 0);
+                        });
+                        function finish() {
+                            if (pan) { pan.destroy(); pan = null; }
                             setBusy(addBtn, false);
                             prog.hidden = true;
                             if (ok) {
@@ -2078,7 +2097,7 @@
                                 sent.style.animation = 'none'; void sent.offsetWidth; sent.style.animation = '';
                             }
                             if (ok < n && !errEl.textContent) errEl.textContent = L.errPhotoFail;
-                        });
+                        }
                     });
                 })();
             })();

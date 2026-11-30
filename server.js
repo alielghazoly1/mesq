@@ -104,7 +104,9 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style', ...TILDA_CDN_HOSTS],
       fontSrc: ["'self'", 'https://fonts.gstatic.com', ...TILDA_CDN_HOSTS, 'data:'],
-      imgSrc: ["'self'", 'data:', 'https://res.cloudinary.com', 'https://www.facebook.com', ...TILDA_CDN_HOSTS],
+      // blob: — الصورة المصغّرة للملف اللي لسه بيترفع (كارت حالة الرفع في المحرر والدفع والدعوات):
+      // لينكات blob مابيعملهاش غير كود الصفحة نفسها، فمش بتفتح أي مصدر برّه الموقع
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://www.facebook.com', ...TILDA_CDN_HOSTS],
       // asmaa-mohamed.vercel.app: أغنية Ivory Swans الافتراضية متخزّنة هناك — من
       // غيره الأغنية كانت متمنوعة ومبتشتغلش خالص في القالب ده
       // blob: — التهنئة الصوتية اللي الضيف لسه مسجّلها بتتسمع من جهازه قبل

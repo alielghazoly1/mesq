@@ -9,6 +9,7 @@
 // هيشوفوه وهو بيكتب، مش بيتخيّله.
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ButtonFill } from '../upload/UploadProgress.jsx';
 import { Upload, Loader2, Share2, RotateCcw, Check } from 'lucide-react';
 
 const MAX_TITLE = 90;
@@ -47,7 +48,7 @@ function WhatsAppPreview({ title, description, image, host }) {
 }
 
 export default function SharePanel({
-  share, defaults, onChange, onUploadImage, uploading, canImages,
+  share, defaults, onChange, onUploadImage, uploading, uploadPct = null, canImages,
   onCopyLink, copied, unsaved,
 }) {
   const { t } = useTranslation();
@@ -85,11 +86,14 @@ export default function SharePanel({
           type="button"
           disabled={uploading || !canImages}
           onClick={() => fileRef.current?.click()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-line py-2.5 text-[12.5px] font-bold text-ink transition hover:border-ink/35 disabled:opacity-50"
+          className={`relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-line py-2.5 text-[12.5px] font-bold text-ink transition hover:border-ink/35 ${uploading ? 'disabled:opacity-80' : 'disabled:opacity-50'}`}
         >
-          {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-          {uploading ? t('editor.photoUploading')
-            : share.image ? t('editor.shareImageChange') : t('editor.shareImagePick')}
+          {uploading && <ButtonFill pct={uploadPct} />}
+          <span className="relative inline-flex items-center gap-2">
+            {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+            {uploading ? `${t('editor.photoUploading').replace(/[.…]+$/, '')}${uploadPct != null ? ` \u2066${uploadPct}%\u2069` : ''}`
+              : share.image ? t('editor.shareImageChange') : t('editor.shareImagePick')}
+          </span>
         </button>
         <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-dim">{t('editor.shareImageHint')}</p>
       </div>
