@@ -2745,6 +2745,40 @@ const FIXES = [
       'customizations.texts': { ...(c.texts || {}), '7000000000026': 'د/ كريم رمزي', '7000000000027': 'د/ شذى الشاعر' },
     }),
   },
+  {
+    // LZjXOkC (Velvet Voice عربي — ماهر ونعيمة) — بطلب المالك (2026-12-01): الأربعاء 9/12/2026 الساعة 6:30 مساءً بتوقيت
+    // إسطنبول، والمكان لينك المالك (بيفتح Simge Düğün Salonu) بعنوانه، وأسامي الآباء (سطر العائلتين مخفي في
+    // custom-invitations/LZjXOkC.js، ومعاه صفحة الأطفال وقوانين الصالة والعدّاد بتوقيت تركيا).
+    // بيتعمل بس لو الدعوة لسه بأسامي المسودة ومكانها.
+    name: 'LZjXOkC-maher-naima',
+    shortId: 'LZjXOkC',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'velvet-voice' && (inv.groomNameAr || inv.groomName) === 'العريس'
+      && (inv.brideNameAr || inv.brideName) === 'العروسة' && inv.venueName === 'Venue',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const link = 'https://maps.app.goo.gl/Ju5FBpV4rZRBdxNq8';
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: inv.language, occasionType: 'wedding',
+        hiddenSections: inv.hiddenSections, timeline: inv.timeline, name: inv.name,
+        groomName: 'ماهر', groomNameAr: 'ماهر',
+        brideName: 'نعيمة', brideNameAr: 'نعيمة',
+        venueName: 'Simge Düğün Salonu', venueCity: 'İstanbul',
+        venueAddress: 'Nuripaşa Mahallesi, Merv Caddesi, 235. Sk. No:1/A, 34025 Zeytinburnu/İstanbul',
+        venueMapQuery: link,
+        weddingDate: '2026-12-09', weddingTime: '18:30',
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.venueMapQuery = link;
+      set.venueMapDirectLink = link;
+      // معرّف المكان نفسه من لينك المالك (البحث بالاسم بيطلّع صالتين)
+      set.venueMapEmbedSrc = 'https://www.google.com/maps?cid=1897599246182738009&hl=ar&z=16&output=embed';
+      if (inv.coverStyle) set.coverStyle = inv.coverStyle;
+      set['customizations.texts'] = { ...(c.texts || {}), vv31: 'محمد بوظ', vv33: 'ياسر النومه' };
+      return set;
+    },
+  },
 ];
 
 let done = false;
