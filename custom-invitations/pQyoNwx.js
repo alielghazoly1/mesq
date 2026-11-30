@@ -6,7 +6,33 @@
 //  • قسم الخريطة: خريطة الكنيسة (لينك المالك) فوق خريطة مكان الحفل اللي موجودة.
 //  • تأكيد الحضور: لما الضيف يختار إنه حاضر بيظهر "عدد المرافقين" (0–10)، والرد بيتبعت ومعاه "عدد الحضور: N" (الضيف + المرافقين)
 //    في أول الرسالة — لوحة صاحب الدعوة بتجمع العدد ده لوحدها (routes/dashboard.js → headcount).
+//  • (2026-12-01) صفحة جديدة بعد الصفحة التانية: آية (متى ١٩: ٦) وأسماء والد العروس ووالد العريس، جوه قوس بنفس شكل قوس
+//    العد التنازلي وزنابق الصفحة الأولى. كل الكلام بيتعدّل من المحرر (pq1–pq9) والزنبقتين pq10/pq11.
 const SHORT = 'pQyoNwx';
+
+const VERSE_ANCHOR = '<!-- ===== الصفحة 3 ===== -->';
+const ORN = '<svg class="pq-vorn" viewBox="0 0 160 14" fill="none" aria-hidden="true"><path d="M2 7h58M100 7h58" stroke="#c9a46a" stroke-width="1"/><path d="M80 1.5c3 2.7 3 8.3 0 11-3-2.7-3-8.3 0-11Z" fill="#b9506a"/><circle cx="68" cy="7" r="1.6" fill="#c9a46a"/><circle cx="92" cy="7" r="1.6" fill="#c9a46a"/></svg>';
+const VERSE_HTML = `<!-- ===== صفحة الآية وأسماء الآباء (pQyoNwx) ===== -->
+                <section class="wg-sec" id="pq-verse">
+                    <img class="pq-lily l" data-elem-id="pq10" src="/templates/lily-garden/lily-l.webp" alt="" decoding="async" loading="lazy" width="300" height="840"/>
+                    <img class="pq-lily r" data-elem-id="pq11" src="/templates/lily-garden/lily-r.webp" alt="" decoding="async" loading="lazy" width="300" height="840"/>
+                    <div class="pq-arch">
+                        <div data-wg-reveal>${ORN}</div>
+                        <div class="pq-ayah" dir="rtl" lang="ar" data-wg-reveal>
+                            <p data-elem-id="pq1">إِذًا لَيْسَا بَعْدُ اثْنَيْنِ بَلْ جَسَدٌ وَاحِدٌ.</p>
+                            <p data-elem-id="pq2">فَالَّذِي جَمَعَهُ اللهُ لَا يُفَرِّقُهُ إِنْسَانٌ.</p>
+                        </div>
+                        <p class="pq-ref" dir="rtl" lang="ar" data-elem-id="pq3" data-wg-reveal>متى ١٩ : ٦</p>
+                        <div data-wg-reveal>${ORN}</div>
+                        <div class="pq-fathers" data-wg-reveal>
+                            <div><p class="pq-flbl" data-elem-id="pq4">والد العريس</p><p class="pq-fen" data-elem-id="pq5">Father of the Groom</p><p class="pq-fname" dir="rtl" data-elem-id="pq6">شنودة بولس</p></div>
+                            <i aria-hidden="true"></i>
+                            <div><p class="pq-flbl" data-elem-id="pq7">والد العروس</p><p class="pq-fen" data-elem-id="pq8">Father of the Bride</p><p class="pq-fname" dir="rtl" data-elem-id="pq9">رافت فرج</p></div>
+                        </div>
+                    </div>
+                </section>
+
+                `;
 
 const CHURCH = {
   title: 'الكنيسة/Church',
@@ -45,6 +71,26 @@ ${editMode ? '' : `${hide}{display:none!important}`}
 #wg-invite-3 .pq-tv .pq-name{font-size:4.1cqw;line-height:1.35;margin:0;max-width:100%}
 #wg-invite-3 .pq-tv .pq-time{font-size:4cqw;line-height:1.2;margin:0;letter-spacing:.04em;direction:ltr}
 #wg-invite-3 .pq-tv .pq-gap{width:1.4cqw;height:1.4cqw;margin:2.6cqw 0;border-radius:50%;background:#bda66d;opacity:.8}
+/* ===== صفحة الآية وأسماء الآباء ===== */
+#wg-invite #pq-verse{direction:ltr;background:#f6efdd;color:var(--rose);padding:0}
+#pq-verse .pq-lily{position:absolute;top:3cqw;width:38cqw;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,#000 46%,transparent 62%)}
+#pq-verse .pq-lily.l{left:0;transform-origin:0 60%}
+#pq-verse .pq-lily.r{right:0;transform-origin:100% 60%}
+#wg-invite.wg-opened #pq-verse .pq-lily.l{animation:wgSwayL 6.5s ease-in-out infinite}
+#wg-invite.wg-opened #pq-verse .pq-lily.r{animation:wgSwayR 7s ease-in-out infinite}
+#pq-verse .pq-arch{position:relative;z-index:2;width:78cqw;margin:26cqw auto 16cqw;box-sizing:border-box;padding:18cqw 4.5cqw 11cqw;background:linear-gradient(180deg,#fffaf0,#f8efdc);border:1px solid rgba(201,164,106,.6);border-radius:39cqw 39cqw 4.5cqw 4.5cqw;box-shadow:0 0 0 1.8cqw rgba(255,250,240,.75),0 4cqw 9cqw -5cqw rgba(156,61,87,.4)}
+#pq-verse p{margin:0}
+#pq-verse .pq-vorn{display:block;width:30cqw;height:auto;margin:0 auto}
+#pq-verse .pq-ayah{margin:6.5cqw 0 0;font-family:'Amiri','Aref Ruqaa',serif;font-size:6cqw;line-height:2;color:#1f2410;letter-spacing:0}
+#pq-verse .pq-ayah p{text-wrap:balance}
+#pq-verse .pq-ayah p+p{margin-top:1.4cqw}
+#pq-verse .pq-ref{margin:4.2cqw 0 8cqw;font-family:'Amiri',serif;font-size:4.5cqw;line-height:1.4;color:#a2845a;letter-spacing:0}
+#pq-verse .pq-fathers{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:stretch;gap:2cqw;margin-top:8cqw}
+#pq-verse .pq-fathers>i{background:linear-gradient(180deg,rgba(201,164,106,0),rgba(201,164,106,.8) 25%,rgba(201,164,106,.8) 75%,rgba(201,164,106,0))}
+#pq-verse .pq-flbl{font-family:'Amiri',serif;font-size:4.6cqw;line-height:1.4;color:#a2845a;letter-spacing:0}
+#pq-verse .pq-fen{font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-weight:600;font-size:3.1cqw;line-height:1.4;color:#7d7f4e;letter-spacing:.02em;white-space:nowrap}
+#pq-verse .pq-fname{margin-top:2.2cqw;font-family:'Aref Ruqaa','Amiri',serif;font-size:7.4cqw;line-height:1.6;color:var(--rose);letter-spacing:0}
+@media (prefers-reduced-motion:reduce){#wg-invite.wg-opened #pq-verse .pq-lily{animation:none!important}}
 /* ===== خريطة الكنيسة فوق خريطة الحفل ===== */
 #wg-map .pq-church{margin-bottom:44px;padding-bottom:40px;border-bottom:1px solid rgba(93,97,57,.22)}
 #wg-map .pq-church .wg-map-venue{direction:ltr;unicode-bidi:plaintext;text-transform:none;letter-spacing:.02em;font-size:19px;line-height:1.45;margin:14px 0 20px}
@@ -125,6 +171,11 @@ module.exports = {
   shortId: SHORT,
   // متثبّتة على نسخة Lily Garden زي ما كانت (views/lily-garden-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
   templateFile: 'lily-garden-classic.html',
+  // صفحة الآية قبل "الموعد والمكان". القالب اتغيّر ومالقيناش المكان؟ الصفحة ترجع زي ما هي
+  transform(html) {
+    if (html.split(VERSE_ANCHOR).length !== 2 || html.includes('id="pq-verse"')) return html;
+    return html.replace(VERSE_ANCHOR, () => VERSE_HTML + VERSE_ANCHOR);
+  },
   render({ editMode } = {}) {
     return { head: head(!!editMode), bodyEnd: bodyEnd() };
   },
