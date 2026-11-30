@@ -1300,6 +1300,14 @@ const FIXES = [
     apply: (c) => ({ 'customizations.texts.pp6': c.texts.pp6.replace('﴾ يسعدنا', '﴾\nيسعدنا') }),
   },
   {
+    // 0xhVkwb (Velvet Voice — د/خالد و ريان) — بطلب المالك (2026-11-30): الساعة (vv7 — "الساعة الثامنة مساءً")
+    // اتمسحت بالغلط من المحرر — بترجع. باقي الأجزاء المحذوفة زي ما هي.
+    name: '0xhVkwb-restore-time',
+    shortId: '0xhVkwb',
+    when: (c) => Array.isArray(c.hidden) && c.hidden.includes('vv7'),
+    apply: (c) => ({ 'customizations.hidden': c.hidden.filter((id) => id !== 'vv7') }),
+  },
+  {
     // 9BWH1rw (Ivory Swans، إنجليزي) — بطلب المالك (2026-11-30): السطر اللي تحت نتيجة الشهر بالظبط زي ما كتبه
     // (الساعة من 4 لـ 8). بس لو لسه مفيش نص مكتوب بإيده على السطر ده.
     name: '9BWH1rw-date-line-4-to-8',
