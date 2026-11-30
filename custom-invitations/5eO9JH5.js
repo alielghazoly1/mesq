@@ -259,6 +259,8 @@ const VERSE = `<section id="e5-verse" aria-label="آية قرآنية">
 
 module.exports = {
   shortId: SHORT,
+  // متثبّتة على نسخة Lily Garden زي ما كانت (views/lily-garden-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lily-garden-classic.html',
 
   // كارت لينك المشاركة: الظرف والختم والأسامي (بالإنجليزي بالترتيب بتاعهم) والتاريخ
   share: {

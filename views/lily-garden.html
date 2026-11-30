@@ -3,6 +3,23 @@
     <head>
         <meta charset="utf-8"/>
         <script>window.WEDDING_CONFIG = __INVITATION_CONFIG_JSON__;</script>
+        <script>
+        /* وحدات التصميم (2026-11-30): صفحات الدعوة (.wg-sec) بتكبر وتصغر مع عرض الشاشة (cqw)، فالتحريك ومقاس
+           الخط والنص المضاف بيتحفظوا بـ "بكسل التصميم" على عرض 360 (عرض معاينة المحرر) وبيتضربوا في
+           عرض الصفحة ÷ 360 — الجملة اللي اتحرّكت أو اتضافت في المحرر بتفضل في نفس مكانها على أي موبايل أو
+           كمبيوتر (utils/customizations.js). للدعوات الجديدة بس (layoutVersion 2) — القديمة زي ما هي بالظبط. */
+        (function () {
+            var C = window.WEDDING_CONFIG || {};
+            if (!((+C.layoutVersion || 0) >= 2)) return;
+            var REF = 360;
+            window.__wdaUnitRef = REF;
+            window.__wdaUnitScale = function (el) {
+                var sec = el && el.closest ? el.closest('#wg-invite .wg-sec') : null;
+                var w = sec ? sec.clientWidth : 0;
+                return w ? w / REF : 1;
+            };
+        })();
+        </script>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <title>Wedding Invitation</title>
@@ -1265,7 +1282,16 @@
                  كل اللي تحت HTML عادي مربوط ببيانات الدعوة (window.WEDDING_CONFIG):
                  الأسماء/التاريخ/المكان/الخريطة/العداد بيتملوا من البيانات، وأي نص
                  أو صورة عليها data-elem-id (lgN) صاحب الدعوة يقدر يعدّلها أو
-                 يبدّلها من المحرر — تعديله بيغلب القيمة الافتراضية دي. -->
+                 يبدّلها من المحرر — تعديله بيغلب القيمة الافتراضية دي.
+                 (2026-11-30، المالك: "عك في Lily — الكلام بيطلع وينزل، النص المضاف بيروح حتة تانية، عايز تحكم كامل وأشيل أي جزء بـ ×"):
+                   • كارت «أحبابنا» بقى جزء من الصفحة بأقل مقاس = المقاس الأصلي: الكلام لو زاد الكارت والصفحة بيطولوا
+                     (overflow:clip) بدل ما الكلام يتزق لفوق ولتحت ويطلع برّه الكارت.
+                   • عنوان «الموعد والمكان» أول سطر في عمود المكان: لو طال بينزل سطرين ويزق القاعة لتحت.
+                   • × على كل جزء (data-wda-row + data-wda-label): كل صفحة، الكارت كله (وكل سطر فيه بالسلة)، العدّاد، زرار الطريق، كل خانة في
+                     تأكيد الحضور ورفع الصور — من غير خانة الاسم = "ضيف"، ومن غير سؤال الحضور = حاضر.
+                   • وحدات التصميم (layoutVersion 2 — الدعوات الجديدة والقديمة اللي لسه ماتحرّكش فيها حاجة): التحريك ومقاس الخط
+                     والنص المضاف بيكبروا ويصغروا مع الصفحة، فبيفضلوا في مكانهم على أي موبايل أو كمبيوتر (شوف السكريبت في الـ head).
+                   • الدعوات الكاستم القديمة على Lily متثبّتة على views/lily-garden-classic.html. -->
             <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
             <style>
                 html, body { background: #f3ebd7; }
@@ -1323,8 +1349,14 @@
                 #wg-invite-1 .arch img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
                 /* ===== الصفحة 2 ===== */
-                #wg-invite-2 { aspect-ratio: 702/1270; background: #c9c58a; color: var(--ink); }
-                #wg-invite-2 .card { position: absolute; left: 10%; top: 32.1%; width: 81%; height: 59.6%; box-sizing: border-box; border-radius: 9cqw; background: linear-gradient(180deg,#f7f3e6,#f1ecdb); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 40px -18px rgba(60,58,20,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6%; }
+                /* (2026-11-30) الكارت جزء من الصفحة مش مثبّت بمقاس: لو الكلام زاد (تعديل سطر، سطر جديد) الكارت بيطول
+                   والصفحة معاه — قبل كده كان مقاسه ثابت والكلام في نصه، فأي سطر يطول يزق الكلام لفوق ولتحت ويطلع برّه.
+                   بنفس المقاس بالظبط لما الكلام على قده: 58.07% فوق + 107.82cqw الكارت + 15.02% تحت = 702/1270 */
+                /* aspect-ratio بيفضل هو المقاس بالظبط لما الكلام على قده، و overflow:clip (مش hidden) بيخلي الصفحة
+                   تطول لو المحتوى زاد (hidden بيمنع ده) — المتصفحات القديمة اللي مابتعرفش clip بتفضل زي الأول */
+                #wg-invite-2 { aspect-ratio: 702/1270; overflow: clip; background: #c9c58a; color: var(--ink); padding: 58.074% 0 15.016%; box-sizing: border-box; }
+                #wg-invite-2 > .wg-bg { object-fit: cover; object-position: 50% 0; }
+                #wg-invite-2 .card { position: relative; margin: 0 9% 0 10%; width: 81%; min-height: 107.82cqw; padding-block: 1.5cqw !important; box-sizing: border-box; border-radius: 9cqw; background: linear-gradient(180deg,#f7f3e6,#f1ecdb); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 40px -18px rgba(60,58,20,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6%; }
                 #wg-invite-2 .dear { font-size: 17cqw; line-height: .9; }
                 #wg-invite-2 .fam { font-size: 4.6cqw; letter-spacing: .06em; margin-top: 2.4cqw; font-weight: 500; }
                 #wg-invite-2 .body { font-size: 4.3cqw; letter-spacing: .05em; line-height: 1.5; margin-top: 7cqw; font-weight: 500; }
@@ -1338,6 +1370,13 @@
                 /* ===== الصفحة 3 ===== */
                 #wg-invite-3 { aspect-ratio: 868/1389; background: #cfc99a; color: #14140a; }
                 #wg-invite-3 .tv { top: 32.8%; font-size: 14.5cqw; }
+                /* (2026-11-30) العنوان أول سطر في عمود المكان: لو اتكتب أطول ونزل سطرين بيزق القاعة لتحت بدل ما يركب عليها.
+                   سطر واحد = نفس المكان بالظبط (نص العنوان على 32.8% والقاعة على 43.6%) */
+                #wg-invite-3 .wg-vblock.wg-vcol { top: calc(32.8% - 8.7cqw); padding: 0; }
+                #wg-invite-3 .wg-vcol > .tv { position: static; transform: none; width: auto; max-width: 80%; margin: 0 auto 8.58cqw; }
+                #wg-invite-3 .wg-vcol > :not(.tv) { margin-left: 14%; margin-right: 14%; }
+                #wg-invite.wg-rtl #wg-invite-3 .wg-vblock.wg-vcol { top: calc(32.8% - 6cqw); }
+                #wg-invite.wg-rtl #wg-invite-3 .wg-vcol > .tv { margin-bottom: 11.28cqw; }
                 /* القاعة والعنوان والساعة تحت بعض (مش كل واحد في مكان ثابت): اسم
                    قاعة طويل بيلف على سطرين ويزق اللي تحته بدل ما يركب فوقه.
                    المسافات محسوبة إن الشكل مع اسم قصير يطابق التصميم الأصلي بالظبط */
@@ -1516,19 +1555,19 @@
 
             <div id="wg-invite" class="wg-locked">
                 <!-- ===== الصفحة 1 ===== -->
-                <section class="wg-sec" id="wg-invite-1">
+                <section class="wg-sec" id="wg-invite-1" data-wda-added-host="fluid">
                     <img class="lily l" data-elem-id="lg6" src="/templates/lily-garden/lily-l.webp" alt="" decoding="async" width="300" height="840"/>
                     <img class="lily r" data-elem-id="lg7" src="/templates/lily-garden/lily-r.webp" alt="" decoding="async" width="300" height="840"/>
                     <p class="wg-abs wg-caps date" data-elem-id="lg1" data-wg="date">23.10.2026</p>
                     <h1 class="wg-abs wg-script names"><span class="amp" data-elem-id="lg2"><span class="nm" data-elem-id="lg79" data-wg="name1">Eslam</span><span class="conn" data-elem-id="lg80" data-wg="conn">&amp;</span></span><span class="second" data-elem-id="lg3" data-wg="name2">Amira</span></h1>
                     <p class="wg-abs wg-caps wday" data-elem-id="lg4" data-wg="wday">Wedding Day</p>
-                    <div class="arch"><img data-elem-id="lg5" src="/templates/lily-garden/hands.webp" alt="" decoding="async" fetchpriority="high" width="941" height="1672"/></div>
+                    <div class="arch" data-wda-label="صورة القوس اللي تحت الأسامي" data-elem-id="lg89" data-wda-row="block"><img data-elem-id="lg5" src="/templates/lily-garden/hands.webp" alt="" decoding="async" fetchpriority="high" width="941" height="1672"/></div>
                 </section>
 
                 <!-- ===== الصفحة 2 ===== -->
-                <section class="wg-sec" id="wg-invite-2">
+                <section class="wg-sec" id="wg-invite-2" data-wda-added-host="fluid" data-wda-label="صفحة «أحبابنا» كلها" data-elem-id="lg82" data-wda-row="block">
                     <img class="wg-bg" data-elem-id="lg8" data-wg-reveal="zoom" src="/templates/lily-garden/peonies-toile.webp" alt="" decoding="async" loading="lazy" width="702" height="1270"/>
-                    <div class="card">
+                    <div class="card" data-wda-label="كارت «أحبابنا» كله" data-elem-id="lg90" data-wda-row="block">
                         <p class="wg-script dear" data-elem-id="lg9" data-wg="dear" data-wg-reveal>Dear</p>
                         <p class="wg-caps fam" data-elem-id="lg10" data-wg="fam" data-wg-reveal>Friends &amp; Family!</p>
                         <div class="wg-caps body" data-wg-reveal>
@@ -1549,10 +1588,10 @@
                 </section>
 
                 <!-- ===== الصفحة 3 ===== -->
-                <section class="wg-sec" id="wg-invite-3">
+                <section class="wg-sec" id="wg-invite-3" data-wda-added-host="fluid" data-wda-label="صفحة «الموعد والمكان» كلها" data-elem-id="lg83" data-wda-row="block">
                     <img class="wg-bg" data-elem-id="lg14" data-wg-reveal="zoom" src="/templates/lily-garden/seal-frame.webp" alt="" decoding="async" loading="lazy" width="884" height="1414"/>
-                    <h2 class="wg-abs wg-script tv" data-elem-id="lg15" data-wg="tv">Time &amp; Venue</h2>
-                    <div class="wg-vblock">
+                    <div class="wg-vblock wg-vcol">
+                        <h2 class="wg-abs wg-script tv" data-elem-id="lg15" data-wg="tv">Time &amp; Venue</h2>
                         <p class="wg-caps venue" data-elem-id="lg16" data-wg="venue">Viola at Gardenia</p>
                         <p class="addr" data-elem-id="lg17" data-wg="addr">Gardinia, Suez Road</p>
                         <p class="wg-script time" data-elem-id="lg18" data-wg="time">7:00 PM</p>
@@ -1560,10 +1599,10 @@
                 </section>
 
                 <!-- ===== الصفحة 4: العد التنازلي ===== -->
-                <section class="wg-sec" id="wg-invite-4">
+                <section class="wg-sec" id="wg-invite-4" data-wda-added-host="fluid" data-wda-label="العدّاد التنازلي كله" data-elem-id="lg84" data-wda-row="block">
                     <h2 class="wg-script until" data-elem-id="lg19" data-wg="until" data-wg-reveal>Until our special day</h2>
-                    <svg class="cd-orn" viewBox="0 0 160 14" fill="none" aria-hidden="true"><path d="M2 7h58M100 7h58" stroke="#c9a46a" stroke-width="1"/><path d="M80 1.5c3 2.7 3 8.3 0 11-3-2.7-3-8.3 0-11Z" fill="#b9506a"/><circle cx="68" cy="7" r="1.6" fill="#c9a46a"/><circle cx="92" cy="7" r="1.6" fill="#c9a46a"/></svg>
-                    <div id="wg-countdown" role="timer" aria-label="Countdown to the wedding" data-wg-reveal>
+                    <svg class="cd-orn" data-wda-label="زخرفة العدّاد" data-elem-id="lg93" viewBox="0 0 160 14" fill="none" aria-hidden="true"><path d="M2 7h58M100 7h58" stroke="#c9a46a" stroke-width="1"/><path d="M80 1.5c3 2.7 3 8.3 0 11-3-2.7-3-8.3 0-11Z" fill="#b9506a"/><circle cx="68" cy="7" r="1.6" fill="#c9a46a"/><circle cx="92" cy="7" r="1.6" fill="#c9a46a"/></svg>
+                    <div id="wg-countdown" data-wda-label="أرقام العدّاد" data-elem-id="lg94" data-wda-row="block" role="timer" aria-label="Countdown to the wedding" data-wg-reveal>
                         <div class="wg-cd-block"><span class="wg-cd-num" id="days" data-elem-id="lg50">00</span><span class="wg-cd-label" data-elem-id="lg54" data-wg-cd="days">Days</span></div>
                         <div class="wg-cd-block"><span class="wg-cd-num" id="hours" data-elem-id="lg51">00</span><span class="wg-cd-label" data-elem-id="lg55" data-wg-cd="hours">Hours</span></div>
                         <div class="wg-cd-block"><span class="wg-cd-num" id="minutes" data-elem-id="lg52">00</span><span class="wg-cd-label" data-elem-id="lg56" data-wg-cd="minutes">Mins</span></div>
@@ -1573,32 +1612,32 @@
                 </section>
 
                 <!-- ===== الخريطة ===== -->
-                <section id="wg-map" aria-label="Location">
+                <section id="wg-map" aria-label="Location" data-wda-label="قسم الخريطة كله" data-elem-id="lg85" data-wda-row="block">
                     <h2 class="wg-map-script" data-elem-id="lg20" data-wg="location" data-wg-reveal>Location</h2>
                     <p class="wg-map-venue" data-elem-id="lg21" data-wg="venue" data-wg-reveal>Viola at Gardenia</p>
                     <p class="wg-map-addr" data-elem-id="lg22" data-wg="addr" data-wg-reveal>Gardinia, Suez Road</p>
                     <div class="wg-map-frame" data-elem-id="lg23" data-wg-reveal>
                         <iframe src="https://www.google.com/maps?q=Egypt&amp;output=embed" title="Map" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
-                    <a class="wg-map-btn" id="wg-map-link" href="https://www.google.com/maps" target="_blank" rel="noopener"><span data-elem-id="lg24" data-wg="directions">Get Directions</span></a>
+                    <a class="wg-map-btn" id="wg-map-link" data-wda-label="زرار «اعرف الطريق»" data-elem-id="lg95" data-wda-row="button" href="https://www.google.com/maps" target="_blank" rel="noopener"><span data-elem-id="lg24" data-wg="directions">Get Directions</span></a>
                 </section>
 
                 <!-- ===== تأكيد الحضور ===== -->
-                <section id="mithaq-rsvp" class="wg-panel" aria-labelledby="mrsvp-title">
+                <section id="mithaq-rsvp" class="wg-panel" aria-labelledby="mrsvp-title" data-wda-label="تأكيد الحضور كله" data-elem-id="lg86" data-wda-row="block">
                     <p class="wg-eyebrow" data-elem-id="lg60" data-wg="rsvpEyebrow">R.S.V.P</p>
                     <h2 class="wg-ptitle" id="mrsvp-title" data-elem-id="lg61">Will you join us?</h2>
                     <p class="wg-pintro" id="mrsvp-intro" data-elem-id="lg62">Kindly let us know if you can make it.</p>
                     <div class="wg-card" data-wg-reveal>
                         <form id="mrsvp-form" novalidate="">
-                            <label class="wg-field">
+                            <label class="wg-field" data-wda-label="خانة الاسم في تأكيد الحضور" data-elem-id="lg96" data-wda-row="field">
                                 <span class="wg-field-label" id="mrsvp-name-lbl" data-elem-id="lg63">Your name</span>
                                 <input class="wg-input" type="text" id="mrsvp-name" maxlength="80" autocomplete="name"/>
                             </label>
-                            <div class="wg-choice" role="radiogroup">
+                            <div class="wg-choice" role="radiogroup" data-wda-label="سؤال «هتحضر؟»" data-elem-id="lg97" data-wda-row="field">
                                 <label id="mrsvp-yes-lbl"><input type="radio" name="mrsvp-att" value="yes"/><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1Z"/></svg><span data-elem-id="lg64">Joyfully accepts</span></label>
                                 <label id="mrsvp-no-lbl"><input type="radio" name="mrsvp-att" value="no"/><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.5c1.3-1.3 3-2 5-2s3.7.7 5 2"/><circle cx="12" cy="12" r="9"/><path d="M9 9.5h.01M15 9.5h.01"/></svg><span data-elem-id="lg65">Regretfully declines</span></label>
                             </div>
-                            <label class="wg-field">
+                            <label class="wg-field" data-wda-label="خانة الرسالة للعروسين" data-elem-id="lg98" data-wda-row="field">
                                 <span class="wg-field-label" id="mrsvp-note-lbl" data-elem-id="lg66">A message for the couple</span>
                                 <textarea class="wg-input" id="mrsvp-note" maxlength="200"></textarea>
                             </label>
@@ -1614,13 +1653,13 @@
                 </section>
 
                 <!-- ===== صور الضيوف ===== -->
-                <section id="mithaq-photos" class="wg-panel" aria-labelledby="wgp-title">
+                <section id="mithaq-photos" class="wg-panel" aria-labelledby="wgp-title" data-wda-label="ألبوم صور الضيوف كله" data-elem-id="lg87" data-wda-row="block">
                     <p class="wg-eyebrow" data-elem-id="lg70" data-wg="photosEyebrow">Our album</p>
                     <h2 class="wg-ptitle" id="wgp-title" data-elem-id="lg71" data-wg="photosTitle">Share the moments</h2>
                     <p class="wg-pintro" data-elem-id="lg72" data-wg="photosIntro">Took photos at our celebration? Add them here so we can keep every beautiful moment.</p>
                     <div class="wg-card" data-wg-reveal>
                         <div class="wgp-actions">
-                            <label class="wg-field" id="wgp-name-wrap">
+                            <label class="wg-field" id="wgp-name-wrap" data-wda-label="خانة الاسم في رفع الصور" data-elem-id="lg99" data-wda-row="field">
                                 <span class="wg-field-label" data-elem-id="lg73" data-wg="photosName">Your name</span>
                                 <input class="wg-input" type="text" id="wgp-name" maxlength="60" autocomplete="name"/>
                             </label>
@@ -1644,8 +1683,8 @@
                 </section>
 
                 <!-- ===== الختام ===== -->
-                <section id="wg-closing" class="wg-panel" data-wg-reveal>
-                    <img class="wg-closing-lily" src="/templates/lily-garden/lily-r.webp" alt="" loading="lazy" width="300" height="840"/>
+                <section id="wg-closing" class="wg-panel" data-wg-reveal data-wda-label="الختام («مع كل الحب»)" data-elem-id="lg88" data-wda-row="block">
+                    <img class="wg-closing-lily" data-wda-label="زهرة الختام" data-elem-id="lg100" src="/templates/lily-garden/lily-r.webp" alt="" loading="lazy" width="300" height="840"/>
                     <p class="wg-closing-line" data-elem-id="lg25" data-wg="closing">With love</p>
                     <p class="wg-closing-names" data-elem-id="lg26" data-wg="closingNames">Eslam &amp; Amira</p>
                 </section>
@@ -1929,9 +1968,13 @@
                     }
                     form.addEventListener('submit', function (ev) { ev.preventDefault(); send(); });
                     onPress(btn, function () { send(); });
+                    // خانة اتشالت من المحرر (×): من غير اسم = "ضيف"، ومن غير سؤال الحضور = حاضر
+                    function gone(el) { return !el || !el.getClientRects().length; }
                     function send() {
-                        var name = (document.getElementById('mrsvp-name').value || '').trim();
-                        var att = (form.querySelector('input[name=mrsvp-att]:checked') || {}).value;
+                        var noName = gone(form.querySelector('[data-elem-id="lg96"]'));
+                        var noAtt = gone(form.querySelector('[data-elem-id="lg97"]'));
+                        var name = noName ? (LANG === 'ar' ? 'ضيف' : 'Guest') : (document.getElementById('mrsvp-name').value || '').trim();
+                        var att = noAtt ? 'yes' : (form.querySelector('input[name=mrsvp-att]:checked') || {}).value;
                         var note = (document.getElementById('mrsvp-note').value || '').trim();
                         err.textContent = '';
                         if (!name) { err.textContent = L.errName; return; }
@@ -2024,7 +2067,7 @@
                         return new Promise(function (resolve) {
                             var fd = new FormData();
                             fd.append('file', file);
-                            fd.append('guestName', nameIn.value.trim());
+                            fd.append('guestName', nameIn.value.trim() || (LANG === 'ar' ? 'ضيف' : 'Guest'));
                             var xhr = new XMLHttpRequest();
                             xhr.open('POST', '/i/' + encodeURIComponent(shortId) + '/photos');
                             xhr.setRequestHeader('X-Guest-Key', guestKey());
@@ -2046,8 +2089,10 @@
                     onPress(addBtn, function () {
                         errEl.textContent = '';
                         if (!shortId) { errEl.textContent = L.errPhotoPreview; return; }
-                        if (!nameIn.value.trim()) { errEl.textContent = L.errPhotoName; nameIn.focus(); return; }
-                        try { localStorage.setItem(NAME_KEY, nameIn.value.trim()); } catch (e) { /* */ }
+                        // خانة الاسم اتشالت من المحرر (×)؟ الصور بتتبعت باسم "ضيف"
+                        var nameGone = !document.getElementById('wgp-name-wrap') || !document.getElementById('wgp-name-wrap').getClientRects().length;
+                        if (!nameGone && !nameIn.value.trim()) { errEl.textContent = L.errPhotoName; nameIn.focus(); return; }
+                        if (nameIn.value.trim()) { try { localStorage.setItem(NAME_KEY, nameIn.value.trim()); } catch (e) { /* */ } }
                         fileIn.click();
                     });
                     fileIn.addEventListener('change', function () {

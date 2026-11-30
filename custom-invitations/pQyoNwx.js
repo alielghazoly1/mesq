@@ -123,6 +123,8 @@ var k=0;var t=setInterval(function(){run();if(++k>=16)clearInterval(t)},500);
 
 module.exports = {
   shortId: SHORT,
+  // متثبّتة على نسخة Lily Garden زي ما كانت (views/lily-garden-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lily-garden-classic.html',
   render({ editMode } = {}) {
     return { head: head(!!editMode), bodyEnd: bodyEnd() };
   },

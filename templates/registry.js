@@ -151,6 +151,9 @@ const TEMPLATES = [
     // اسم العريس (lg2) بقى غلاف جواه الاسم (lg79) وحرف "و" (lg80) كعنصر
     // مستقل — نص قديم محفوظ على lg2 بيتعرض على lg79 (utils/renderInvitation.js)
     textAliases: { lg2: 'lg79' },
+    // (2026-11-30) الدعوات الجديدة بـ "وحدات التصميم": التحريك والمقاس والنص المضاف ثابتين بالنسبة للتصميم
+    // على أي شاشة (models/Invitation.js layoutVersion). القديمة زي ما هي.
+    layoutVersion: 2,
     isPremium: true,
   },
   {

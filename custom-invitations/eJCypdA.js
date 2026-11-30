@@ -73,6 +73,8 @@ document.addEventListener('DOMContentLoaded',put); window.addEventListener('load
 
 const make = (shortId, label, moveAdded, quote) => ({
   shortId,
+  // متثبّتة على نسخة Lily Garden زي ما كانت (views/lily-garden-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lily-garden-classic.html',
   render() {
     return {
       head: `<link rel="preload" as="image" href="${SEAL}"><style id="ej-style">${CSS}</style>`,

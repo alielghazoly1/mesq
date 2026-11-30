@@ -553,6 +553,8 @@
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (isColorSwatch(el)) continue;   // مربع لون مش صورة
+      // جزء كامل بعلامة × (data-wda-row — قسم، كارت، خانة) مش صورة حتى لو جواه صورة: الصورة نفسها ليها عنصرها
+      if (el.hasAttribute('data-wda-row')) continue;
       var pic = imageInside(el);
       // الحد نزل من 40 لـ 24: صور زي شعار "Group_23" (90×32) كانت
       // بتتستبعد بسبب الرقم ده وبس، والعميل مش قادر يغيّرها
@@ -691,7 +693,7 @@
         var tg = textTarget(el);
         state.originals[oid] = {
           text: (tg.innerText || '').trim(),
-          size: Math.round(parseFloat(getComputedStyle(tg).fontSize) || 0),
+          size: designPx(el, parseFloat(getComputedStyle(tg).fontSize) || 0),
         };
       }
       if (el.classList.contains('wda-editable')) return;
@@ -1071,11 +1073,21 @@
     });
   }
 
-  /** تصغير اللوحة اللي العنصر مرسوم عليها (القالب بيعرّفه) — 1 في باقي القوالب */
+  /** تصغير اللوحة اللي العنصر مرسوم عليها (القالب بيعرّفه) — 1 في باقي القوالب.
+   *  قوالب "وحدات التصميم" (__wdaUnitScale — Lily Garden): نفس المعامل، فالسحب بيمشي مع الإيد بالظبط */
   function localScale(el) {
     var f = 1;
-    try { if (typeof window.__wdaLocalScale === 'function') f = Number(window.__wdaLocalScale(el)) || 1; } catch (e) { f = 1; }
+    try {
+      if (typeof window.__wdaLocalScale === 'function') f = Number(window.__wdaLocalScale(el)) || 1;
+      else if (typeof window.__wdaUnitScale === 'function') f = Number(window.__wdaUnitScale(el)) || 1;
+    } catch (e) { f = 1; }
     return f > 0.05 && f < 20 ? f : 1;
+  }
+  /** مقاس الخط المرسوم بوحدات التصميم (اللي بيتحفظ) — نفس الرقم في باقي القوالب */
+  function designPx(el, px) {
+    var k = 1;
+    try { if (typeof window.__wdaUnitScale === 'function') k = Number(window.__wdaUnitScale(el)) || 1; } catch (e) { k = 1; }
+    return k > 0.05 && k < 20 ? Math.round(px / k) : Math.round(px);
   }
 
   /** الحدث جاي من صباع/قلم (مش ماوس)؟ */
@@ -1584,14 +1596,34 @@
   }
 
   /** مقاس الخط — نفس دالة الدعوة المنشورة بالظبط */
+  // آخر مقاس اتحط على كل عنصر (بوحدات التصميم) — قوالب وحدات التصميم بتعيد حسابه لو عرض المعاينة اتغيّر
+  var sizeMap = {};
   function setSizeOn(host, px) {
+    var sid = elemId(host);
+    if (sid) sizeMap[sid] = px;
     var s = shared();
     if (s) { s.setSize(host, px); return; }
     textTarget(host).style.setProperty('font-size', px + 'px', 'important');
     host.style.setProperty('font-size', px + 'px', 'important');
   }
 
+  // وحدات التصميم (Lily Garden): المعاينة اتغيّر عرضها (موبايل ↔ كمبيوتر، لف الشاشة) — الإزاحات
+  // والمقاسات بتتعاد بالمعامل الجديد عشان كل حاجة تفضل في مكانها بالنسبة للتصميم
+  window.addEventListener('resize', function () {
+    if (typeof window.__wdaUnitScale !== 'function') return;
+    Object.keys(state.offsets || {}).forEach(function (oid) {
+      var h = byUid(oid); var o = state.offsets[oid];
+      if (h && o) applyOffset(h, o.dx || 0, o.dy || 0);
+    });
+    Object.keys(sizeMap).forEach(function (sid) {
+      var h = byUid(sid);
+      if (h && !h.getAttribute('data-wda-added')) setSizeOn(h, sizeMap[sid]);
+    });
+  });
+
   function clearSizeOn(host) {
+    var sid0 = elemId(host);
+    if (sid0) delete sizeMap[sid0];
     var s = shared();
     if (s) { s.clearSize(host); return; }
     textTarget(host).style.removeProperty('font-size');
@@ -1784,13 +1816,35 @@
   }
 
   // ===== الحذف =====
+  // اسم الجزء بكلام مفهوم (لقايمة "الأجزاء المحذوفة" في الشريط الجانبي بدل المعرّف زي lg96):
+  // data-wda-label من القالب، وإلا أول كلام فيه، وإلا نوعه
+  function labelOf(el) {
+    if (!el) return '';
+    var l = el.getAttribute('data-wda-label');
+    if (l) return l;
+    var t = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t) return t.length > 42 ? t.slice(0, 40) + '…' : t;
+    if (el.tagName === 'IMG' || el.querySelector('img, video')) return 'صورة';
+    if (el.querySelector('iframe')) return 'الخريطة';
+    if (el.tagName === 'svg' || el.querySelector('svg')) return 'رسمة';
+    return '';
+  }
+  var lastHiddenLabels = '';
+  function sendHiddenLabels() {
+    var map = {};
+    var hid = document.querySelectorAll('.wda-hidden-el[data-elem-id], .wda-hidden-el[data-wda-uid]');
+    for (var i = 0; i < hid.length; i++) { var id = elemId(hid[i]); var lb = labelOf(hid[i]); if (id && lb) map[id] = lb; }
+    var key = JSON.stringify(map);
+    if (key !== lastHiddenLabels) { lastHiddenLabels = key; send('hidden-labels', { labels: map }); }
+  }
+
   function removeElement(el) {
     if (!el) return;
     if (state.writing) stopWriting(false);
     el.classList.add('wda-hidden-el');
     hideTools();
     state.selected = null;
-    send('hide', { id: elemId(el) });
+    send('hide', { id: elemId(el), label: labelOf(el) });
     setBadge('اتحذف — تقدر ترجّعه من الشريط الجانبي');
     setTimeout(function () { setBadge('وضع التحرير'); }, 2600);
   }
@@ -1814,7 +1868,7 @@
         text: (el.innerText || '').trim().slice(0, 120),
         // المقاس الحالي فعليًا زي ما المتصفح بيرسمه — عشان السلايدر
         // يبدأ من مكان صح مش من رقم مفترض
-        fontSize: Math.round(parseFloat(getComputedStyle(target).fontSize) || 0),
+        fontSize: designPx(el, parseFloat(getComputedStyle(target).fontSize) || 0),
         isImage: !!el.getAttribute('data-wda-img'),
         // اللون الحالي بصيغة hex — عشان منتقي اللون يبدأ من اللون
         // اللي قدام العميل فعلاً (لون الخط للكلام، الخلفية للمربع)
@@ -2043,6 +2097,7 @@
     markText();
     markImages();
     syncRowBadges();
+    sendHiddenLabels();
     // العدّاد بيتحدّث مع ظهور العناصر (صور Tilda بتتحمّل كسول)، فبنبلّغ
     // الشريط الجانبي بس لما الرقم يتغيّر فعلاً.
     var texts = document.querySelectorAll('.wda-editable').length;
@@ -2122,7 +2177,7 @@
         b.type = 'button';
         b.className = 'wda-rowx';
         b.setAttribute('data-row', id);
-        b.title = ROW_TITLES[row.getAttribute('data-wda-row')] || ROW_TITLES.block;
+        b.title = row.getAttribute('data-wda-label') ? 'احذف: ' + row.getAttribute('data-wda-label') : (ROW_TITLES[row.getAttribute('data-wda-row')] || ROW_TITLES.block);
         b.setAttribute('aria-label', b.title);
         b.innerHTML = ICON_X;
         rowLayer.appendChild(b);
@@ -2715,6 +2770,10 @@
       if (rec && anchorKey) {
         var rr = rec.getBoundingClientRect();
         item.anchor = anchorKey;
+        // قسم بوحدات التصميم (Lily Garden): النص بيتحط جوه القسم وبيكبر ويصغر معاه على أي شاشة
+        if (rec.getAttribute('data-wda-added-host') === 'fluid' && typeof window.__wdaUnitScale === 'function') {
+          item.rw = Number(window.__wdaUnitRef) || 360;
+        }
         // الإزاحة الرأسية جوه القسم = مكان نص الشاشة بالنسبة لأول القسم
         // (بوحدات اللوحة لو القسم مرسوم على لوحة متصغّرة — localScale)
         var als = localScale(rec);

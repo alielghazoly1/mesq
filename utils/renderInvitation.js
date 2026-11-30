@@ -249,6 +249,8 @@ function renderNewPathHtml(data, options) {
     // شكل الفتحة ('' = الأصلي، 'envelope' = غلاف المظروف بالفيديو). الدعوات
     // القديمة مالهاش الحقل ده فبتفضل بالأصلي — طبقة الحقن بتشوف القيمة دي.
     coverStyle: data.coverStyle || '',
+    // طريقة القياس في القالب (0 = القديمة — models/Invitation.js)
+    layoutVersion: Number(data.layoutVersion) || 0,
   };
 
   // دعوة كاستم ممكن تكون متثبّتة على نسخة متجمّدة من ملف القالب (templateFile في custom-invitations/) —

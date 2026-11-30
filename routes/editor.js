@@ -187,6 +187,8 @@ router.post('/api/editor/draft', requireAuth, async (req, res) => {
           // غلاف المظروف بالفيديو للدعوات الجديدة من Royal Maroon بس —
           // الدعوات القديمة المشاركة مالهاش الحقل ده فبتفضل بغلافها الأصلي.
           coverStyle: template.id === 'royal-maroon' ? 'envelope' : '',
+          // طريقة القياس الجديدة للقوالب اللي بتدعمها (Lily Garden) — الدعوات القديمة مالهاش الحقل
+          layoutVersion: Number(template.layoutVersion) || 0,
         });
       } catch (err) {
         if (err.code === 11000) continue;
@@ -236,6 +238,7 @@ router.get('/api/editor/:shortId', requireAuth, async (req, res) => {
   try {
     const invitation = await loadOwnedInvitation(req, res);
     if (!invitation) return undefined;
+    await upgradeLayoutIfUntouched(invitation);
 
     return res.json({
       shortId: invitation.shortId,
@@ -559,6 +562,24 @@ router.delete('/api/editor/:shortId', requireAuth, async (req, res) => {
     return res.status(500).json({ error: 'حصل خطأ في المسح.' });
   }
 });
+
+/**
+ * دعوة قديمة على قالب بيدعم طريقة القياس الجديدة (Lily Garden — layoutVersion 2) ولسه مفيهاش ولا تحريك
+ * ولا مقاس خط ولا نص مضاف: بتتنقل للطريقة الجديدة أول ما تتفتح في المحرر — مفيش أي حاجة شكلها هيتغيّر
+ * (الطريقة دي بتأثر على الحاجات التلاتة دول بس)، ومن هنا ورايح اللي العميل يعمله بيثبت على أي شاشة.
+ * أي دعوة فيها حاجة منهم بتفضل على طريقتها القديمة بالظبط.
+ */
+async function upgradeLayoutIfUntouched(invitation) {
+  try {
+    const want = Number((getTemplate(invitation.templateId) || {}).layoutVersion) || 0;
+    if (!want || (Number(invitation.layoutVersion) || 0) >= want) return;
+    const c = invitation.customizations || {};
+    const has = (o) => o && Object.keys(o).length > 0;
+    if (has(c.offsets) || has(c.sizes) || (Array.isArray(c.added) && c.added.length)) return;
+    invitation.layoutVersion = want;
+    await Invitation.updateOne({ _id: invitation._id, layoutVersion: { $in: [null, 0] } }, { $set: { layoutVersion: want } });
+  } catch (e) { /* مش ضروري — الدعوة بتفضل على الطريقة القديمة */ }
+}
 
 // PATCH /api/editor/:shortId — حفظ تخصيص واحد أو أكتر
 router.patch('/api/editor/:shortId', requireAuth, async (req, res) => {

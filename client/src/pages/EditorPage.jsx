@@ -205,6 +205,8 @@ export default function EditorPage() {
   // حالة الرفع (صور + أغنية + صورة المشاركة) — كارت عايم تحت الشاشة بالنسبة والوقت الفاضل
   // (hooks/useUploads.js + components/upload/UploadProgress.jsx)
   const uploads = useUploads();
+  // أسامي الأجزاء المحذوفة (قايمة "الأجزاء المحذوفة") — الدعوة بتبعتها
+  const [hiddenLabels, setHiddenLabels] = useState({});
   const uploadingImage = uploads.busy('image');
   const uploadingAudio = uploads.busy('audio');
   const pctOf = (kind) => {
@@ -643,8 +645,13 @@ export default function EditorPage() {
         setDirty(true);
       }
 
+      // أسامي الأجزاء المحذوفة بكلام مفهوم (بدل المعرّف) — من الدعوة نفسها
+      if (msg.type === 'hidden-labels' && p.labels && typeof p.labels === 'object') {
+        setHiddenLabels((m) => ({ ...m, ...p.labels }));
+      }
       // العميل ضغط على أيقونة الحذف
       if (msg.type === 'hide' && p.id) {
+        if (p.label) setHiddenLabels((m) => ({ ...m, [p.id]: String(p.label).slice(0, 60) }));
         rememberRef.current();
         setDraft((d) => {
           if (!d || d.hidden.includes(p.id)) return d;
@@ -2558,7 +2565,9 @@ export default function EditorPage() {
                                 key={id}
                                 className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2"
                               >
-                                <span className="truncate font-mono text-[11px] text-ink-dim">{id}</span>
+                                {hiddenLabels[id]
+                                  ? <span className="truncate text-[12px] font-bold text-ink" title={id}>{hiddenLabels[id]}</span>
+                                  : <span className="truncate font-mono text-[11px] text-ink-dim">{id}</span>}
                                 <button
                                   type="button"
                                   onClick={() => restoreHidden(id)}

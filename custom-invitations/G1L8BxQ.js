@@ -145,6 +145,8 @@ const KIDS = `<section id="g1-kids" aria-label="جنة الأطفال منازل
 
 module.exports = {
   shortId: SHORT,
+  // متثبّتة على نسخة Lily Garden زي ما كانت (views/lily-garden-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
+  templateFile: 'lily-garden-classic.html',
 
   // كارت لينك المشاركة (2026-11-04): صورة الإيدين ومكتوب فوقها "دعوة خاصة" (1200×630)
   share: {
