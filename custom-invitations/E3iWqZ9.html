@@ -56,7 +56,6 @@ main{position:relative;z-index:1;overflow-x:hidden;overflow-x:clip}
 #hero{position:relative;display:grid;place-items:center;min-height:100svh;background:#bead97;isolation:isolate;overflow:hidden}
 #hero::before{content:"";position:absolute;inset:-25px;z-index:-1;background:url(assets/card.jpg) center/cover;filter:blur(18px);opacity:.75}
 .lace-card{position:relative;width:min(100vw,56.8svh,560px);aspect-ratio:768/1352;background:url(assets/card.jpg) center/100% 100%;container-type:inline-size;color:#483322;text-align:center}
-.lace-card .new-photo{position:absolute;inset:0;width:100%;height:100%;clip-path:url(#laceWindow);background:url(assets/courtyard.jpg) 49.8% 16% / 61% auto no-repeat}
 .lace-card .tx{position:absolute;inset:49% 16% 13%;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .tx .bsm{font:700 5cqw/1.65 var(--ar);color:#63492e}
 .tx .pl{font:400 5.3cqw/1.72 var(--ar)}.tx .pl span{display:block}.tx .r2{margin-top:2cqw}
@@ -163,6 +162,7 @@ body.static .fx>*,body.static .tx .r,body.static .card{opacity:1;transform:none;
 body.static .tx .ink{clip-path:none;transition:none}
 body.static .tx .amp,body.static .scroll{opacity:1;transition:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
+.photo-inlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tx .bsm{font-size:4.85cqw;line-height:1.8}.tx .pl{line-height:1.63}.tx .r2{margin-top:2.5cqw}.tx .od{margin:2.5cqw auto 1.4cqw}.tx .nm{font-size:9.3cqw}
 </style>
 </head>
 <body>
@@ -183,10 +183,9 @@ body.static .tx .amp,body.static .scroll{opacity:1;transition:none}
   </div><div class="tap">اضغط على الختم لفتح الدعوة</div>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="laceWindow" clipPathUnits="objectBoundingBox"><path transform="scale(.001302083 .000739645)" d="M158 603 L160 355 Q178 351 177 331 Q196 337 198 314 Q215 302 195 284 L200 267 Q201 224 227 201 Q241 173 261 174 Q276 139 300 154 Q322 124 342 142 Q368 131 383 114 Q402 136 427 140 Q446 125 467 151 Q496 138 508 170 Q542 169 557 208 Q572 227 570 272 Q558 290 578 304 Q552 319 573 339 L596 351 L609 589 Q545 594 511 604 Q439 615 358 607 Q252 596 158 610 Z"/></clipPath></defs></svg>
 <main tabindex="-1">
   <section id="hero">
-    <div class="lace-card"><div class="new-photo" role="img" aria-label="ندى ومحمود في إطار الدانتيل"></div>
+    <div class="lace-card"><svg class="photo-inlay" viewBox="0 0 768 1352" role="img" aria-label="ندى ومحمود في إطار الدانتيل" xmlns="http://www.w3.org/2000/svg"><defs><path id="window-trace" d="M158 600 L158 347 Q179 345 181 326 Q199 334 206 318 Q197 304 205 289 L202 266 Q206 211 260 194 Q270 169 299 170 Q313 134 344 142 Q355 130 384 116 Q397 129 427 142 Q451 133 473 171 Q505 171 511 193 Q562 204 563 270 Q579 268 570 289 Q581 307 564 320 Q568 333 595 334 L609 351 L610 578 Q590 575 582 595 Q549 587 524 603 Q467 612 378 604 Q287 603 250 605 Q207 582 188 597 Q178 572 160 579Z"/><filter id="lace-density" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1.5 -3.2 -.5 0 3.50 -1.5 -3.2 -.5 0 3.50 -1.5 -3.2 -.5 0 3.50 0 0 0 1 0"/></filter><clipPath id="near-window"><use href="#window-trace" stroke="white" stroke-width="14"/></clipPath><mask id="thread-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="768" height="1352"><g clip-path="url(#near-window)"><image href="assets/card.jpg" width="768" height="1352" filter="url(#lace-density)"/><use href="#window-trace" fill="white" stroke="none" transform="translate(384 365) scale(.96 .953) translate(-384 -365)"/></g></mask></defs><image href="assets/courtyard.jpg" x="147" y="67" width="478" height="660" mask="url(#thread-mask)" preserveAspectRatio="xMidYMid slice"/></svg>
       <div class="tx">
         <p class="bsm r r1">بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ</p>
         <p class="pl r r2"><span>ومن بين كل الأقدار،</span><span>كان لقاؤنا أجملها،</span></p>
@@ -314,7 +313,12 @@ body.static .tx .amp,body.static .scroll{opacity:1;transition:none}
   });
 
   var destination = main.querySelector('.lace-card');
-  cv.querySelector('.inside').appendChild(destination.cloneNode(true));
+  function uniqueCard(source, suffix) {
+    var copy = source.cloneNode(true);
+    copy.innerHTML = copy.innerHTML.replace(/(window-trace|lace-density|near-window|thread-mask)/g, '$1' + suffix);
+    return copy;
+  }
+  cv.querySelector('.inside').appendChild(uniqueCard(destination, '-insert'));
   var opened = false;
   function open() {
     if (opened) return; opened = true;
@@ -332,7 +336,7 @@ body.static .tx .amp,body.static .scroll{opacity:1;transition:none}
       cv.classList.add('out');
       // Carry the print from the opened envelope into its mount on the invitation.
       if (!insert.animate || !from.width || !to.width) { setTimeout(finish, 800); return; }
-      var floating = insert.cloneNode(true);
+      var floating = uniqueCard(insert, '-floating');
       floating.setAttribute('aria-hidden', 'true');
       Object.assign(floating.style, {position:'fixed', zIndex:101, pointerEvents:'none',
         margin:0, top:from.top+'px', left:from.left+'px', width:from.width+'px',
