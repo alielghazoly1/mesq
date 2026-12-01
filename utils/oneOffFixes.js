@@ -2973,6 +2973,14 @@ const FIXES = [
       return set;
     },
   },
+  {
+    // IxfgzU8 — بطلب المالك (2026-12-02): الأسامي بالإنجليزي Dawud و Sarah. بس لو لسه زي ما اتكتبت أول مرة.
+    name: 'IxfgzU8-dawud-sarah-en',
+    shortId: 'IxfgzU8',
+    select: 'groomName brideName templateId',
+    when: (c, inv) => inv.templateId === 'lace' && inv.groomName === 'Dawood' && inv.brideName === 'Sara',
+    apply: async () => ({ groomName: 'Dawud', brideName: 'Sarah' }),
+  },
 ];
 
 let done = false;
