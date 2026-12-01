@@ -2840,6 +2840,20 @@ const FIXES = [
     },
   },
   {
+    // L0OUEuO — المالك (2026-12-01): اسم العريس عمر (كان ماهر) في كل حتة: البيانات وأول شاشة. كارت اللينك وعنوانه في
+    // custom-invitations/L0OUEuO.js. (دعوة LZjXOkC فضلت ماهر — المالك طلب دي بس.)
+    name: 'L0OUEuO-groom-omar',
+    shortId: 'L0OUEuO',
+    select: 'groomName groomNameAr customizations',
+    when: (c, inv) => inv.groomNameAr === 'ماهر' || inv.groomName === 'ماهر',
+    apply(c) {
+      const set = { groomName: 'عمر', groomNameAr: 'عمر' };
+      const id = '1779566247730000001__1';
+      if ((c.texts || {})[id] === 'ماهر') set['customizations.texts'] = { ...(c.texts || {}), [id]: 'عمر' };
+      return set;
+    },
+  },
+  {
     // 1TUI0KX (Dolce Vita — محمد وسلوى) — بطلب المالك (2026-12-01): الثلاثاء 15/12/2026، الاستقبال 3:30 مساءً،
     // فيلا الوزير – قاعة هايسيندا (لينك المالك). عربي، من غير الزي المقترح وتأكيد الحضور. البرنامج ٥ فقرات (نصوص على
     // صفوف القالب عشان 3:30 فيها دقايق، والصف السادس متشال). الآية والخريطة والصورة في custom-invitations/1TUI0KX.js.
