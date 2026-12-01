@@ -20,25 +20,25 @@
 #tu-verse svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 #tu-verse .p{left:calc(var(--u)*-85);top:0;width:calc(var(--u)*560);height:100%;background:url(/custom/1TUI0KX/v-grain.webp) 0 0/112px 112px;opacity:.85;-webkit-mask-image:radial-gradient(52% 52% at 50% 50%,rgba(0,0,0,.5) 18%,#000 58%,transparent);mask-image:radial-gradient(52% 52% at 50% 50%,rgba(0,0,0,.5) 18%,#000 58%,transparent)}
 #tu-verse p{position:absolute;left:calc(var(--u)*24);width:calc(var(--u)*342);margin:0;padding:0;font-style:normal;font-weight:400;letter-spacing:0;word-spacing:0;white-space:nowrap}
-#tu-verse [data-elem-id="tu1"]{top:calc(var(--u)*176);height:calc(var(--u)*46);font:400 calc(var(--u)*23)/calc(var(--u)*46) 'Amiri Quran','Amiri',serif;color:#3f6a82}
-#tu-verse [data-elem-id="tu2"]{top:calc(var(--u)*240);height:calc(var(--u)*300);font:400 calc(var(--u)*29)/calc(var(--u)*60) 'Amiri Quran','Amiri',serif;color:#2f5366}
-#tu-verse [data-elem-id="tu2"] span{display:block;height:calc(var(--u)*60)}
-#tu-verse [data-elem-id="tu2"] span:nth-child(4){padding-right:calc(var(--u)*3)}
+#tu-verse .tvb{top:calc(var(--u)*176);height:calc(var(--u)*46);font:400 calc(var(--u)*23)/calc(var(--u)*46) 'Amiri Quran','Amiri',serif;color:#3f6a82}
+#tu-verse .tvv{top:calc(var(--u)*240);height:calc(var(--u)*300);font:400 calc(var(--u)*29)/calc(var(--u)*60) 'Amiri Quran','Amiri',serif;color:#2f5366}
+#tu-verse .tvv span{display:block;height:calc(var(--u)*60)}
+#tu-verse .tvv span:nth-child(4){padding-right:calc(var(--u)*3)}
 #tu-verse [data-elem-id="tu3"]{top:calc(var(--u)*577);height:calc(var(--u)*34);font:700 calc(var(--u)*16.5)/calc(var(--u)*34) 'Amiri',serif;color:#3f6a82}
-@media (max-width:355px){#tu-verse [data-elem-id="tu1"]{font-size:calc(var(--u)*24)}#tu-verse [data-elem-id="tu3"]{font-size:calc(var(--u)*18)}}
+@media (max-width:355px){#tu-verse .tvb{font-size:calc(var(--u)*24)}#tu-verse [data-elem-id="tu3"]{font-size:calc(var(--u)*18)}}
 /* reveal: only once the script has armed the section */
-#tu-verse.w.in .l,#tu-verse.w.in .o,#tu-verse.w.in .g,#tu-verse.w.in p,#tu-verse.w.in span{transition:opacity 2s cubic-bezier(.25,.6,.3,1),transform 2.6s cubic-bezier(.22,.61,.36,1)}
-#tu-verse.w.in p,#tu-verse.w.in span{transition-duration:1.6s,1.8s}
-#tu-verse.w:not(.in) .l,#tu-verse.w:not(.in) .o,#tu-verse.w:not(.in) .g,#tu-verse.w:not(.in) [data-elem-id="tu1"],#tu-verse.w:not(.in) [data-elem-id="tu3"],#tu-verse.w:not(.in) span{opacity:0}
+#tu-verse.w.in .l,#tu-verse.w.in .o,#tu-verse.w.in .g,#tu-verse.w.in p,#tu-verse.w.in span{transition:opacity 1.5s cubic-bezier(.25,.6,.3,1),transform 2.2s cubic-bezier(.22,.61,.36,1)}
+#tu-verse.w.in p,#tu-verse.w.in span{transition-duration:1.1s,1.3s}
+#tu-verse.w:not(.in) .l,#tu-verse.w:not(.in) .o,#tu-verse.w:not(.in) .g,#tu-verse.w:not(.in) .tvb,#tu-verse.w:not(.in) [data-elem-id="tu3"],#tu-verse.w:not(.in) span{opacity:0}
 #tu-verse.w:not(.in) .tl{transform:translate3d(calc(var(--u)*26),0,0)}
 #tu-verse.w:not(.in) .tr{transform:translate3d(calc(var(--u)*-26),0,0)}
 #tu-verse.w:not(.in) .bl,#tu-verse.w:not(.in) .br{transform:translate3d(0,calc(var(--u)*16),0)}
 #tu-verse.w:not(.in) .o{transform:translate3d(0,calc(var(--u)*10),0)}
-#tu-verse.w:not(.in) [data-elem-id="tu1"],#tu-verse.w:not(.in) span{transform:translate3d(0,calc(var(--u)*9),0)}
-#tu-verse.w.in .o{transition-delay:.45s}
-#tu-verse.w.in [data-elem-id="tu1"]{transition-delay:.65s}
-#tu-verse.w.in span:nth-child(1){transition-delay:0.95s}#tu-verse.w.in span:nth-child(2){transition-delay:1.25s}#tu-verse.w.in span:nth-child(3){transition-delay:1.55s}#tu-verse.w.in span:nth-child(4){transition-delay:1.85s}#tu-verse.w.in span:nth-child(5){transition-delay:2.15s}
-#tu-verse.w.in .o2{transition-delay:2.25s;transition-duration:1.6s}#tu-verse.w.in [data-elem-id="tu3"]{transition-delay:2.4s}
+#tu-verse.w:not(.in) .tvb,#tu-verse.w:not(.in) span{transform:translate3d(0,calc(var(--u)*9),0)}
+#tu-verse.w.in .o{transition-delay:.2s}
+#tu-verse.w.in .tvb{transition-delay:.2s}
+#tu-verse.w.in span:nth-child(1){transition-delay:.35s}#tu-verse.w.in span:nth-child(2){transition-delay:.5s}#tu-verse.w.in span:nth-child(3){transition-delay:.65s}#tu-verse.w.in span:nth-child(4){transition-delay:.8s}#tu-verse.w.in span:nth-child(5){transition-delay:.95s}
+#tu-verse.w.in .o2{transition-delay:1.05s;transition-duration:1.1s}#tu-verse.w.in [data-elem-id="tu3"]{transition-delay:1.1s}
 /* drift */
 @keyframes tuVerseD1{from{transform:translate3d(-5px,0,0)}to{transform:translate3d(6px,-2px,0)}}
 @keyframes tuVerseD2{from{transform:translate3d(6px,0,0)}to{transform:translate3d(-5px,2px,0)}}
@@ -69,8 +69,8 @@
 <i class="p"></i>
 <svg class="o o2" viewBox="0 0 390 752" aria-hidden="true" focusable="false"><path d="M153 565.500Q172 564.900 188.500 565.500Q172 566.100 153 565.500ZM237 565.500Q218 564.900 201.500 565.500Q218 566.100 237 565.500Z" fill="#c2a36a"/><path d="M195 562.600l2.300 2.900l-2.300 2.900l-2.300-2.900z" fill="#c2a36a"/></svg>
 </div>
-<p data-elem-id="tu1">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
-<p data-elem-id="tu2"><span>وَمِنْ ءَايَـٰتِهِۦٓ</span>
+<p class="tvb">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+<p class="tvv"><span>وَمِنْ ءَايَـٰتِهِۦٓ</span>
 <span>أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًا</span>
 <span>لِّتَسْكُنُوٓا۟ إِلَيْهَا</span>
 <span>وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ</span>
@@ -78,4 +78,4 @@
 <p data-elem-id="tu3">سورة الروم – الآية ٢١</p>
 </div>
 </section>
-<script>(function(){var s=document.getElementById('tu-verse');if(!s)return;var c=window.WEDDING_CONFIG||{},m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(c.autoOpen===true||m||!('IntersectionObserver' in window)){s.classList.add('in');return}s.classList.add('w');var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting&&x.intersectionRatio>=.22)s.classList.add('in');s.classList.toggle('v',x.isIntersecting)})},{threshold:[0,.22,.4]});o.observe(s)})();</script>
+<script>(function(){var s=document.getElementById('tu-verse');if(!s)return;var c=window.WEDDING_CONFIG||{},m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(c.autoOpen===true||m||!('IntersectionObserver' in window)){s.classList.add('in');return}s.classList.add('w');var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting&&x.intersectionRatio>=.12)s.classList.add('in');s.classList.toggle('v',x.isIntersecting)})},{threshold:[0,.12,.3]});o.observe(s)})();</script>

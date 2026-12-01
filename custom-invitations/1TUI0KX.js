@@ -36,8 +36,9 @@ const ROWS = [
   ['1776878422466000004', '1772803619332000009', '1772803619332000008', '1776878478762000009', true],
 ];
 const ROW6 = ['1776878815963000011', '1776878752933000010'];
-const TL_TOP = 172;   // مركز أول نقطة
-const TL_STEP = 84;
+// مركز أول نقطة والمسافة بين الصفوف: متحسوبين مع مكان السحاب بحيث يغطي الصفوف كلها قبل ما يفتح (كان رقم واحد بيبان لوحده)
+const TL_TOP = 200;
+const TL_STEP = 82;
 
 function timelineCss() {
   const rows = ROWS.map(([g, time, label, dot, right], i) => {
@@ -51,7 +52,7 @@ ${TL} ${E(dot)}{top:${y - 5}px!important}`;
 ${TL} ${G(ROW6[0])},${TL} ${E(ROW6[1])},${TL} ${E('1772803124037')}{display:none!important}
 ${TL} .t396__artboard,${TL} .t396__carrier,${TL} .t396__filter{height:${TL_TOP + 4 * TL_STEP + 92}px!important}
 ${TL} .t396__artboard::before{content:"";position:absolute;z-index:2;left:calc(50% - 1px);top:${TL_TOP}px;width:2px;height:${4 * TL_STEP}px;background:#64a0bd;opacity:.6}
-${TL} ${E('1776876503947')}{top:104px!important}${TL} ${E('1776876608318000001')}{top:204px!important}
+${TL} ${E('1776876503947')}{top:94px!important}${TL} ${E('1776876608318000001')}{top:200px!important}
 ${ROWS.map(([, time]) => T(time)).join(',')}{font-family:'NewFonts','Amiri',serif;font-weight:600;font-size:28px;line-height:1.4;white-space:nowrap!important;color:#3f4a52}
 ${ROWS.map(([, , label]) => T(label)).join(',')}{font-family:'Amiri',serif;font-weight:700;font-size:21px;line-height:1.4;color:#4f86a3;white-space:nowrap!important}
 ${TL} .tu-date{position:absolute;z-index:2;left:0;width:100%;top:78px;text-align:center;direction:rtl;font:700 21px/1.4 'Amiri',serif;color:#64a0bd}`;
@@ -99,11 +100,12 @@ ${VN} ${E('1776866271348000004')}{top:198px!important}${T('1776866271348000004')
 .tu-map{box-sizing:border-box;width:100%;max-width:440px;margin:0 auto;padding:10px 22px 64px;background:#fffdfb;text-align:center}
 .tu-mapframe{position:relative;box-sizing:border-box;width:100%;height:350px;overflow:hidden;border-radius:30px;background:linear-gradient(180deg,#dcebf3,#eef5f9);border:7px solid #fff;box-shadow:0 0 0 1.5px #c9ad77,0 22px 44px -22px rgba(64,110,138,.55)}
 .tu-mapframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.tu-dir{display:inline-flex;align-items:center;justify-content:center;gap:11px;margin-top:28px;min-height:54px;box-sizing:border-box;padding:8px 30px;border-radius:999px;background:linear-gradient(180deg,#78aecb,#5893b3);color:#fff!important;text-decoration:none!important;direction:rtl;font:700 22px/1.2 'Amiri',serif;box-shadow:0 12px 24px -12px rgba(64,120,152,.75),inset 0 1px 0 rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent;transition:transform .15s ease,filter .25s ease}
+.tu-dir{display:inline-flex;align-items:center;justify-content:center;gap:11px;margin-top:28px;min-height:54px;box-sizing:border-box;padding:8px 30px;border-radius:999px;background:linear-gradient(180deg,#78aecb,#5893b3);color:#fff!important;text-decoration:none!important;direction:rtl;white-space:nowrap;font:700 22px/1.2 'Amiri',serif;box-shadow:0 12px 24px -12px rgba(64,120,152,.75),inset 0 1px 0 rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent;transition:transform .15s ease,filter .25s ease}
 .tu-dir:hover{filter:brightness(1.05)}.tu-dir:active{transform:scale(.97)}.tu-dir:focus-visible{outline:2px solid #c9ad77;outline-offset:3px}
 .tu-dir svg{width:20px;height:20px;flex:none}
 .tu-dir i{width:1px;height:22px;background:rgba(255,255,255,.65)}
-.tu-dir small{font:600 15px/1.2 'NewFonts','Rufina','Times New Roman',serif;direction:ltr;letter-spacing:.02em}
+#allrecords .tu-dir small{font:600 15px/1.2 'NewFonts','Rufina','Times New Roman',serif;direction:ltr;letter-spacing:.02em}
+@media(max-width:379px){.tu-dir{padding:8px 20px;gap:8px;font-size:20px}#allrecords .tu-dir small{font-size:13.5px}}
 /* ===== الختام: صورة العروسين آخر حاجة ===== */
 ${CL} ${E('1776926930895000002')},${CL} ${E('1776926930895000003')}{display:none!important}
 ${CL}{background:#fffdfb}
