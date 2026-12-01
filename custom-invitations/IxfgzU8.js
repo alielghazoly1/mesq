@@ -3,6 +3,7 @@
 //  • حرفين د س (رسم المالك) مكان الأسامي في أول الدعوة وتحتهم الاسمين. قسم الوزتين اتشال ومكانه البسملة وآية الروم ٢١.
 //  • صورتهم جوه إطار الدانتيل بتاع القالب. المكان: العنوان واسم المكان والخريطة على طول. تأكيد الحضور: الاسم + هل ستحضر + رسالة.
 //  • برنامج اليوم/الزي/المواصلات/الإقامة/الهدية اتشالوا خالص.
+//  • أغنية لكل لغة (song-ar / song-en) بتتبدّل مع زرار اللغة.
 // الصفحة كلها في views/lace-ixfgzu8.html (نسخة خاصة متجمّدة من قالب Lace). البيانات في utils/oneOffFixes.js (IxfgzU8-dawood-sara).
 const { asset } = require('./_asset');
 const fastMap = require('./_fastMap');
@@ -37,6 +38,6 @@ module.exports = {
     const pic = editMode ? '' : fastMap.picture({ src: A('map.webp'), href: MAP_LINK, label: 'افتح المكان على الخريطة — Open in Google Maps', alt: 'المركز الإسلامي في فيينا — Islamic Centre of Vienna' });
     out = out.replace('<!--IX-MAP-PIC-->', () => pic);
     // ملفات الدعوة بنسختها (?v=)
-    return out.replace(/\/custom\/IxfgzU8\/([a-z0-9-]+\.webp)(?!\?)/g, (m, f) => A(f));
+    return out.replace(/\/custom\/IxfgzU8\/([a-z0-9-]+\.(?:webp|mp3))(?!\?)/g, (m, f) => A(f));
   },
 };
