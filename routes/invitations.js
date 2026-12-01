@@ -308,7 +308,7 @@ router.get('/i/:shortId', async (req, res) => {
           : {}),
       })
       : renderLegacyHtml(invitation, { pageUrl });
-    if (custom) html = injectCustomInvitation(html, custom, { editMode });
+    if (custom) html = injectCustomInvitation(html, custom, { editMode, data: renderData });
     // إضافات للضيوف على الدعوة دي بالذات (تهنئة صوتية / رفع صور) — utils/guestExtras.js
     if (invitation.templateId && hasGuestExtras(invitation)) html = injectBeforeBodyEnd(html, guestExtrasTags(invitation, { editMode }));
     // الصور والفيديوهات التقيلة في قوالب Tilda → نسخ خفيفة عندنا (للضيوف بس، بعد تعديلات الكاستم)

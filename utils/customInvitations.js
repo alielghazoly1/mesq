@@ -83,6 +83,7 @@ const kLZjXOkC = require('../custom-invitations/LZjXOkC');
 const kL0OUEuO = require('../custom-invitations/L0OUEuO');
 const k1TUI0KX = require('../custom-invitations/1TUI0KX');
 const kPTJ5Bex = require('../custom-invitations/PTJ5Bex');
+const kIxfgzU8 = require('../custom-invitations/IxfgzU8');
 
 const CUSTOM = { [QICmvQj.shortId]: QICmvQj, [GrpUVQq.shortId]: GrpUVQq, [vYsx7Gn.shortId]: vYsx7Gn,
   [ab1yJIK9C.shortId]: ab1yJIK9C,
@@ -160,6 +161,7 @@ const CUSTOM = { [QICmvQj.shortId]: QICmvQj, [GrpUVQq.shortId]: GrpUVQq, [vYsx7G
   [kL0OUEuO.shortId]: kL0OUEuO,
   [k1TUI0KX.shortId]: k1TUI0KX,
   [kPTJ5Bex.shortId]: kPTJ5Bex,
+  [kIxfgzU8.shortId]: kIxfgzU8,
 };
 
 function getCustomInvitation(shortId) {
@@ -284,13 +286,14 @@ if(window.MutationObserver){var q=false;new MutationObserver(function(){if(q)ret
  * بتحط إيه في الـ head وأول الـ body وآخره (زي الباب اللي لازم يبان من أول
  * لحظة قبل ما الصفحة تترسم). غير كده: CSS + سكريبت آخر الصفحة (QICmvQj).
  */
-function injectCustomInvitation(html, custom, { editMode = false } = {}) {
+function injectCustomInvitation(html, custom, { editMode = false, data = null } = {}) {
   if (typeof custom.render !== 'function') {
     const tags = customInvitationTags(custom);
     const end = html.lastIndexOf('</body>');
     return end === -1 ? html + tags : html.slice(0, end) + tags + html.slice(end);
   }
-  const r = custom.render({ editMode }) || {};
+  // data = بيانات الدعوة بعد تعديلات الكاستم (الأسامي باللغتين مثلًا — IxfgzU8)
+  const r = custom.render({ editMode, data }) || {};
   let out = html;
   if (r.head) out = out.replace(/<\/head>/i, () => `${r.head}</head>`);
   if (r.bodyStart) out = out.replace(/<body[^>]*>/i, (m) => m + r.bodyStart);
@@ -301,7 +304,7 @@ function injectCustomInvitation(html, custom, { editMode = false } = {}) {
   // تعديل جوه كود القالب نفسه للدعوة دي بس (زي ooW5EFI: الظرف بينزل بدل ما يتفتح).
   // الدعوة بترجع الصفحة زي ما هي لو القالب اتغيّر ومالقتش اللي بتدوّر عليه.
   if (typeof custom.transform === 'function') {
-    try { out = custom.transform(out, { editMode }) || out; } catch (e) { console.error('[custom] transform failed:', e.message); }
+    try { out = custom.transform(out, { editMode, data }) || out; } catch (e) { console.error('[custom] transform failed:', e.message); }
   }
   return out;
 }

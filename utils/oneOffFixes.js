@@ -2942,6 +2942,37 @@ const FIXES = [
       return set;
     },
   },
+  {
+    // IxfgzU8 (Lace) — بطلب المالك (2026-12-01): عقد قران داود وسارة، ٢/١/٢٠٢٧ الساعة ١٤:٠٠ (توقيت فيينا)، المركز الإسلامي في فيينا.
+    // الصفحة في views/lace-ixfgzu8.html (عربي/إنجليزي). الأقسام اللي المالك شالها متسجّلة مخفية عشان لوحة المحرر تبقى مطابقة.
+    // بيتعمل بس لو الدعوة لسه بأسامي المسودة ومكانها.
+    name: 'IxfgzU8-dawood-sara',
+    shortId: 'IxfgzU8',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'lace' && inv.groomName === 'Groom' && inv.brideName === 'Bride' && inv.venueName === 'Venue',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const link = 'https://maps.app.goo.gl/ZMYy2pPMt453LVVV9';
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: 'ar', occasionType: 'wedding',
+        hiddenSections: [...new Set([...(inv.hiddenSections || []), 'welcome', 'timeline', 'dressCode', 'transport', 'stay', 'gift'])],
+        timeline: inv.timeline, name: inv.name,
+        groomName: 'Dawood', groomNameAr: 'داود',
+        brideName: 'Sara', brideNameAr: 'سارة',
+        venueName: 'المركز الإسلامي في فيينا', venueCity: 'فيينا', venueAddress: 'Am Bruckhaufen 3, 1210 Wien',
+        venueMapQuery: link,
+        weddingDate: '2027-01-02', weddingTime: '14:00',
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.venueMapQuery = link;
+      set.venueMapDirectLink = link;
+      // معرّف المكان نفسه من لينك المالك (Islamic Centre of Vienna)
+      set.venueMapEmbedSrc = 'https://www.google.com/maps?cid=13615698481823482059&hl=ar&z=16&output=embed';
+      if (inv.coverStyle) set.coverStyle = inv.coverStyle;
+      return set;
+    },
+  },
 ];
 
 let done = false;
