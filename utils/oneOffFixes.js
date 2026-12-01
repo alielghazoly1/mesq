@@ -2828,6 +2828,17 @@ const FIXES = [
       return set;
     },
   },
+  {
+    // L0OUEuO — المالك (2026-12-01): الآية تفضل بالعربي والإنجليزي زي القالب (الترجمة iv10 ترجع، واسم السورة iv11 زي ما كان).
+    name: 'L0OUEuO-verse-both',
+    shortId: 'L0OUEuO',
+    when: (c) => (c.texts || {}).iv11 === 'سورة الروم — الآية ٢١' && (c.hidden || []).includes('iv10'),
+    apply(c) {
+      const texts = { ...(c.texts || {}) };
+      delete texts.iv11;
+      return { 'customizations.texts': texts, 'customizations.hidden': (c.hidden || []).filter((id) => id !== 'iv10') };
+    },
+  },
 ];
 
 let done = false;

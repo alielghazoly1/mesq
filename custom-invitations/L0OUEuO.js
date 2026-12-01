@@ -1,14 +1,14 @@
 // دعوة L0OUEuO (Ivory Swans) — ماهر ونعيمة، نفس معلومات LZjXOkC بالظبط على التصميم ده. بطلب المالك (2026-12-01):
 //  • عربي بالكامل، الأربعاء 9/12/2026 الساعة 6:30 مساءً بتوقيت إسطنبول (العدّاد UTC+3)، Simge Düğün Salonu بالعنوان والخريطة.
 //  • قبل تأكيد الحضور: اعتذار لطيف عن اصطحاب الأطفال + الالتزام بقوانين الصالة (بيتعدّل من المحرر lz1–lz4) بنفس الكلام والرسمة.
-//  • نفس الصوت، وتأكيد الحضور بنفس كلام LZjXOkC، وكارت مشاركة بشكل الدعوة دي.
+//  • أغنية المالك، ومن غير التلات صور اللي جنب بعض، والآية عربي وإنجليزي. وتأكيد الحضور بنفس كلام LZjXOkC، وكارت مشاركة بشكل الدعوة دي.
 // البيانات والنصوص في utils/oneOffFixes.js (L0OUEuO-maher-naima).
 const { asset } = require('./_asset');
 
 const SHORT = 'L0OUEuO';
 const DIR = `/custom/${SHORT}/`;
 const TURKEY_OFFSET_H = 3;
-const SONG = asset('/custom/LZjXOkC/song.mp3');
+const SONG = asset(`${DIR}song.mp3`);
 const MOON = asset('/custom/1KKXOzW/kids-moon.webp');
 
 // كلام تأكيد الحضور — لو صاحب الدعوة غيّر حاجة من المحرر، كلامه هو اللي بيظهر
@@ -41,15 +41,15 @@ const HEAD = `<script>(function(){var C=window.WEDDING_CONFIG;if(!C)return;var O
 .std-eyebrow-row .word,.hf-eyebrow-row .word,.loc-eyebrow-row .word{font-family:'Amiri',serif!important;font-style:normal!important;letter-spacing:0!important;font-size:19px!important}
 #stdcal-month{font-family:'Amiri',serif!important;font-style:normal!important;letter-spacing:0!important}
 .stdcal-wd{font-family:'Amiri',serif!important;font-style:normal!important;letter-spacing:0!important}
-.hf-caption{font-family:'Aref Ruqaa','Amiri',serif!important}
-@media (max-width:360px){.hf-col.a .hf-caption,.hf-col.c .hf-caption{font-size:15px!important}.hf-col.a .hf-caption{translate:-4px 0}.hf-col.c .hf-caption{translate:6px 0}}
 .fb-card .label,.fb-note{font-family:'Amiri',serif!important;letter-spacing:0!important}
 #mithaq-rsvp .mrsvp-eyebrow{letter-spacing:0;font-size:14px}
 #stdcal-grid,#countdownContainer{direction:rtl}
 #wg-scroll-hint .wg-scroll-word{font-family:'Amiri',serif!important;font-style:normal!important;letter-spacing:0!important}
 @media (max-height:600px){#wg-scroll-hint{bottom:6px!important}#wg-scroll-hint .wg-scroll-word{display:none}}
-.wg-frame-verse-cite{font-family:'Amiri',serif!important;letter-spacing:0!important;font-size:16px!important;margin-top:8px}
 [data-elem-id="1771277026942000001"] .tn-atom{font-size:30px!important;line-height:1.3!important}
+@media (max-width:350px){.wg-frame-verse-en{font-size:11px!important;line-height:1.45!important;margin:4px 0!important}.wg-frame-verse-arabic{font-size:14px!important;line-height:1.6!important}.wg-frame-verse-bismillah{font-size:18px!important}}
+/* من غير التلات صور وكلامهم */
+#hf-section .hf-frames{display:none!important}
 /* صورة القاعة الافتراضية مش صالتهم */
 #loc-section .loc-photo-wrap:has(img[style*="none"]),#loc-section .loc-photo-wrap:not(:has(img[src*="cloudinary"])){display:none}
 /* اسم الصالة والعنوان التركي من الشمال لليمين */
@@ -107,7 +107,7 @@ module.exports = {
 
   transform(html) {
     let out = html;
-    // نفس صوت LZjXOkC (لو العميل حط أغنية من المحرر، بتاعته هي اللي بتشتغل)
+    // أغنية المالك (لو العميل حط أغنية من المحرر، بتاعته هي اللي بتشتغل)
     out = out.replace(/<source src="https:\/\/asmaa-mohamed\.vercel\.app\/images\/hessenelgassme\.mp3"/, `<source src="${SONG}"`);
     // العدّاد بتوقيت تركيا: الساعة المكتوبة (countdown) هي ساعة إسطنبول
     const m = out.match(/"countdown":\{"year":(\d{4}),"monthIndex":(\d{1,2}),"day":(\d{1,2}),"hour":(\d{1,2}),"minute":(\d{1,2})/);
