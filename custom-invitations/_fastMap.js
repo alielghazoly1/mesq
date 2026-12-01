@@ -48,6 +48,8 @@ const SCRIPT = `window.mqFastMap=function(o){
  // بدري في الخلفية: بعد أول لمسة (فتح الدعوة) بـ ٤ ثواني، أو لما الضيف يقرّب
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();set()}})},{rootMargin:'1400px 0px'});io.observe(f);
  var first=false;['pointerdown','touchstart','click'].forEach(function(ev){document.addEventListener(ev,function(){if(first)return;first=true;
+  // صورة الخريطة بتتحمّل في الخلفية بعد الفتح — الضيف اللي بينزل بسرعة يلاقيها جاهزة
+  var im=pic&&tap.querySelector('img');if(im)setTimeout(function(){im.loading='eager'},1500);
   ['https://www.google.com','https://maps.googleapis.com','https://maps.gstatic.com'].forEach(function(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l)});
   setTimeout(set,4000)},{capture:true,passive:true})});
 };`;
