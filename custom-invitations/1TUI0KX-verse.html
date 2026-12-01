@@ -1,0 +1,81 @@
+<!-- 1TUI0KX: قسم الآية (الروم ٢١) فوق الظرف — سماء من سحاب القالب نفسه. ارتفاعه ثابت بالنسبة للشاشة (مش بيعتمد على الخط) عشان حركة الظرف اللي تحته. -->
+<style>
+#tu-verse{--u:calc(100vw/390);position:relative;overflow:hidden;width:100%;height:calc(var(--u)*738);margin:0;background:#fffdfb;direction:rtl;text-align:center;isolation:isolate;-webkit-tap-highlight-color:transparent}
+@media (min-width:440px){#tu-verse{--u:calc(440px/390)}}
+#tu-verse *{box-sizing:border-box}
+#tu-verse .s{position:absolute;left:50%;top:calc(var(--u)*-14);width:calc(var(--u)*390);height:calc(var(--u)*752);margin-left:calc(var(--u)*-195)}
+#tu-verse .a{position:absolute;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none}
+#tu-verse .l,#tu-verse .g,#tu-verse .p{position:absolute}
+#tu-verse .l img{display:block;width:100%;height:100%;max-width:none;border:0}
+#tu-verse .sky{left:calc(var(--u)*-125);top:calc(var(--u)*0);width:calc(var(--u)*640);height:calc(var(--u)*752)}
+#tu-verse .rays{left:calc(var(--u)*-89);top:calc(var(--u)*89.33);width:calc(var(--u)*560);height:calc(var(--u)*588.89)}
+#tu-verse .w1{left:calc(var(--u)*-80.11);top:calc(var(--u)*334.22);width:calc(var(--u)*181.78);height:calc(var(--u)*110.67)}
+#tu-verse .w2{left:calc(var(--u)*323);top:calc(var(--u)*199.56);width:calc(var(--u)*116.44);height:calc(var(--u)*101.33)}
+#tu-verse .tl{left:calc(var(--u)*-120.11);top:calc(var(--u)*51.56);width:calc(var(--u)*304.44);height:calc(var(--u)*156.89)}
+#tu-verse .tr{left:calc(var(--u)*234.56);top:calc(var(--u)*46.22);width:calc(var(--u)*267.11);height:calc(var(--u)*171.11)}
+#tu-verse .bl{left:calc(var(--u)*-115.22);top:calc(var(--u)*579.56);width:calc(var(--u)*384.44);height:calc(var(--u)*161.33)}
+#tu-verse .br{left:calc(var(--u)*68.33);top:calc(var(--u)*594.67);width:calc(var(--u)*420);height:calc(var(--u)*144.44)}
+#tu-verse .sky::after{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*14);bottom:0;background:linear-gradient(90deg,#fffdfb,rgba(255,253,251,0) 11%,rgba(255,253,251,0) 89%,#fffdfb),linear-gradient(#fffdfb,rgba(255,253,251,0) 4%,rgba(255,253,251,0) 96%,#fffdfb)}
+#tu-verse .g{left:calc(var(--u)*127);top:calc(var(--u)*64);width:calc(var(--u)*140);height:calc(var(--u)*128);background:radial-gradient(closest-side,rgba(255,255,253,.95),rgba(255,253,247,.5) 42%,rgba(255,252,245,0));opacity:.45}
+#tu-verse svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#tu-verse .p{left:calc(var(--u)*-85);top:0;width:calc(var(--u)*560);height:100%;background:url(/custom/1TUI0KX/v-grain.webp) 0 0/112px 112px;opacity:.85;-webkit-mask-image:radial-gradient(52% 52% at 50% 50%,rgba(0,0,0,.5) 18%,#000 58%,transparent);mask-image:radial-gradient(52% 52% at 50% 50%,rgba(0,0,0,.5) 18%,#000 58%,transparent)}
+#tu-verse p{position:absolute;left:calc(var(--u)*24);width:calc(var(--u)*342);margin:0;padding:0;font-style:normal;font-weight:400;letter-spacing:0;word-spacing:0;white-space:nowrap}
+#tu-verse [data-elem-id="tu1"]{top:calc(var(--u)*176);height:calc(var(--u)*46);font:400 calc(var(--u)*23)/calc(var(--u)*46) 'Amiri Quran','Amiri',serif;color:#3f6a82}
+#tu-verse [data-elem-id="tu2"]{top:calc(var(--u)*240);height:calc(var(--u)*300);font:400 calc(var(--u)*29)/calc(var(--u)*60) 'Amiri Quran','Amiri',serif;color:#2f5366}
+#tu-verse [data-elem-id="tu2"] span{display:block;height:calc(var(--u)*60)}
+#tu-verse [data-elem-id="tu2"] span:nth-child(4){padding-right:calc(var(--u)*3)}
+#tu-verse [data-elem-id="tu3"]{top:calc(var(--u)*577);height:calc(var(--u)*34);font:700 calc(var(--u)*16.5)/calc(var(--u)*34) 'Amiri',serif;color:#3f6a82}
+@media (max-width:355px){#tu-verse [data-elem-id="tu1"]{font-size:calc(var(--u)*24)}#tu-verse [data-elem-id="tu3"]{font-size:calc(var(--u)*18)}}
+/* reveal: only once the script has armed the section */
+#tu-verse.w.in .l,#tu-verse.w.in .o,#tu-verse.w.in .g,#tu-verse.w.in p,#tu-verse.w.in span{transition:opacity 2s cubic-bezier(.25,.6,.3,1),transform 2.6s cubic-bezier(.22,.61,.36,1)}
+#tu-verse.w.in p,#tu-verse.w.in span{transition-duration:1.6s,1.8s}
+#tu-verse.w:not(.in) .l,#tu-verse.w:not(.in) .o,#tu-verse.w:not(.in) .g,#tu-verse.w:not(.in) [data-elem-id="tu1"],#tu-verse.w:not(.in) [data-elem-id="tu3"],#tu-verse.w:not(.in) span{opacity:0}
+#tu-verse.w:not(.in) .tl{transform:translate3d(calc(var(--u)*26),0,0)}
+#tu-verse.w:not(.in) .tr{transform:translate3d(calc(var(--u)*-26),0,0)}
+#tu-verse.w:not(.in) .bl,#tu-verse.w:not(.in) .br{transform:translate3d(0,calc(var(--u)*16),0)}
+#tu-verse.w:not(.in) .o{transform:translate3d(0,calc(var(--u)*10),0)}
+#tu-verse.w:not(.in) [data-elem-id="tu1"],#tu-verse.w:not(.in) span{transform:translate3d(0,calc(var(--u)*9),0)}
+#tu-verse.w.in .o{transition-delay:.45s}
+#tu-verse.w.in [data-elem-id="tu1"]{transition-delay:.65s}
+#tu-verse.w.in span:nth-child(1){transition-delay:0.95s}#tu-verse.w.in span:nth-child(2){transition-delay:1.25s}#tu-verse.w.in span:nth-child(3){transition-delay:1.55s}#tu-verse.w.in span:nth-child(4){transition-delay:1.85s}#tu-verse.w.in span:nth-child(5){transition-delay:2.15s}
+#tu-verse.w.in .o2{transition-delay:2.25s;transition-duration:1.6s}#tu-verse.w.in [data-elem-id="tu3"]{transition-delay:2.4s}
+/* drift */
+@keyframes tuVerseD1{from{transform:translate3d(-5px,0,0)}to{transform:translate3d(6px,-2px,0)}}
+@keyframes tuVerseD2{from{transform:translate3d(6px,0,0)}to{transform:translate3d(-5px,2px,0)}}
+@keyframes tuVerseG{from{opacity:.3}to{opacity:.7}}
+@keyframes tuVerseR{from{transform:rotate(-1.1deg);opacity:.72}to{transform:rotate(1.1deg);opacity:1}}
+#tu-verse.v .tl img,#tu-verse.v .br img{animation:tuVerseD1 34s ease-in-out infinite alternate}
+#tu-verse.v .tr img,#tu-verse.v .bl img{animation:tuVerseD2 41s ease-in-out infinite alternate}
+#tu-verse .rays img{transform-origin:51.07% -6.68%}
+#tu-verse.v .rays img{animation:tuVerseR 26s ease-in-out infinite alternate}
+#tu-verse.v .g{animation:tuVerseG 13s ease-in-out infinite alternate}
+#tu-verse.v .w1 img{animation:tuVerseD1 29s ease-in-out infinite alternate}
+#tu-verse.v .w2 img{animation:tuVerseD2 47s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#tu-verse *{animation:none!important;transition:none!important}}
+</style>
+<section id="tu-verse" lang="ar" dir="rtl" aria-label="سورة الروم – الآية ٢١">
+<div class="s">
+<div class="a" aria-hidden="true">
+<div class="l sky"><img src="/custom/1TUI0KX/v-sky.webp" width="893" height="1049" alt="" loading="lazy" decoding="async"></div>
+<div class="l rays"><img src="/custom/1TUI0KX/v-rays.webp" width="202" height="212" alt="" loading="lazy" decoding="async"></div>
+<i class="g"></i>
+<div class="l w1"><img src="/custom/1TUI0KX/v-w1.webp" width="225" height="137" alt="" loading="lazy" decoding="async"></div><div class="l w2"><img src="/custom/1TUI0KX/v-w2.webp" width="144" height="125" alt="" loading="lazy" decoding="async"></div>
+<svg viewBox="0 0 390 752" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="tuVerseGold" gradientUnits="userSpaceOnUse" x1="78" y1="0" x2="312" y2="0"><stop offset="0" stop-color="#b9975b" stop-opacity="0"/><stop offset=".1" stop-color="#b9975b" stop-opacity=".7"/><stop offset=".3" stop-color="#d9bf8d"/><stop offset=".46" stop-color="#b9975b"/><stop offset=".56" stop-color="#e3cd9f"/><stop offset=".72" stop-color="#c9ad77"/><stop offset=".9" stop-color="#b9975b" stop-opacity=".7"/><stop offset="1" stop-color="#b9975b" stop-opacity="0"/></linearGradient>
+<linearGradient id="tuVerseGold2" gradientUnits="userSpaceOnUse" x1="151" y1="0" x2="239" y2="0"><stop offset="0" stop-color="#b9975b" stop-opacity="0"/><stop offset=".35" stop-color="#c9ad77"/><stop offset=".65" stop-color="#c9ad77"/><stop offset="1" stop-color="#b9975b" stop-opacity="0"/></linearGradient></defs>
+<g class="o"><path d="M76.27 123.81A138.82 138.82 0 0 1 313.73 123.81A140 140 0 0 0 76.27 123.81Z" fill="url(#tuVerseGold)"/><path d="M74.62 116.81A144.45 144.45 0 0 1 315.38 116.81A145.2 145.2 0 0 0 74.62 116.81Z" fill="url(#tuVerseGold)" opacity=".62"/></g></svg>
+<div class="l tr"><img src="/custom/1TUI0KX/v-tr.webp" width="601" height="385" alt="" loading="lazy" decoding="async"></div><div class="l tl"><img src="/custom/1TUI0KX/v-tl.webp" width="685" height="353" alt="" loading="lazy" decoding="async"></div>
+<div class="l br"><img src="/custom/1TUI0KX/v-br.webp" width="945" height="325" alt="" loading="lazy" decoding="async"></div><div class="l bl"><img src="/custom/1TUI0KX/v-bl.webp" width="865" height="363" alt="" loading="lazy" decoding="async"></div>
+<i class="p"></i>
+<svg class="o o2" viewBox="0 0 390 752" aria-hidden="true" focusable="false"><path d="M153 565.500Q172 564.900 188.500 565.500Q172 566.100 153 565.500ZM237 565.500Q218 564.900 201.500 565.500Q218 566.100 237 565.500Z" fill="#c2a36a"/><path d="M195 562.600l2.300 2.900l-2.300 2.900l-2.300-2.900z" fill="#c2a36a"/></svg>
+</div>
+<p data-elem-id="tu1">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+<p data-elem-id="tu2"><span>وَمِنْ ءَايَـٰتِهِۦٓ</span>
+<span>أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًا</span>
+<span>لِّتَسْكُنُوٓا۟ إِلَيْهَا</span>
+<span>وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ</span>
+<span>إِنَّ فِى ذَٰلِكَ لَـَٔايَـٰتٍ لِّقَوْمٍ يَتَفَكَّرُونَ</span></p>
+<p data-elem-id="tu3">سورة الروم – الآية ٢١</p>
+</div>
+</section>
+<script>(function(){var s=document.getElementById('tu-verse');if(!s)return;var c=window.WEDDING_CONFIG||{},m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(c.autoOpen===true||m||!('IntersectionObserver' in window)){s.classList.add('in');return}s.classList.add('w');var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting&&x.intersectionRatio>=.22)s.classList.add('in');s.classList.toggle('v',x.isIntersecting)})},{threshold:[0,.22,.4]});o.observe(s)})();</script>

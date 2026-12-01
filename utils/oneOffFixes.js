@@ -2839,6 +2839,53 @@ const FIXES = [
       return { 'customizations.texts': texts, 'customizations.hidden': (c.hidden || []).filter((id) => id !== 'iv10') };
     },
   },
+  {
+    // 1TUI0KX (Dolce Vita — محمد وسلوى) — بطلب المالك (2026-12-01): الثلاثاء 15/12/2026، الاستقبال 3:30 مساءً،
+    // فيلا الوزير – قاعة هايسيندا (لينك المالك). عربي، من غير الزي المقترح وتأكيد الحضور. البرنامج ٥ فقرات (نصوص على
+    // صفوف القالب عشان 3:30 فيها دقايق، والصف السادس متشال). الآية والخريطة والصورة في custom-invitations/1TUI0KX.js.
+    // بيتعمل بس لو الدعوة لسه بأسامي المسودة ومكانها.
+    name: '1TUI0KX-mohamed-salwa',
+    shortId: '1TUI0KX',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'dolce-vita' && inv.groomName === 'Groom' && inv.brideName === 'Bride' && inv.venueName === 'Venue',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const link = 'https://maps.app.goo.gl/1AogxZs5gUGCt4LfA';
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: 'ar', occasionType: 'wedding',
+        hiddenSections: [...new Set([...(inv.hiddenSections || []), 'dressCode', 'rsvp'])], name: inv.name,
+        timeline: [{ key: 'reception', hour: 15 }, { key: 'ceremony', hour: 16 }, { key: 'cocktail', hour: 18 }, { key: 'dinner', hour: 19 }, { key: 'party', hour: 20 }, { key: 'farewell', hour: 20 }],
+        groomName: 'محمد', groomNameAr: 'محمد',
+        brideName: 'سلوى', brideNameAr: 'سلوى',
+        venueName: 'فيلا الوزير', venueCity: 'قاعة هايسيندا',
+        venueMapQuery: link,
+        weddingDate: '2026-12-15', weddingTime: '15:30',
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.language = 'ar';
+      set.venueMapQuery = link;
+      set.venueMapDirectLink = link;
+      // معرّف المكان نفسه اللي لينك المالك بيفتحه (فيلا الوزير، كورنيش النيل، سقيل، أوسيم)
+      set.venueMapEmbedSrc = 'https://www.google.com/maps?cid=1406911007331571441&hl=ar&z=16&output=embed';
+      if (inv.coverStyle) set.coverStyle = inv.coverStyle;
+      set['customizations.texts'] = {
+        ...(c.texts || {}),
+        1730310670432: 'دعوة زفاف',
+        1772803062504: '3:30 م', 1763405268776: 'الاستقبال',
+        '1772803288793000003': '4:00 م', '1772803288793000002': 'عقد القران',
+        '1772803465944000006': '6:00 م', '1772803465944000005': 'البوفيه',
+        '1776687683335000002': '7:00 م', '1776687683335000001': 'الحفل',
+        '1772803619332000009': '8:00 م', '1772803619332000008': 'انتهاء الحفل',
+        '1776866271348000001': 'مكان الحفل',
+        '1776859758252000001': '✦ اخدشوا ليظهر لكم التاريخ ✦',
+      };
+      set['customizations.hidden'] = [...new Set([...(c.hidden || []), '1776878815963000012', '1776878815963000013', '1776878752933000010'])];
+      // الأغنية: "ألف الصلاة وألف السلام" من مكتبة الموسيقى (لو صاحب الدعوة مختار أغنية بنفسه مابنلمسهاش)
+      if (!c.audioUrl) Object.assign(set, await alfSalatSong('1TUI0KX-mohamed-salwa'));
+      return set;
+    },
+  },
 ];
 
 let done = false;
