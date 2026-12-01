@@ -12,8 +12,8 @@ const A = (f) => asset(`/custom/${SHORT}/${f}`);
 const MAP_LINK = 'https://maps.app.goo.gl/ZMYy2pPMt453LVVV9';
 const CARD = { width: 1200, height: 630, overrideImage: true };
 const SHARE = {
-  ar: { ...CARD, image: A('share.jpg'), title: 'دعوة عقد قران داود وسارة 🤍', description: 'السبت 2 يناير 2027 · الساعة 2 ظهرًا · المركز الإسلامي في فيينا' },
-  en: { ...CARD, image: A('share-en.jpg'), title: 'The Nikah of Dawood & Sara 🤍', description: 'Saturday, 2 January 2027 · 2:00 PM · Islamic Centre of Vienna' },
+  ar: { ...CARD, image: A('share.jpg'), title: 'دعوة عقد قران داود وسارة 🤍', description: 'السبت 2 يناير 2027 · الساعة 14:00 · المركز الإسلامي في فيينا' },
+  en: { ...CARD, image: A('share-en.jpg'), title: 'The Nikah of Dawood & Sara 🤍', description: 'Saturday, 2 January 2027 · 14:00 · Islamic Centre of Vienna' },
 };
 
 module.exports = {
