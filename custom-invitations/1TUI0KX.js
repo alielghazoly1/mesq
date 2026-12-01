@@ -1,7 +1,7 @@
 // دعوة 1TUI0KX (Dolce Vita) — محمد وسلوى، الثلاثاء 15/12/2026، فيلا الوزير – قاعة هايسيندا. بطلب المالك (2026-12-01):
 //  • من غير الزي المقترح وتأكيد الحضور خالص (hiddenSections في البيانات + شريط صور الزي اللي القالب كان بيسيبه ظاهر).
 //  • قسم جديد فوق الظرف (بين كشف التاريخ و"أعزاءنا الأهل والأصدقاء"): آية الروم ٢١ كاملة.
-//  • المكان: خريطة جوجل مدمجة (iframe) مكان صورة القالب، وتحتها زرار "اعرف الطريق / Get Directions".
+//  • المكان: خريطة جوجل مدمجة (iframe + صورة فورية لحد ما تجهز — _fastMap.js) مكان صورة القالب، وتحتها زرار "اعرف الطريق / Get Directions".
 //  • البرنامج ٥ فقرات: 3:30 الاستقبال · 4:00 عقد القران · 6:00 البوفيه · 7:00 الحفل · 8:00 انتهاء الحفل.
 //  • صورة محمد وسلوى (اللي المالك بعتها) آخر حاجة تحت خالص، كاملة من غير قص — الحيطة اللي فوقها ممدودة وبتدوب في لون الصفحة.
 //  • الدعوة عربي: خطوط واتجاه ومحاذاة لكل الأقسام (القالب لاتيني أصلًا)، والاسمين "محمد و سلوى" بدل "&".
@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { asset } = require('./_asset');
+const fastMap = require('./_fastMap');
 
 const SHORT = '1TUI0KX';
 const A = (f) => asset(`/custom/${SHORT}/${f}`);
@@ -99,7 +100,7 @@ ${VN} ${E('1776866271348000003')}{top:160px!important}${T('1776866271348000003')
 ${VN} ${E('1776866271348000004')}{top:198px!important}${T('1776866271348000004')}{font-size:22px;line-height:1.35;color:#64a0bd}
 .tu-map{box-sizing:border-box;width:100%;max-width:440px;margin:0 auto;padding:10px 22px 64px;background:#fffdfb;text-align:center}
 .tu-mapframe{position:relative;box-sizing:border-box;width:100%;height:350px;overflow:hidden;border-radius:30px;background:linear-gradient(180deg,#dcebf3,#eef5f9);border:7px solid #fff;box-shadow:0 0 0 1.5px #c9ad77,0 22px 44px -22px rgba(64,110,138,.55)}
-.tu-mapframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.tu-mapframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}${fastMap.CSS}
 .tu-dir{display:inline-flex;align-items:center;justify-content:center;gap:11px;margin-top:28px;min-height:54px;box-sizing:border-box;padding:8px 30px;border-radius:999px;background:linear-gradient(180deg,#78aecb,#5893b3);color:#fff!important;text-decoration:none!important;direction:rtl;white-space:nowrap;font:700 22px/1.2 'Amiri',serif;box-shadow:0 12px 24px -12px rgba(64,120,152,.75),inset 0 1px 0 rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent;transition:transform .15s ease,filter .25s ease}
 .tu-dir:hover{filter:brightness(1.05)}.tu-dir:active{transform:scale(.97)}.tu-dir:focus-visible{outline:2px solid #c9ad77;outline-offset:3px}
 .tu-dir svg{width:20px;height:20px;flex:none}
@@ -123,8 +124,10 @@ const HEAD = `${CSS}
 if(C.weekdayName&&C.scratchRevealMessage)C.scratchRevealMessage='<span class="tu-wd">يوم '+C.weekdayName+'</span>'+C.scratchRevealMessage;
 };</script>`;
 
-const MAP_HTML = `<div class="tu-map">
-                    <div class="tu-mapframe" data-elem-id="tu20"><iframe id="tu-mapif" title="خريطة المكان" data-wda-map-deferred="1" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+// صورة الخريطة بتظهر فورًا لحد ما خريطة جوجل الحية تجهز (_fastMap.js) — للضيوف بس
+const MAP_PIC = fastMap.picture({ src: A('map.webp'), href: OWNER_LINK, label: 'افتح المكان على الخريطة', alt: 'خريطة فيلا الوزير – قاعة هايسيندا' });
+const mapHtml = (editMode) => `<div class="tu-map">
+                    <div class="tu-mapframe" data-elem-id="tu20">${editMode ? '' : MAP_PIC}<iframe id="tu-mapif" title="خريطة المكان" data-wda-map-deferred="1" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
                     <a class="tu-dir" id="tu-dir" href="${OWNER_LINK}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.800 12 21 12 21Z"/><circle cx="12" cy="9.800" r="2.500"/></svg><span data-elem-id="tu21">اعرف الطريق</span><i aria-hidden="true"></i><small data-elem-id="tu22">Get Directions</small></a>
                 </div>`;
 
@@ -136,11 +139,9 @@ const VERSE_HTML = fs.readFileSync(path.join(__dirname, `${SHORT}-verse.html`), 
 
 const BODY_END = `<script>(function(){
 var C=window.WEDDING_CONFIG||{},EDIT=!!C.autoOpen;
-/* الخريطة: بتتحمّل مرة واحدة — قبل ما الضيف يوصلها بشوية */
-(function(){var f=document.getElementById('tu-mapif');if(!f)return;var src=C.venueMapEmbedSrc,done=false;
- function set(){if(done||!src)return;done=true;f.src=src}
- if(EDIT||!('IntersectionObserver' in window)){set();return}
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();set()}})},{rootMargin:'1200px 0px'});io.observe(f);})();
+/* الخريطة: صورتها ظاهرة على طول، والحية بتتحمّل بدري في الخلفية وتظهر فوقها لما تجهز */
+${fastMap.SCRIPT}
+(function(){var f=document.getElementById('tu-mapif'),l=C.venueMapDirectLink||'';if(f)mqFastMap({frame:f,box:f.parentNode,src:C.venueMapEmbedSrc,edit:EDIT,picFor:'cid=1406911007331571441',href:!l||l===${JSON.stringify(OWNER_LINK)}?${JSON.stringify(DIRECTIONS)}:l})})();
 /* زرار الاتجاهات */
 (function(){var a=document.getElementById('tu-dir');if(!a)return;var l=C.venueMapDirectLink||'';a.href=!l||l===${JSON.stringify(OWNER_LINK)}?${JSON.stringify(DIRECTIONS)}:l})();
 /* تاريخ اليوم تحت عنوان البرنامج */
@@ -199,7 +200,7 @@ module.exports = {
   transform(html, { editMode } = {}) {
     let out = beforeRec(html, 'rec2442651013', VERSE_HTML);
     out = out && inArtboard(out, 'rec2442651033', '<div class="tu-date" data-elem-id="tu15" data-wda-live></div>');
-    out = out && afterArtboard(out, 'rec2442651083', MAP_HTML);
+    out = out && afterArtboard(out, 'rec2442651083', mapHtml(editMode));
     out = out && afterArtboard(out, 'rec2442651163', PHOTO_HTML);
     if (!out) return html;
     // الاسمين بحرف الواو (القالب كاتب & ثابتة في أي لغة) وعنوان التبويب
