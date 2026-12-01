@@ -2912,6 +2912,36 @@ const FIXES = [
       return { 'customizations.texts': texts, 'customizations.hidden': (c.hidden || []).filter((id) => !['1776878815963000012', '1776878815963000013', '1776878752933000010'].includes(id)) };
     },
   },
+  {
+    // PTJ5Bex (Finca) — بطلب المالك (2026-12-01): عبدالرحمن وشروق، ٧/١/٢٠٢٧ الساعة ٣ عصرًا، Casa Lake – فاميلي بارك – بوابة ٣.
+    // الدعوة بلغتين (الصفحة في views/finca-ptj5bex.html). أماكن الإقامة والأسئلة والهدية (كلام القالب) مخفيين — صاحب الدعوة
+    // يقدر يرجّعهم. بيتعمل بس لو الدعوة لسه بأسامي المسودة ومكانها.
+    name: 'PTJ5Bex-abdelrahman-shorouk',
+    shortId: 'PTJ5Bex',
+    select: '-__v',
+    when: (c, inv) => inv.templateId === 'finca' && inv.groomName === 'Groom' && inv.brideName === 'Bride' && inv.venueName === 'Venue',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const link = 'https://maps.app.goo.gl/PCfDb7GaqqaZYAkv7';
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: 'ar', occasionType: 'wedding',
+        hiddenSections: [...new Set([...(inv.hiddenSections || []), 'stay', 'faq', 'gift'])], timeline: inv.timeline, name: inv.name,
+        groomName: 'Abdelrahman', groomNameAr: 'عبدالرحمن',
+        brideName: 'Shorouk', brideNameAr: 'شروق',
+        venueName: 'كازا ليك', venueCity: 'فاميلي بارك – بوابة ٣',
+        venueMapQuery: link,
+        weddingDate: '2027-01-07', weddingTime: '15:00',
+      }, { ownsTemplate: true, skipMapNetwork: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.venueMapQuery = link;
+      set.venueMapDirectLink = link;
+      // نقطة لينك العميلة بالظبط (من غير اسم: جوجل مسمّيها Gate 2 والعميلة كاتبة Gate 3)
+      set.venueMapEmbedSrc = 'https://www.google.com/maps?q=30.0816282,31.5025838&hl=ar&z=16&output=embed';
+      if (inv.coverStyle) set.coverStyle = inv.coverStyle;
+      return set;
+    },
+  },
 ];
 
 let done = false;
