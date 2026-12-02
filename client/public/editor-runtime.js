@@ -2617,6 +2617,8 @@
     }
 
     if (msg.type === 'set-audio' && p.url) {
+      // بنزامن الأغنية الجديدة جوّه بيانات التخصيصات (utils/customizations.js) — غير كده أول إعادة تطبيق بترجّع القديمة
+      if (typeof window.__wdaSetAudio === 'function') { try { window.__wdaSetAudio(p.url); } catch (e) { /* */ } }
       var audio = document.getElementById('invitation-audio');
       if (audio) {
         var src = audio.querySelector('source');

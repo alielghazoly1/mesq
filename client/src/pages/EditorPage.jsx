@@ -755,6 +755,8 @@ export default function EditorPage() {
     });
     if (draft.fontFamily) post('set-font', { font: draft.fontFamily });
     post('set-elem-fonts', { fonts: draft.elemFonts || {} });
+    // الأغنية اللي العميل اختارها ولسه بتتحفظ (الإطار اتبنى من جديد بعد قسم اتفتح/اتقفل — زي "الدعوة من غير أغنية")
+    if (draft.audioUrl) post('set-audio', { url: draft.audioUrl });
     // مرة واحدة بس عند الجاهزية — بعد كده كل تغيير بيتبعت لحظيًا لوحده
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runtimeReady, !!draft, features]);
@@ -1219,10 +1221,15 @@ export default function EditorPage() {
     musicBackOn();
   }
 
-  /** العميل اختار/رفع أغنية والدعوة كانت "من غير أغنية" (قسم music — Rosewater) → الأغنية ترجع تشتغل */
+  /** العميل اختار/رفع أغنية والدعوة كانت "من غير أغنية" (قسم music — Rosewater) → الأغنية ترجع تشتغل.
+   *  بيتحسب جوه طابور الأقسام (من آخر قايمة)، فلو العميل لسه دايس "من غير أغنية" وضغطها لسه بتتحفظ، الاختيار برضو بيرجّعها */
   function musicBackOn() {
-    const hidden = ((detailsRef.current || (data && data.details) || {}).hiddenSections) || [];
-    if (hidden.includes('music') && optionalSections.some((s) => s.key === 'music')) toggleSection('music');
+    if (!optionalSections.some((s) => s.key === 'music')) return;
+    const run = sectionsChainRef.current.then(() => {
+      const hidden = ((detailsRef.current || (data && data.details) || {}).hiddenSections) || [];
+      return hidden.includes('music') ? toggleSectionNow('music') : undefined;
+    });
+    sectionsChainRef.current = run.catch(() => {});
   }
 
   /** حدود قص الأغنية — سحبة السلايدر بتتسجّل كخطوة واحدة */
@@ -1255,9 +1262,18 @@ export default function EditorPage() {
    * القسم المخفي بيفضل في القايمة عشان يرجع بضغطة تانية (نفس أسلوب
    * الطبقات في برامج التصميم — الحاجة المخفية مبتختفيش من اللستة).
    */
-  async function toggleSection(key) {
+  // الضغطات على الأقسام (ومعاها "الدعوة من غير أغنية") بتتنفّذ واحدة ورا التانية: كل واحدة بتبدأ من آخر قايمة
+  // (detailsRef بيتحدّث على طول)، فضغطتين ورا بعض بسرعة مايدوسوش على بعض ويضيع قسم منهم
+  const sectionsChainRef = useRef(Promise.resolve());
+  function toggleSection(key) {
+    const run = sectionsChainRef.current.then(() => toggleSectionNow(key));
+    sectionsChainRef.current = run.catch(() => {});
+    return run;
+  }
+  async function toggleSectionNow(key) {
     if (!data?.details) return;
-    const current = (detailsRef.current || data.details).hiddenSections || [];
+    const base = detailsRef.current || data.details;
+    const current = base.hiddenSections || [];
     const next = current.includes(key)
       ? current.filter((k) => k !== key)
       : [...current, key];
@@ -1265,7 +1281,8 @@ export default function EditorPage() {
     setError('');
     setSectionsBusy(true);
     try {
-      await saveDetails({ shortId, ...(detailsRef.current || data.details), hiddenSections: next }).unwrap();
+      await saveDetails({ shortId, ...base, hiddenSections: next }).unwrap();
+      detailsRef.current = { ...base, hiddenSections: next };
       await refetch();
       reloadFrame();
     } catch (err) {
