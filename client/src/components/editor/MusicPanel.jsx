@@ -19,6 +19,8 @@ function fmt(sec) {
 
 export default function MusicPanel({
   audioUrl, audioStart, audioEnd, onPick, onTrim, onUpload, uploading, uploadPct = null,
+  // null = القالب مالوش "من غير أغنية"؛ true/false = الدعوة دلوقتي من غير أغنية ولا لأ (قسم "music" — Rosewater)
+  musicOff = null, onToggleMusicOff, musicOffBusy = false,
 }) {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
@@ -75,6 +77,27 @@ export default function MusicPanel({
     <>
       <h2 className="mb-1.5 font-serif text-[16px] font-bold text-ink">{t('editor.musicTitle')}</h2>
       <p className="mb-4 text-[12.5px] text-ink-dim">{t('editor.musicLibHint')}</p>
+
+      {/* من غير أغنية خالص (القوالب اللي بتدعمه) — زرار واحد يشيل الأغنية وزرار الصوت، وضغطة تانية ترجّعهم */}
+      {musicOff !== null && (
+        <button
+          type="button"
+          data-help="music-off"
+          disabled={musicOffBusy}
+          onClick={onToggleMusicOff}
+          className={`mb-4 flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-start transition disabled:opacity-50 ${
+            musicOff ? 'border-rose/45 bg-rose/[0.06]' : 'border-line hover:border-ink/25'
+          }`}
+        >
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${musicOff ? 'bg-rose/15 text-rose' : 'bg-ink/[0.06] text-ink-dim'}`}>
+            {musicOffBusy ? <Loader2 size={14} className="animate-spin" /> : <Music size={14} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-bold text-ink">{musicOff ? t('editor.musicOffOn') : t('editor.musicOff')}</span>
+            <span className="block text-[11.5px] text-ink-dim">{musicOff ? t('editor.musicOffOnHint') : t('editor.musicOffHint')}</span>
+          </span>
+        </button>
+      )}
 
       {/* البحث في المكتبة */}
       <div data-help="music-search" className="mb-3 flex items-center gap-2 rounded-xl border border-line px-3">

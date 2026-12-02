@@ -60,6 +60,27 @@ const TEMPLATE_TEXT = {
       closing: { ar: 'الختام (الأسامي والتاريخ)', en: 'Closing (names & date)' },
     },
   },
+  'rosewater': {
+    ar: { description: 'ظرف بينك بختم شمع برجندي عليه حروفكم بيتفتح في فيديو، وورد فاوانيا بألوان مائية — البسملة والآية، أساميكم بخط نستعليق، عدّاد، لحظاتنا (4 صور بكلامها)، تفاصيل اليوم والخريطة، برنامج اليوم بأيقونات، تأكيد الحضور والدعاء — عربي وتحته الإنجليزي، أو إنجليزي بس' },
+    en: { description: 'A blush envelope sealed with burgundy wax bearing your initials opens on video, among watercolour peonies — Basmala and verse, your names in Nastaliq calligraphy, countdown, “Our Moments” (4 photos with captions), day details and map, an icon programme, RSVP and a closing dua — Arabic with English beneath, or English only' },
+    sections: {
+      english: { ar: 'الترجمة الإنجليزية (تحت كل سطر عربي)', en: 'English translation (under each Arabic line)' },
+      verse: { ar: 'البسملة والآية (أول صفحة)', en: 'Basmala & verse (first page)' },
+      countdown: { ar: 'العداد التنازلي', en: 'Countdown' },
+      gallery: { ar: 'لحظاتنا (4 صور بكلامها)', en: 'Our Moments (4 photos with captions)' },
+      venue: { ar: 'تفاصيل اليوم (المكان والمواعيد)', en: 'Details of the day (venue & times)' },
+      map: { ar: 'خريطة جوجل (جوه تفاصيل اليوم)', en: 'Google map (inside the details)' },
+      timeline: { ar: 'برنامج اليوم', en: 'Order of the day' },
+      nomusic: { ar: 'علامة "حفل بدون موسيقى"', en: '“Music-free celebration” sign' },
+      stay: { ar: 'أماكن الإقامة (فندقين)', en: 'Where to stay (two hotels)' },
+      faq: { ar: 'الأسئلة الشائعة', en: 'FAQs' },
+      gift: { ar: 'الهدية (رقم الحساب)', en: 'Gift (bank details)' },
+      rsvp: { ar: 'تأكيد الحضور (RSVP)', en: 'RSVP' },
+      dua: { ar: 'الدعاء في الآخر', en: 'Closing dua' },
+      closing: { ar: 'الختام (الحروف والأسامي والتاريخ)', en: 'Closing (initials, names & date)' },
+      music: { ar: 'الموسيقى (الأغنية وزرار الصوت)', en: 'Music (song & sound button)' },
+    },
+  },
   'lily-garden': {
     ar: { description: 'ظرف بختم شمع وزنبق وردي ينفتح — عدّاد تنازلي، تأكيد حضور، وألبوم يرفع فيه الضيوف صور الفرح' },
     en: { description: 'A wax-sealed envelope of pink lilies that opens — countdown, RSVP, and an album where guests upload their photos' },
@@ -133,6 +154,8 @@ function localizeTemplate(t, lang) {
     isPremium: !!t.isPremium,
     // التصميم ليه نسختين لغة يختار منهم العميل (مثلًا ['en','ar'])
     designLanguages: t.designLanguages || null,
+    // أقسام بتبدأ مقفولة في أي دعوة جديدة (Rosewater: "حفل بدون موسيقى" والإقامة والأسئلة والهدية)
+    defaultHiddenSections: t.defaultHiddenSections || [],
   };
 }
 

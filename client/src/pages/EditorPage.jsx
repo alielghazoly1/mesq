@@ -922,6 +922,7 @@ export default function EditorPage() {
         setDraft((d) => ({ ...d, audioUrl: res.url }));
         post('set-audio', { url: res.url });
         setDirty(true);
+        musicBackOn();
       },
     });
   }
@@ -1215,6 +1216,13 @@ export default function EditorPage() {
     setDraft((d) => ({ ...d, audioUrl: url, audioStart: 0, audioEnd: 0 }));
     post('set-audio', { url });
     setDirty(true);
+    musicBackOn();
+  }
+
+  /** العميل اختار/رفع أغنية والدعوة كانت "من غير أغنية" (قسم music — Rosewater) → الأغنية ترجع تشتغل */
+  function musicBackOn() {
+    const hidden = ((detailsRef.current || (data && data.details) || {}).hiddenSections) || [];
+    if (hidden.includes('music') && optionalSections.some((s) => s.key === 'music')) toggleSection('music');
   }
 
   /** حدود قص الأغنية — سحبة السلايدر بتتسجّل كخطوة واحدة */
@@ -2790,6 +2798,10 @@ export default function EditorPage() {
                       onPick={pickTrack}
                       onTrim={setTrim}
                       onUpload={onAudioFile}
+                      // القالب اللي ليه قسم "الموسيقى" (Rosewater): الدعوة تقدر تبقى من غير أغنية خالص — نفس زرار "الأقسام"
+                      musicOff={optionalSections.some((s) => s.key === 'music') ? hiddenSections.includes('music') : null}
+                      onToggleMusicOff={() => toggleSection('music')}
+                      musicOffBusy={sectionsBusy}
                     />
                   )}
 

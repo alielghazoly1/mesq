@@ -34,8 +34,10 @@ function defaultsFor(template) {
     timeline[key] = STAGE_DEFAULT_HOURS[key] ?? 18;
   });
   const sections = {};
+  // أقسام بتبدأ مقفولة في القالب (Rosewater: "حفل بدون موسيقى"، الإقامة، الأسئلة، الهدية) — العميل يفتحها لو عايزها
+  const offByDefault = template.defaultHiddenSections || [];
   template.optionalSections.forEach((s) => {
-    sections[s.key] = true;
+    sections[s.key] = !offByDefault.includes(s.key);
   });
   return {
     occasionType: template.occasionTypes[0],

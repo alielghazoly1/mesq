@@ -728,7 +728,8 @@ router.get('/preview-sample/:templateId', async (req, res) => {
     templateId: template.id,
     language: previewLang,
     occasionType: template.occasionTypes.includes('wedding') ? 'wedding' : template.occasionTypes[0],
-    hiddenSections: [],
+    // نفس شكل الدعوة الجديدة: الأقسام اللي بتبدأ مقفولة (Rosewater) مقفولة هنا كمان
+    hiddenSections: template.defaultHiddenSections || [],
     timeline,
     brideName: 'Amira', groomName: 'Yusuf',
     brideNameAr: 'أميرة', groomNameAr: 'يوسف',

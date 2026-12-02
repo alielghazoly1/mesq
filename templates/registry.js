@@ -384,6 +384,46 @@ const TEMPLATES = [
     isPremium: true,
   },
   {
+    // 2026-12-02 (المالك: "عايزين أي حد يقدر يخش يعدل على الانفيتيشن دي ... اوبشن عربي واوبشن انجلش، الديفولت عربي
+    // الاتنين على بعض ... جزئية فيها صور ... حد يضيف أغنية أو يشيل أغنية"): قالب عام من تصميم soft & romantic اتعمل لدعوة خاصة.
+    // views/rosewater.html (بيتبني بـ new/_rosewater-build/build.py — الملف نفسه هو المرجع). العربي = كل سطر عربي وتحته ترجمته
+    // (الترجمة بتتشال كلها بقسم "english")، والإنجليزي = إنجليزي بس. حروف الختم والمونوجرام إنجليزي دايمًا (طلب المالك).
+    id: 'rosewater',
+    name: 'Rosewater',
+    description: 'ظرف بينك بختم شمع برجندي عليه حروفكم بيتفتح في فيديو، وورد فاوانيا بألوان مائية — البسملة والآية، أساميكم بخط نستعليق، عدّاد، لحظاتنا (4 صور بكلامها)، تفاصيل اليوم والخريطة، برنامج اليوم بأيقونات، تأكيد الحضور والدعاء — عربي وتحته الإنجليزي، أو إنجليزي بس',
+    file: 'rosewater.html',
+    languages: SUPPORTED_LANGUAGES,
+    occasionTypes: SUPPORTED_OCCASIONS,
+    // الإخفاء في views/rosewater.html (data-section)؛ english = كلاس noen على الصفحة، music = من غير أغنية ولا زرار صوت
+    optionalSections: [
+      { key: 'english', label: 'الترجمة الإنجليزية (تحت كل سطر عربي)' },
+      { key: 'verse', label: 'البسملة والآية (أول صفحة)' },
+      { key: 'countdown', label: 'العداد التنازلي' },
+      { key: 'gallery', label: 'لحظاتنا (4 صور بكلامها)' },
+      { key: 'venue', label: 'تفاصيل اليوم (المكان والمواعيد)' },
+      { key: 'map', label: 'خريطة جوجل (جوه تفاصيل اليوم)' },
+      { key: 'timeline', label: 'برنامج اليوم' },
+      { key: 'nomusic', label: 'علامة "حفل بدون موسيقى"' },
+      { key: 'stay', label: 'أماكن الإقامة (فندقين)' },
+      { key: 'faq', label: 'الأسئلة الشائعة' },
+      { key: 'gift', label: 'الهدية (رقم الحساب)' },
+      { key: 'rsvp', label: 'تأكيد الحضور (RSVP)' },
+      { key: 'dua', label: 'الدعاء في الآخر' },
+      { key: 'closing', label: 'الختام (الحروف والأسامي والتاريخ)' },
+      { key: 'music', label: 'الموسيقى (الأغنية وزرار الصوت)' },
+    ],
+    // أقسام موجودة بس مقفولة في أي دعوة جديدة (صاحب الدعوة بيفتحها من "الأقسام")
+    defaultHiddenSections: ['nomusic', 'stay', 'faq', 'gift'],
+    timelineStages: [],
+    extraFields: [
+      { key: 'venueAddress', label: 'العنوان (بيظهر تحت اسم القاعة — اختياري)', maxlength: 200 },
+    ],
+    // العربي الأول: المعاينة للزوار والاختيار الافتراضي (طلب المالك)
+    designLanguages: ['ar', 'en'],
+    isNew: true,
+    isPremium: true,
+  },
+  {
     // قسم "هدايا عيد الميلاد" (category: 'birthday') — بيظهر في تاب لوحده في المعرض، مش مع دعوات الفرح
     id: 'birthday-gift',
     name: 'Birthday Gift',

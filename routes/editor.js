@@ -169,7 +169,8 @@ router.post('/api/editor/draft', requireAuth, async (req, res) => {
       ...(template.draftDefaults || {}),
       weddingDate: `${inThreeMonths.getFullYear()}-${pad(inThreeMonths.getMonth() + 1)}-${pad(inThreeMonths.getDate())}`,
       timeline: template.timelineStages.map((key) => ({ key, hour: 18 })),
-      hiddenSections: [],
+      // أقسام القالب اللي بتبدأ مقفولة (Rosewater: "حفل بدون موسيقى" والإقامة والأسئلة والهدية) — العميل بيفتحها من "الأقسام"
+      hiddenSections: template.defaultHiddenSections || [],
     }, { skipMapNetwork: true, user: req.user });
 
     let invitation = null;
@@ -272,6 +273,8 @@ const LIVE_DATE_TEXT_IDS = {
   'ivory-swans': ['1779566247730000003', 'iv40'],
   // Finca: تاريخ الهيرو والختام، ساعة البداية في كارت المكان، والتاريخ في رسالة الشكر (views/finca.html — data-wda-live)
   finca: ['fc6', 'fc103', 'fc104', 'fc107'],
+  // Rosewater: التاريخ تحت الأسامي وفي الختام، الساعة في الكبسولة وكارت المكان، والتاريخ في رسالة الشكر — عربي وإنجليزي (views/rosewater.html)
+  rosewater: ['fc6', 'fc6e', 'pt12', 'fc103', 'fc103e', 'fc104', 'fc104e', 'fc107', 'fc107e'],
 };
 
 // PATCH /api/editor/:shortId/details — بيانات الدعوة (أسماء/تاريخ/قاعة)
