@@ -24,11 +24,13 @@ const VERSE_HTML = `<!-- ===== صفحة الآية وأسماء الآباء (pQ
                         </div>
                         <p class="pq-ref" dir="rtl" lang="ar" data-elem-id="pq3" data-wg-reveal>متى ١٩ : ٦</p>
                         <div data-wg-reveal>${ORN}</div>
+                        <p class="pq-bless" dir="rtl" lang="ar" data-elem-id="pq12" data-wg-reveal>@BLESS@</p>
                         <div class="pq-fathers" data-wg-reveal>
                             <div><p class="pq-flbl" data-elem-id="pq4">والد العريس</p><p class="pq-fen" data-elem-id="pq5">Father of the Groom</p><p class="pq-fname" dir="rtl" data-elem-id="pq6">شنودة بولس</p></div>
                             <i aria-hidden="true"></i>
                             <div><p class="pq-flbl" data-elem-id="pq7">والد العروس</p><p class="pq-fen" data-elem-id="pq8">Father of the Bride</p><p class="pq-fname" dir="rtl" data-elem-id="pq9">رافت فرج</p></div>
                         </div>
+                        <p class="pq-honor" dir="rtl" lang="ar" data-elem-id="pq13" data-wg-reveal>@HONOR@</p>
                     </div>
                 </section>
 
@@ -85,7 +87,11 @@ ${editMode ? '' : `${hide}{display:none!important}`}
 #pq-verse .pq-ayah p{text-wrap:balance}
 #pq-verse .pq-ayah p+p{margin-top:1.4cqw}
 #pq-verse .pq-ref{margin:4.2cqw 0 8cqw;font-family:'Amiri',serif;font-size:4.5cqw;line-height:1.4;color:#a2845a;letter-spacing:0}
-#pq-verse .pq-fathers{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:stretch;gap:2cqw;margin-top:8cqw}
+#pq-verse .pq-fathers{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:stretch;gap:2cqw;margin-top:5cqw}
+/* الجملتين اللي العميل ضافهم من المحرر (كانوا نص حر فوق الكلام) — بقوا جزء من الصفحة في مكانهم */
+#pq-verse .pq-bless{margin-top:5cqw;font-family:'Amiri',serif;font-size:5.2cqw;line-height:1.5;color:#a28963;letter-spacing:0}
+#pq-verse .pq-honor{margin-top:6cqw;font-family:'Amiri',serif;font-size:4.5cqw;line-height:1.7;color:#8f806b;letter-spacing:0;text-wrap:balance}
+[data-elem-id="add_nmx3vj9520grq"],[data-elem-id="add_nmx3vpom7cuwm"]{display:none!important}
 #pq-verse .pq-fathers>i{background:linear-gradient(180deg,rgba(201,164,106,0),rgba(201,164,106,.8) 25%,rgba(201,164,106,.8) 75%,rgba(201,164,106,0))}
 #pq-verse .pq-flbl{font-family:'Amiri',serif;font-size:4.6cqw;line-height:1.4;color:#a2845a;letter-spacing:0}
 #pq-verse .pq-fen{font-family:'Cormorant Garamond','Amiri',Georgia,serif;font-weight:600;font-size:3.1cqw;line-height:1.4;color:#7d7f4e;letter-spacing:.02em;white-space:nowrap}
@@ -172,9 +178,15 @@ module.exports = {
   // متثبّتة على نسخة Lily Garden زي ما كانت (views/lily-garden-classic.html) — القالب العام بيتطوّر من غير ما يلمسها
   templateFile: 'lily-garden-classic.html',
   // صفحة الآية قبل "الموعد والمكان". القالب اتغيّر ومالقيناش المكان؟ الصفحة ترجع زي ما هي
-  transform(html) {
+  transform(html, { data } = {}) {
     if (html.split(VERSE_ANCHOR).length !== 2 || html.includes('id="pq-verse"')) return html;
-    return html.replace(VERSE_ANCHOR, () => VERSE_HTML + VERSE_ANCHOR);
+    // الجملتين بكلام العميل نفسه (من النص الحر اللي كان ضافه، لو لسه موجود)
+    const added = (((data || {}).customizations || {}).added) || [];
+    const txt = (id, def) => { const a = added.find((x) => x && x.id === id); const t = a && typeof a.text === 'string' && a.text.trim() ? a.text.trim() : def;
+      return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    const page = VERSE_HTML.replace('@BLESS@', () => txt('nmx3vj9520grq', 'بمباركة عائلتينا'))
+      .replace('@HONOR@', () => txt('nmx3vpom7cuwm', 'يتشرفان بدعوتكم لحضور حفل زفاف أبنائهما الأعزاء'));
+    return html.replace(VERSE_ANCHOR, () => page + VERSE_ANCHOR);
   },
   render({ editMode } = {}) {
     return { head: head(!!editMode), bodyEnd: bodyEnd() };
