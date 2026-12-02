@@ -18,12 +18,12 @@ const SECTION = `<!-- ================= FAMILIES (cvnX7ch) ================= -->
 <style>
   .cvf { --ink: #2b1c13; --soft: #6f5d4c; --gold: #a48c69; --amp: #5a4734;
          position: relative; overflow: hidden; background: #fffdfb; color: var(--ink); text-align: center;
-         padding: 40px 10px 64px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+         padding: 40px 6px 64px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
   .cvf *, .cvf *::before, .cvf *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  .cvf-eyebrow { font: 500 10px/1 'Cinzel', 'Times New Roman', serif; letter-spacing: .3em; padding-left: .3em; color: var(--soft); }
-  .cvf-title { margin-top: 12px; font: 400 42px/1.15 'Pinyon Script', cursive; -webkit-text-stroke: .3px currentColor; }
-  .cvf-wrap { position: relative; max-width: 372px; margin: 26px auto 0; }
-  .cvf-card { position: relative; z-index: 1; padding: 30px 16px 28px; background: #fbf8f2;
+  .cvf-eyebrow { font: 500 11px/1 'Cinzel', 'Times New Roman', serif; letter-spacing: .3em; padding-left: .3em; color: var(--soft); }
+  .cvf-title { margin-top: 12px; font: 400 46px/1.15 'Pinyon Script', cursive; -webkit-text-stroke: .3px currentColor; }
+  .cvf-wrap { position: relative; max-width: 380px; margin: 26px auto 0; }
+  .cvf-card { position: relative; z-index: 1; padding: 32px 14px 30px; background: #fbf8f2;
     box-shadow: 0 1px 1px rgba(60, 44, 28, .14), 0 3px 8px rgba(60, 44, 28, .07), 6px 18px 34px -16px rgba(60, 44, 28, .5); }
   .cvf-card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(164, 140, 105, .55); pointer-events: none; }
   /* زخرفة العد التنازلي: خط — معيّن — خط */
@@ -31,19 +31,19 @@ const SECTION = `<!-- ================= FAMILIES (cvnX7ch) ================= -->
   .cvf-orn::before, .cvf-orn::after { content: ""; position: absolute; top: 4px; width: 54px; height: 1px; background: linear-gradient(to right, transparent, currentColor); }
   .cvf-orn::before { left: 0; } .cvf-orn::after { right: 0; transform: scaleX(-1); }
   .cvf-orn i { position: absolute; left: 50%; top: 0; width: 7px; height: 7px; margin-left: -3.5px; border: 1px solid currentColor; transform: rotate(45deg) translate(1px, 1px); }
-  .cvf-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; margin-top: 22px; }
+  .cvf-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; margin-top: 24px; }
   .cvf-grid > * { justify-self: center; max-width: 100%; }
   .cvf-c1 { grid-column: 1; } .cvf-c2 { grid-column: 2; }
   .cvf-r1 { grid-row: 1; } .cvf-r2 { grid-row: 2; } .cvf-r3 { grid-row: 3; } .cvf-r4 { grid-row: 4; } .cvf-r5 { grid-row: 5; }
-  .cvf-lbl { align-self: end; font: 400 8.4px/1.4 'Cinzel', 'Times New Roman', serif; letter-spacing: .16em; padding-left: .16em; color: var(--soft); text-transform: uppercase; white-space: nowrap; }
-  .cvf-father { margin-top: 7px; white-space: nowrap; color: var(--ink); font: 500 var(--ff, 22px)/1.2 'Cormorant Garamond', 'Times New Roman', serif; letter-spacing: .01em; }
-  .cvf-child { margin-top: 2px; white-space: nowrap; color: var(--ink); font: 400 var(--fc, 40px)/1.3 'Pinyon Script', cursive; -webkit-text-stroke: .3px currentColor; }
-  .cvf-pre { display: inline-block; vertical-align: .32em; margin-right: .4em; font: 500 max(8px, .37em)/1 'Cinzel', 'Times New Roman', serif; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); -webkit-text-stroke: 0; }
-  .cvf-child .cvf-pre { vertical-align: .62em; margin-right: .3em; font-size: max(9px, .24em); }
+  .cvf-lbl { align-self: end; font: 400 9.6px/1.4 'Cinzel', 'Times New Roman', serif; letter-spacing: .12em; padding-left: .12em; color: var(--soft); text-transform: uppercase; white-space: nowrap; }
+  .cvf-father { margin-top: 7px; white-space: nowrap; color: var(--ink); font: 500 var(--ff, 24px)/1.2 'Cormorant Garamond', 'Times New Roman', serif; }
+  .cvf-child { margin-top: 2px; white-space: nowrap; color: var(--ink); font: 400 var(--fc, 48px)/1.3 'Pinyon Script', cursive; -webkit-text-stroke: .3px currentColor; }
+  .cvf-pre { display: inline-block; vertical-align: .32em; margin-right: .3em; font: 500 max(9px, .37em)/1 'Cinzel', 'Times New Roman', serif; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); -webkit-text-stroke: 0; }
+  .cvf-child .cvf-pre { vertical-align: .62em; margin-right: .28em; font-size: max(10.5px, .23em); }
   .cvf-nm { display: inline-block; }
   .cvf-rule { display: block; width: 40px; height: 1px; margin: 14px 0 12px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
-  .cvf-amp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: italic 400 30px/1 'Cormorant Garamond', 'Times New Roman', serif; color: var(--amp); }
-  .cvf-note { margin-top: 20px; font: italic 400 17px/1.35 'Cormorant Garamond', 'Times New Roman', serif; color: var(--soft); }
+  .cvf-amp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: italic 400 36px/1 'Cormorant Garamond', 'Times New Roman', serif; color: var(--amp); }
+  .cvf-note { margin-top: 22px; font: italic 400 19.5px/1.35 'Cormorant Garamond', 'Times New Roman', serif; color: var(--soft); }
   .cvf-note > span { display: block; }
   .cvf-note + .cvf-orn { margin-top: 18px; }
   /* وردة بتبص من ورا الكارت تحت على اليمين (زي كارت تأكيد الحضور) — العد التنازلي اللي بعده ورده على الشمال */
@@ -53,13 +53,18 @@ const SECTION = `<!-- ================= FAMILIES (cvnX7ch) ================= -->
   @keyframes cvf-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.4deg); } }
   @media (min-width: 600px) {
     .cvf { padding: 56px 16px 80px; }
-    .cvf-wrap { max-width: 520px; }
+    .cvf-wrap { max-width: 620px; }
     .cvf-card { padding: 40px 34px 36px; }
     .cvf-grid { column-gap: 36px; margin-top: 28px; }
-    .cvf-lbl { font-size: 9.2px; letter-spacing: .26em; padding-left: .26em; }
-    .cvf-father { --ff: 25px; } .cvf-child { --fc: 50px; }
-    .cvf-amp { font-size: 38px; }
-    .cvf-note { margin-top: 26px; }
+    .cvf-lbl { font-size: 10.6px; letter-spacing: .24em; padding-left: .24em; }
+    .cvf-father { --ff: 29px; } .cvf-child { --fc: 60px; }
+    .cvf-amp { font-size: 46px; }
+    .cvf-note { margin-top: 26px; font-size: 22px; }
+  }
+  /* موبايل صغير (320): العناوين الصغيرة ماتلزقش في بعض */
+  @media (max-width: 370px) {
+    .cvf-lbl { font-size: 8.2px; letter-spacing: .1em; padding-left: .1em; }
+    .cvf-father .cvf-pre { font-size: 7.5px; }
   }
   /* دخول القسم وهو بيظهر (زي باقي الأقسام) */
   @keyframes cvf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
