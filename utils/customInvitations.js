@@ -84,6 +84,7 @@ const kL0OUEuO = require('../custom-invitations/L0OUEuO');
 const k1TUI0KX = require('../custom-invitations/1TUI0KX');
 const kPTJ5Bex = require('../custom-invitations/PTJ5Bex');
 const kIxfgzU8 = require('../custom-invitations/IxfgzU8');
+const kcvnX7ch = require('../custom-invitations/cvnX7ch');
 
 const CUSTOM = { [QICmvQj.shortId]: QICmvQj, [GrpUVQq.shortId]: GrpUVQq, [vYsx7Gn.shortId]: vYsx7Gn,
   [ab1yJIK9C.shortId]: ab1yJIK9C,
@@ -162,6 +163,7 @@ const CUSTOM = { [QICmvQj.shortId]: QICmvQj, [GrpUVQq.shortId]: GrpUVQq, [vYsx7G
   [k1TUI0KX.shortId]: k1TUI0KX,
   [kPTJ5Bex.shortId]: kPTJ5Bex,
   [kIxfgzU8.shortId]: kIxfgzU8,
+  [kcvnX7ch.shortId]: kcvnX7ch,
 };
 
 function getCustomInvitation(shortId) {
