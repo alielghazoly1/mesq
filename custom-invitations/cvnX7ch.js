@@ -37,9 +37,9 @@ const SECTION = `<!-- ================= FAMILIES (cvnX7ch) ================= -->
   .cvf-r1 { grid-row: 1; } .cvf-r2 { grid-row: 2; } .cvf-r3 { grid-row: 3; } .cvf-r4 { grid-row: 4; } .cvf-r5 { grid-row: 5; }
   .cvf-lbl { align-self: end; font: 400 9.6px/1.4 'Cinzel', 'Times New Roman', serif; letter-spacing: .12em; padding-left: .12em; color: var(--soft); text-transform: uppercase; white-space: nowrap; }
   .cvf-father { margin-top: 7px; white-space: nowrap; color: var(--ink); font: 500 var(--ff, 24px)/1.2 'Cormorant Garamond', 'Times New Roman', serif; }
-  .cvf-child { margin-top: 2px; white-space: nowrap; color: var(--ink); font: 400 var(--fc, 48px)/1.3 'Pinyon Script', cursive; -webkit-text-stroke: .3px currentColor; }
+  .cvf-child { margin-top: 2px; white-space: nowrap; color: var(--ink); font: 400 var(--fc, 40px)/1.3 'Pinyon Script', cursive; -webkit-text-stroke: .3px currentColor; }
   .cvf-pre { display: inline-block; vertical-align: .32em; margin-right: .3em; font: 500 max(9px, .37em)/1 'Cinzel', 'Times New Roman', serif; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); -webkit-text-stroke: 0; }
-  .cvf-child .cvf-pre { vertical-align: .62em; margin-right: .28em; font-size: max(10.5px, .23em); }
+  .cvf-child .cvf-pre { vertical-align: .62em; margin-right: .3em; font-size: max(9px, .24em); }
   .cvf-nm { display: inline-block; }
   .cvf-rule { display: block; width: 40px; height: 1px; margin: 14px 0 12px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
   .cvf-amp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: italic 400 36px/1 'Cormorant Garamond', 'Times New Roman', serif; color: var(--amp); }
@@ -57,7 +57,7 @@ const SECTION = `<!-- ================= FAMILIES (cvnX7ch) ================= -->
     .cvf-card { padding: 40px 34px 36px; }
     .cvf-grid { column-gap: 36px; margin-top: 28px; }
     .cvf-lbl { font-size: 10.6px; letter-spacing: .24em; padding-left: .24em; }
-    .cvf-father { --ff: 29px; } .cvf-child { --fc: 60px; }
+    .cvf-father { --ff: 29px; } .cvf-child { --fc: 50px; }
     .cvf-amp { font-size: 46px; }
     .cvf-note { margin-top: 26px; font-size: 22px; }
   }
