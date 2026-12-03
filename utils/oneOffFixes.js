@@ -2943,6 +2943,25 @@ const FIXES = [
     },
   },
   {
+    // PTJ5Bex — العروسة (2026-12-03): اسمها بالإنجليزي Sherouk مش Shorouk. الاسم اللاتيني بيطلع في السطرين الإنجليزي
+    // (fc5e / fc102e)، ولو كانت عدّلت السطرين دول من المحرر بيتصلّحوا هما كمان. كارت اللينك في custom-invitations/PTJ5Bex.js.
+    name: 'PTJ5Bex-bride-sherouk',
+    shortId: 'PTJ5Bex',
+    select: 'brideName customizations',
+    when: (c, inv) => inv.brideName === 'Shorouk' || Object.values(c.texts || {}).some((t) => /Shorouk/.test(String(t))),
+    apply(c, inv) {
+      const set = {};
+      if (inv.brideName === 'Shorouk') set.brideName = 'Sherouk';
+      const texts = c.texts || {};
+      if (Object.values(texts).some((t) => /Shorouk/.test(String(t)))) {
+        const next = {};
+        Object.keys(texts).forEach((k) => { next[k] = typeof texts[k] === 'string' ? texts[k].replace(/Shorouk/g, 'Sherouk') : texts[k]; });
+        set['customizations.texts'] = next;
+      }
+      return set;
+    },
+  },
+  {
     // IxfgzU8 (Lace) — بطلب المالك (2026-12-01): عقد قران داود وسارة، ٢/١/٢٠٢٧ الساعة ١٤:٠٠ (توقيت فيينا)، المركز الإسلامي في فيينا.
     // الصفحة في views/lace-ixfgzu8.html (عربي/إنجليزي). الأقسام اللي المالك شالها متسجّلة مخفية عشان لوحة المحرر تبقى مطابقة.
     // بيتعمل بس لو الدعوة لسه بأسامي المسودة ومكانها.

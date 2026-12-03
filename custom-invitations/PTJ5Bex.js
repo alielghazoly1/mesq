@@ -21,7 +21,7 @@ module.exports = {
     width: 1200,
     height: 630,
     overrideImage: true,
-    title: 'دعوة زفاف عبدالرحمن وشروق 🤍 Abdelrahman & Shorouk',
+    title: 'دعوة زفاف عبدالرحمن وشروق 🤍 Abdelrahman & Sherouk',
     description: 'الخميس 7 يناير 2027 · كازا ليك – فاميلي بارك – بوابة 3',
   },
 
