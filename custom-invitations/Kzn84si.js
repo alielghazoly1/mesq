@@ -42,6 +42,11 @@ const HEAD = () => `<link rel="stylesheet" href="https://fonts.googleapis.com/cs
 [data-section="families"] .fam .kid-l{margin-top:0}
 .kz-fam-lead{margin:0 auto!important;max-width:calc(var(--u)*318);font:400 calc(var(--u)*17)/1.95 'Amiri','Times New Roman',serif;color:var(--gold-d);letter-spacing:0!important;text-wrap:balance}
 .kz-fam-close{margin:calc(var(--u)*16) auto 0!important;font:400 calc(var(--u)*15)/1.6 'Amiri',serif;color:var(--gold-d);letter-spacing:0!important}
+/* أيمن و لمياء بالعربي — نفس دهبي "و" */
+[data-section="families"] .fam .nm.kz-arn{font:700 calc(var(--u)*27)/1.5 'Amiri','Times New Roman',serif;letter-spacing:0!important;
+  background:linear-gradient(100deg,#8a6630 0%,#b48d4c 28%,#e2c88f 48%,#b38b49 66%,#7f5f2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .1em}
+/* بالعربي: أيمن يمين ولمياء شمال (تتقري "أيمن و لمياء") */
+[data-section="families"] .fam{direction:rtl}
 /* نسخ العميل العايمة من نفس الكلام (اتحطوا مكانهم الجزء الثابت فوق) */
 [data-elem-id="add_nmx84svyho9ks"],[data-elem-id="add_nmx6s9egx60iz"]{display:none!important}
 /* (المالك 2026-12-04) "و" عربي بدل & بين الأسامي في جزء العيلتين — بخط الرقعة بدهبي القالب */
@@ -67,6 +72,9 @@ module.exports = {
     // بعد العنوان الصغير gc15 (مش قبله — أول عنصر في القسم هو مفتاح ربط النصوص المضافة sel_gc15)
     famHtml = famHtml.replace('<p class="eyebrow" data-elem-id="gc15"></p>', (m) => `${m}
     ${LEAD}`);
+    // (2026-12-04، الجولة 3) اسمين العروسين في جزء العيلتين بس بالعربي (أيمن و لمياء) — باقي الأسامي في الدعوة إنجليزي زي ما هي
+    famHtml = famHtml.replace('<p class="nm kid" data-elem-id="gc19" data-f="groom" dir="auto"></p>', '<p class="nm kid kz-arn" data-elem-id="gc19" dir="rtl" lang="ar">أيمن</p>');
+    famHtml = famHtml.replace('<p class="nm kid" data-elem-id="gc23" data-f="bride" dir="auto"></p>', '<p class="nm kid kz-arn" data-elem-id="gc23" dir="rtl" lang="ar">لمياء</p>');
     famHtml = famHtml.replace('<p class="fam-inv" data-elem-id="gc24"></p>', (m) => `${CLOSE}
     ${m}`);
     return out.replace(ANCHOR, () => SECTION + famHtml + ANCHOR);
