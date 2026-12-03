@@ -5,6 +5,7 @@
 //   بدعوتكم لحضور حفل زفاف — محمد و سهيلة (من بيانات الدعوة) — وبحضوركم تكتمل فرحتنا.
 // كل سطر بيتعدّل أو يتشال من المحرر (pf1–pf10). الدعوة نفسها على القالب العام (views/lace.html) زي ما كانت،
 // ولو القالب اتغيّر ومالقيناش مكان الجزء، الصفحة بترجع زي ما هي.
+const { glideScript } = require('./_glide');
 const SHORT = '6pY2jp4';
 
 // الجزء بيتحط قبل قسم الترحيب (البجعتين) على طول — يعني بعد أول صفحة
@@ -54,8 +55,11 @@ const CSS = `<style id="pf-css">
 module.exports = {
   shortId: SHORT,
 
-  render() {
-    return { head: CSS };
+  // (2026-12-03 المالك) الدعوة بتنزل لوحدها بعد ما الضيف يفتحها: الغلاف بياخد fade لما الفيديو يخلص →
+  // بعد 3.5 ثانية (الأسامي تظهر ويتقروا) تبدأ تنزل بالراحة. أي لمسة توقّفها وترجع تكمّل بعد 3.5 ثانية. مش في المحرر.
+  render({ editMode } = {}) {
+    if (editMode) return { head: CSS };
+    return { head: CSS, bodyEnd: glideScript({ playSel: '#lcCover', playClass: 'fade', after: 3500, clickSel: '#lcCover', afterClick: 6000, speed: 85 }) };
   },
 
   transform(html) {
