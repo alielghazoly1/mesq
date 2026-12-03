@@ -9,6 +9,8 @@ const { isCloudinaryReady } = require('../config/cloudinary');
 // الرفع نفسه بيعيد لوحده لو الاتصال بـ Cloudinary وقع لحظيًا
 const { uploadBuffer } = require('../utils/cloudinaryUpload');
 const { validateImage, validateAudio, MAX_AUDIO_BYTES } = require('../utils/uploadSecurity');
+// تصغير الصورة على السيرفر قبل Cloudinary (مساحة أقل بكتير) — لو فشل، الطريقة القديمة
+const { optimizeImage } = require('../utils/imageOptimize');
 const { requireAuth } = require('../middleware/auth');
 const { requireAdminSession } = require('../middleware/adminAuth');
 const Order = require('../models/Order');
@@ -49,14 +51,19 @@ router.post('/api/uploads/image', requireAuth, upload.single('file'), async (req
     const check = await validateImage(req.file.buffer);
     if (!check.ok) return res.status(400).json({ error: check.error });
 
-    const result = await uploadBuffer(req.file.buffer, {
+    // إعادة الترميز (هنا أو في Cloudinary): الصورة بتتبني من الأول، فأي بيانات
+    // مدسوسة جواها (سكريبت، ميتاداتا خبيثة) بتتشال في الطريق.
+    const opt = await optimizeImage(req.file.buffer, 'invitation');
+    const result = await uploadBuffer(opt ? opt.buffer : req.file.buffer, {
       folder: `mithaq/users/${req.user.id}/images`,
       resource_type: 'image',
-      // إعادة الترميز: Cloudinary بيعيد بناء الصورة من الأول، فأي بيانات
-      // مدسوسة جواها (سكريبت، ميتاداتا خبيثة) بتتشال في الطريق.
-      transformation: [{ width: 2000, height: 2000, crop: 'limit', fetch_format: 'auto', quality: 'auto' }],
-      // مانسمحش لـ Cloudinary يخمّن النوع من الاسم
-      format: check.mime === 'image/png' ? 'png' : 'jpg',
+      ...(opt
+        ? { format: opt.format }
+        : {
+          transformation: [{ width: 2000, height: 2000, crop: 'limit', fetch_format: 'auto', quality: 'auto' }],
+          // مانسمحش لـ Cloudinary يخمّن النوع من الاسم
+          format: check.mime === 'image/png' ? 'png' : 'jpg',
+        }),
     }, { where: 'upload-image', path: req.originalUrl, userId: req.user.id });
 
     return res.status(201).json({ url: result.secure_url, publicId: result.public_id });
@@ -135,11 +142,16 @@ router.post('/api/uploads/payment-proof', requireAuth, upload.single('file'), as
     const check = await validateImage(req.file.buffer);
     if (!check.ok) return res.status(400).json({ error: check.error });
 
-    const result = await uploadBuffer(req.file.buffer, {
+    const opt = await optimizeImage(req.file.buffer, 'receipt');
+    const result = await uploadBuffer(opt ? opt.buffer : req.file.buffer, {
       folder: `mithaq/payment-proofs/${req.user.id}`,
       resource_type: 'image',
-      transformation: [{ width: 2000, height: 2000, crop: 'limit', fetch_format: 'auto', quality: 'auto' }],
-      format: check.mime === 'image/png' ? 'png' : 'jpg',
+      ...(opt
+        ? { format: opt.format }
+        : {
+          transformation: [{ width: 2000, height: 2000, crop: 'limit', fetch_format: 'auto', quality: 'auto' }],
+          format: check.mime === 'image/png' ? 'png' : 'jpg',
+        }),
     }, { where: 'upload-receipt', path: req.originalUrl, userId: req.user.id });
 
     order.paymentProofUrl = result.secure_url;

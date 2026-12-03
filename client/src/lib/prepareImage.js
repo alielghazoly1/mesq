@@ -4,9 +4,12 @@
 // بكسل (نفس اللي Cloudinary بيعمله أصلاً) فتعدّي من غير ما العميل يحس.
 import { MAX_UPLOAD_BYTES } from './uploadLimits.js';
 
+// (2026-12-04) السيرفر بيصغّر أي صورة لـ 1600–2048 بكسل قبل Cloudinary
+// (utils/imageOptimize.js). هنا بنصغّرها على الموبايل كمان عشان الرفع يبقى أسرع على
+// نت العميل: صورة موبايل 4–6 ميجا بتتبعت ~400–700 كيلو.
 const MAX_SIDE = 2000;
-// تحت الحد بمسافة أمان — نسيب الملفات الصغيرة زي ما هي بجودتها الأصلية
-const SAFE_BYTES = 2.5 * 1024 * 1024;
+// صورة صغيرة أصلًا بتتبعت زي ما هي (السيرفر بيكمّل الباقي)
+const SMALL_BYTES = 700 * 1024;
 
 function toBlob(canvas, type, quality) {
   return new Promise((resolve) => {
@@ -33,12 +36,14 @@ async function decode(file) {
  */
 export async function prepareImage(file) {
   if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
-  if (file.size <= SAFE_BYTES) return file;
+  if (file.size <= SMALL_BYTES) return file;
   try {
     const src = await decode(file);
     const w = src.width || src.naturalWidth;
     const h = src.height || src.naturalHeight;
     const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+    // مقاسها مظبوط وحجمها معقول → زي ما هي
+    if (k === 1 && file.size <= 1.5 * 1024 * 1024) { if (src.close) src.close(); return file; }
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w * k));
     canvas.height = Math.max(1, Math.round(h * k));
@@ -49,12 +54,15 @@ export async function prepareImage(file) {
     if (src.close) src.close();
 
     const tries = keepAlpha
-      ? [['image/webp', 0.9], ['image/jpeg', 0.88]]
-      : [['image/jpeg', 0.88], ['image/jpeg', 0.75], ['image/jpeg', 0.6]];
+      // PNG ممكن يكون شفاف (لوجو/رسمة): WebP بس — المتصفح اللي مابيدعمهوش بيبعت الأصل
+      // والسيرفر بيصغّره ويحافظ على الشفافية (JPEG كان هيخلي الخلفية سودا)
+      ? (file.size > MAX_UPLOAD_BYTES ? [['image/webp', 0.9], ['image/jpeg', 0.88]] : [['image/webp', 0.9]])
+      : [['image/jpeg', 0.86], ['image/jpeg', 0.75], ['image/jpeg', 0.6]];
     for (const [type, q] of tries) {
       const blob = await toBlob(canvas, type, q);
       // المتصفح اللي مابيدعمش النوع بيرجّع PNG — مانقبلهوش لو أكبر
-      if (blob && blob.type === type && blob.size <= MAX_UPLOAD_BYTES) {
+      // ولازم تطلع أصغر من الأصل — وإلا مالهاش لازمة
+      if (blob && blob.type === type && blob.size <= MAX_UPLOAD_BYTES && blob.size < file.size) {
         const ext = type === 'image/webp' ? 'webp' : 'jpg';
         return new File([blob], (file.name || 'photo').replace(/\.[^.]+$/, '') + '.' + ext, { type });
       }

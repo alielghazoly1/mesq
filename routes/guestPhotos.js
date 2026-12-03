@@ -17,6 +17,7 @@ const Invitation = require('../models/Invitation');
 const GuestPhoto = require('../models/GuestPhoto');
 const { getCloudinary, isCloudinaryReady } = require('../config/cloudinary');
 const { uploadBuffer } = require('../utils/cloudinaryUpload');
+const { optimizeImage } = require('../utils/imageOptimize');
 const { validateImage, MAX_IMAGE_BYTES } = require('../utils/uploadSecurity');
 const { sanitizeText } = require('../utils/sanitize');
 const { requireAuth } = require('../middleware/auth');
@@ -112,16 +113,22 @@ router.post(
       const check = await validateImage(req.file.buffer);
       if (!check.ok) return res.status(400).json({ error: check.error });
 
-      const result = await uploadBuffer(req.file.buffer, {
+      // إعادة ترميز (بتشيل أي حاجة مدسوسة). (2026-12-04) بتتصغّر على السيرفر لـ 2048 بكسل
+      // بجودة عالية (كفاية لطباعة 4×6) بدل 3000 بأعلى جودة — المساحة على Cloudinary
+      // بقت ربع اللي كانت. لو التصغير فشل، الطريقة القديمة بالظبط.
+      const opt = await optimizeImage(req.file.buffer, 'guest');
+      const result = await uploadBuffer(opt ? opt.buffer : req.file.buffer, {
         folder: `mithaq/guest-photos/${invitation.shortId}`,
         resource_type: 'image',
         tags: [albumTag(invitation.shortId)],
-        // إعادة ترميز (بتشيل أي حاجة مدسوسة) بأعلى جودة — دي صور فرح
-        // الناس هتطبعها وتحتفظ بيها، مش مصغّرات
-        transformation: [{
-          width: MAX_STORED_SIDE, height: MAX_STORED_SIDE, crop: 'limit', quality: 'auto:best',
-        }],
-        format: check.mime === 'image/png' ? 'png' : 'jpg',
+        ...(opt
+          ? { format: opt.format }
+          : {
+            transformation: [{
+              width: MAX_STORED_SIDE, height: MAX_STORED_SIDE, crop: 'limit', quality: 'auto:best',
+            }],
+            format: check.mime === 'image/png' ? 'png' : 'jpg',
+          }),
       }, { where: 'upload-guest-photo', path: req.originalUrl });
 
       const photo = await GuestPhoto.create({
