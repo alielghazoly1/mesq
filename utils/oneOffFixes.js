@@ -2981,6 +2981,20 @@ const FIXES = [
     when: (c, inv) => inv.templateId === 'lace' && inv.groomName === 'Dawood' && inv.brideName === 'Sara',
     apply: async () => ({ groomName: 'Dawud', brideName: 'Sarah' }),
   },
+  {
+    // 4jxp3YZ (Lace عربي، مصطفى زيتون وميرنا الهادي) — بطلب المالك (2026-12-03): الميعاد في كل حتة يوم 24.
+    // العدّاد وتاريخ الدعوة (24/12/2026 6 مساءً) كانوا صح؛ نصّين من المحرر بس كانوا لسه على 23 (الأربعاء) →
+    // الخميس 24/12/2026. بس لو النصين لسه زي ما هما.
+    name: '4jxp3YZ-date-24',
+    shortId: '4jxp3YZ',
+    when: (c) => (c.texts || {}).lc6 === 'يوم الاربعاء الموافق 23/12/2026' || (c.texts || {}).lc94 === '23/12/2026',
+    apply(c) {
+      const t = { ...(c.texts || {}) };
+      if (t.lc6 === 'يوم الاربعاء الموافق 23/12/2026') t.lc6 = 'يوم الخميس الموافق 24/12/2026';
+      if (t.lc94 === '23/12/2026') t.lc94 = '24/12/2026';
+      return { 'customizations.texts': t };
+    },
+  },
 ];
 
 let done = false;
