@@ -19,6 +19,7 @@ const { generateShortId } = require('../utils/idGenerator');
 const { renderNewPathHtml, renderLegacyHtml } = require('../utils/renderInvitation');
 const { getCustomInvitation, applyCustomData, customLang, injectCustomInvitation } = require('../utils/customInvitations');
 const { optimizeTemplateAssets } = require('../utils/assetOptimize');
+const { rewriteSongUrls } = require('../utils/mediaCache');
 const { injectBeforeBodyEnd } = require('../utils/templateFixes');
 const { guestExtrasTags, hasGuestExtras } = require('../utils/guestExtras');
 const { shareImageSize: shareImageSize_, cachedShareImageSize, warmShareImageSize } = require('../utils/shareImageSize');
@@ -313,6 +314,8 @@ router.get('/i/:shortId', async (req, res) => {
     if (invitation.templateId && hasGuestExtras(invitation)) html = injectBeforeBodyEnd(html, guestExtrasTags(invitation, { editMode }));
     // الصور والفيديوهات التقيلة في قوالب Tilda → نسخ خفيفة عندنا (للضيوف بس، بعد تعديلات الكاستم)
     if (!editMode) html = optimizeTemplateAssets(html);
+    // الأغنية من سيرفرنا بدل Cloudinary (كل أغنية بتتحسب على Cloudinary مرة واحدة بس) — utils/mediaCache.js
+    if (!editMode) html = rewriteSongUrls(html, `${req.protocol}://${req.get('host')}`);
 
     res.set('Content-Type', 'text/html; charset=utf-8');
     // مهم: الصفحة دي لازم تتقدّم طازة كل مرة — لو اتكاشت (في المتصفح أو أي
@@ -756,6 +759,8 @@ router.get('/preview-sample/:templateId', async (req, res) => {
   // عنوان ووصف ورابط أصلي لجوجل بدل "دعوة فرح يوسف و أميرة" ورابط Tilda
   // + الصور والفيديوهات التقيلة في قوالب Tilda → نسخ خفيفة عندنا (utils/assetOptimize.js)
   let html = optimizeTemplateAssets(applyPreviewMeta(renderNewPathHtml(data), template));
+  // أغنية الديمو من سيرفرنا بدل Cloudinary — utils/mediaCache.js
+  html = rewriteSongUrls(html, `${req.protocol}://${req.get('host')}`);
   // بيكسل ميتا: الزائر فتح ديمو التصميم ده (على الموقع الحقيقي بس)
   if (process.env.NODE_ENV === 'production' || process.env.META_PIXEL_ON === '1') {
     // نفس الحدث من السيرفر كمان (Conversions API) بنفس event_id: ميتا كانت

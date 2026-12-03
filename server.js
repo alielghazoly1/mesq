@@ -221,6 +221,8 @@ const CLIENT_DIST = path.join(__dirname, 'client', 'dist');
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapXml());
 });
+// أغاني الدعوات من سيرفرنا بدل Cloudinary (كل أغنية بتتحسب على Cloudinary مرة واحدة بس) — utils/mediaCache.js
+app.get('/media/a/*', require('./utils/mediaCache').mediaRoute);
 // /gallery مكانتش صفحة أصلًا (كانت بتفتح فاضية) — التصاميم في الرئيسية
 app.get('/gallery', (req, res) => res.redirect(301, '/#gallery'));
 // جافاسكريبت وستايل /assets/ بالنسخة المضغوطة الجاهزة (brotli/gzip من وقت الـ build) للمتصفح اللي
