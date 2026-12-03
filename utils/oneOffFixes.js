@@ -2942,6 +2942,30 @@ const FIXES = [
       return set;
     },
   },
+  ...[['PTJ5Bex', 4], ['6pY2jp4', 1]].map(([sid, n]) => ({
+    // فحوصاتنا (2026-12-03 الساعة ٥ مساءً بتوقيت القاهرة) فتحت /i/<id> بمتصفح مش متعلّم كبوت، فاتعدّت زيارات ضيوف
+    // (PTJ5Bex ٤ و 6pY2jp4 واحدة: مباشر، كمبيوتر، زائر جديد كل مرة). بنشيلهم من إحصائيات اليوم ومن viewCount — مرة واحدة،
+    // ومن غير ما أي رقم ينزل تحت الصفر.
+    name: `${sid}-check-visits-20261203`,
+    shortId: sid,
+    select: 'viewCount fixes',
+    when: (c, inv) => !(inv.fixes && inv.fixes.checkVisits20261203),
+    async apply(c, inv) {
+      const InvitationDay = require('../models/InvitationDay');
+      const day = await InvitationDay.findOne({ shortId: sid, day: '2026-12-03' }).lean();
+      if (day) {
+        const dec = {};
+        const take = (k, v) => { const m = Math.min(n, v || 0); if (m > 0) dec[k] = -m; };
+        take('views', day.views); take('uniques', day.uniques);
+        take('src.direct', day.src && day.src.direct); take('dev.desktop', day.dev && day.dev.desktop);
+        take('hours.h17', day.hours && day.hours.h17);
+        if (Object.keys(dec).length) await InvitationDay.updateOne({ _id: day._id }, { $inc: dec });
+        console.log(`[oneOffFix] ${sid} day 2026-12-03 ${JSON.stringify(dec)}`);
+      }
+      await Invitation.collection.updateOne({ shortId: sid }, { $set: { 'fixes.checkVisits20261203': new Date() } });
+      return { viewCount: Math.max(0, (inv.viewCount || 0) - n) };
+    },
+  })),
   {
     // PTJ5Bex — العروسة (2026-12-03): اسمها بالإنجليزي Sherouk مش Shorouk. الاسم اللاتيني بيطلع في السطرين الإنجليزي
     // (fc5e / fc102e)، ولو كانت عدّلت السطرين دول من المحرر بيتصلّحوا هما كمان. كارت اللينك في custom-invitations/PTJ5Bex.js.
