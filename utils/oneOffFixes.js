@@ -2988,12 +2988,13 @@ const FIXES = [
     name: '4jxp3YZ-date-23',
     shortId: '4jxp3YZ',
     select: 'customizations weddingDateTime',
-    when: (c, inv) => !!inv.weddingDateTime && new Date(inv.weddingDateTime).toISOString() === '2026-12-24T16:00:00.000Z',
-    apply(c) {
+    // المخزّن ساعة حائط (6 مساءً = 18:00Z) والصفحة بتحوّله لتوقيت القاهرة — فبنرجّع نفس اللحظة المخزّنة يوم واحد بالظبط.
+    when: (c, inv) => !!inv.weddingDateTime && new Date(inv.weddingDateTime).toISOString().slice(0, 10) === '2026-12-24',
+    apply(c, inv) {
       const t = { ...(c.texts || {}) };
       if (t.lc6 === 'يوم الخميس الموافق 24/12/2026') t.lc6 = 'يوم الاربعاء الموافق 23/12/2026';
       if (t.lc94 === '24/12/2026') t.lc94 = '23/12/2026';
-      return { weddingDateTime: new Date('2026-12-23T16:00:00.000Z'), 'customizations.texts': t };
+      return { weddingDateTime: new Date(new Date(inv.weddingDateTime).getTime() - 864e5), 'customizations.texts': t };
     },
   },
 ];
