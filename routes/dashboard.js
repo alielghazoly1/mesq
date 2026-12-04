@@ -22,6 +22,7 @@ const { getPackage, EDIT_WINDOW_DAYS } = require('../packages/registry');
 const { editWindowInfo } = require('../utils/editWindow');
 const { invitationHasAlbum, ensureAlbumToken } = require('../utils/guestPhotos');
 const { invitationHasVoice } = require('../utils/guestVoices');
+const { MAX_OPEN_DRAFTS } = require('../utils/drafts');
 const { invitationInsights, cairoDay, lastDays } = require('../utils/inviteAnalytics');
 const InvitationDay = require('../models/InvitationDay');
 const { ensureVoicesToken } = require('../utils/voicesPage');
@@ -111,6 +112,8 @@ router.get('/api/dashboard', requireAuth, async (req, res) => {
     return res.json({
       // لو الحساب مسوّق (UGC)، الواجهة بتحوّل للوحة المسوّق بالكامل
       isUgc: !!req.user.isUgc,
+      // أقصى عدد مسودات مفتوحة (utils/drafts.js) — اللوحة بتنبّه العميل لما يوصله
+      draftsLimit: MAX_OPEN_DRAFTS,
       user: { name: req.user.name, email: req.user.email, country: req.user.country },
       subscription: {
         packageId: sub.packageId || null,

@@ -8,6 +8,7 @@
 // الأمان: كل ميزة بتتقفل مرتين — هنا في الواجهة (للشكل) وفي
 // routes/editor.js على السيرفر (للجد). الواجهة مش مصدر ثقة.
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useDeleteDraft } from '../components/dashboard/DeleteDraftButton.jsx';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
 import PublishedDialog from '../components/editor/PublishedDialog.jsx';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -29,7 +30,6 @@ import {
   useSaveDetailsMutation,
   usePublishInvitationMutation,
   useResetInvitationMutation,
-  useDeleteDraftMutation,
 } from '../store/api.js';
 import MusicPanel from '../components/editor/MusicPanel.jsx';
 import SharePanel from '../components/editor/SharePanel.jsx';
@@ -201,7 +201,9 @@ export default function EditorPage() {
   const [saveDetails] = useSaveDetailsMutation();
   const [publishInvitation, { isLoading: publishing }] = usePublishInvitationMutation();
   const [resetInvitation, { isLoading: resetting }] = useResetInvitationMutation();
-  const [deleteDraft, { isLoading: deleting }] = useDeleteDraftMutation();
+  // مسح المسودة: نفس الـ hook بتاع اللوحة (components/dashboard/DeleteDraftButton.jsx)
+  const draftDeleter = useDeleteDraft();
+  const deleting = draftDeleter.busyId === shortId;
   // حالة الرفع (صور + أغنية + صورة المشاركة) — كارت عايم تحت الشاشة بالنسبة والوقت الفاضل
   // (hooks/useUploads.js + components/upload/UploadProgress.jsx)
   const uploads = useUploads();
@@ -267,6 +269,8 @@ export default function EditorPage() {
   const [dlState, setDlState] = useState('');
   const [runtimeReady, setRuntimeReady] = useState(false);
   const [error, setError] = useState('');
+  // غلطة مسح المسودة (من الـ hook الموحّد) بتظهر في نفس مكان أخطاء المحرر
+  useEffect(() => { if (draftDeleter.error) setError(draftDeleter.error); }, [draftDeleter.error]);
   const [dirty, setDirty] = useState(false);
   const [sectionsBusy, setSectionsBusy] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -1498,13 +1502,7 @@ export default function EditorPage() {
   }
 
   async function discardDraft() {
-    if (!(await confirm({ title: t('editor.discardTitle'), message: t('editor.discardConfirm'), confirmText: t('editor.deleteYes'), tone: 'danger' }))) return;
-    try {
-      await deleteDraft(shortId).unwrap();
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err?.data?.error || t('editor.errorSave'));
-    }
+    if (await draftDeleter.remove(shortId)) navigate('/dashboard');
   }
 
   function copyLink() {

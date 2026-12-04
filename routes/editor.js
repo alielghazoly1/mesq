@@ -23,9 +23,8 @@ const { isEditWindowOpen, editWindowEndedBody } = require('../utils/editWindow')
 
 const router = express.Router();
 
-// أقصى عدد مسودات مفتوحة في نفس الوقت لكل عميل. المسودة مبتخصمش من
-// الرصيد، فمن غير الحد ده حد يقدر يعمل آلاف الدعوات من غير ما يدفع.
-const MAX_OPEN_DRAFTS = 5;
+// أقصى عدد مسودات مفتوحة في نفس الوقت لكل عميل — utils/drafts.js
+const { MAX_OPEN_DRAFTS, TOO_MANY_DRAFTS } = require('../utils/drafts');
 
 /**
  * بيجيب الدعوة ويتأكد إنها بتاعت اللي طالبها وإنها مميزة، وإن مدة التعديل
@@ -145,6 +144,10 @@ router.post('/api/editor/draft', requireAuth, async (req, res) => {
     if (openDrafts >= MAX_OPEN_DRAFTS) {
       return res.status(429).json({
         error: `عندك ${openDrafts} مسودات مفتوحة — انشر واحدة أو امسحها الأول.`,
+        // الواجهة بتودّي العميل لمسوداته على طول وتوريه زرار المسح (TemplateCard → /dashboard?drafts=1)
+        code: TOO_MANY_DRAFTS,
+        drafts: openDrafts,
+        limit: MAX_OPEN_DRAFTS,
       });
     }
 

@@ -16,6 +16,7 @@ import ShareTab from './ShareTab.jsx';
 import MediaTab from './MediaTab.jsx';
 import { thumbFor, thumbSetFor, THUMB_SIZES, fmtNum } from './dashUtils.js';
 import { countdownLabel, invTitle } from './InvitationRail.jsx';
+import DeleteDraftButton from './DeleteDraftButton.jsx';
 
 export default function InvitationPanel({ inv, lang, editEnded }) {
   const { t } = useTranslation();
@@ -101,6 +102,7 @@ export default function InvitationPanel({ inv, lang, editEnded }) {
               <Wand2 size={14} /> {inv.isDraft ? t('dash.continueDraft') : t('dash.edit')}
             </Link>
           ))}
+          <DeleteDraftButton inv={inv} name={title} variant="pill" className="flex-1 sm:flex-none" />
           {!inv.isDraft && (
             <a href={inv.url} target="_blank" rel="noopener noreferrer"
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-night px-4 py-2.5 text-[12.5px] font-bold text-ivory transition hover:bg-emerald sm:flex-none">

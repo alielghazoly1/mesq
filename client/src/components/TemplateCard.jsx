@@ -51,7 +51,14 @@ export default function TemplateCard({ template, index }) {
       if (!res || typeof res.shortId !== 'string' || !/^[A-Za-z0-9]{4,16}$/.test(res.shortId)) throw new Error('bad draft response');
       navigate(`/editor/${res.shortId}`);
     } catch (err) {
-      // لو حصل أي مانع (رصيد خلص، مسودات كتير مفتوحة) بنقوله السبب
+      // وصل لأقصى عدد مسودات؟ بنوديه لمسوداته على طول (اللوحة بتوريه أيقونة المسح على كل مسودة)
+      // بدل ما يقرا الرسالة ويدوّر هي فين — وبعد ما يمسح، زرار يرجّعه للتصميم ده نفسه
+      if (err?.data?.code === 'TOO_MANY_DRAFTS') {
+        setPickerOpen(false);
+        navigate(`/dashboard?drafts=1&from=${encodeURIComponent(template.id)}`);
+        return;
+      }
+      // لو حصل أي مانع تاني (رصيد خلص...) بنقوله السبب
       // ونسيبه يكمّل بالطريق العادي بدل ما نوقفه.
       setStartError(err?.data?.error || t('create.genericError'));
     }

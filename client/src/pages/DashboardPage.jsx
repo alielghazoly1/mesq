@@ -5,8 +5,8 @@
 //                الصور / المشاركة (لينكات + واتساب + QR)
 //   حسابك: أيقونة جنب التحية بتفتح صفحة /account (الاسم، الباسورد، الأجهزة)
 // الحالة (الدعوة المختارة، التبويب، الفترة، فلاتر الضيوف) في Redux: store/dashboardSlice.js
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
@@ -23,6 +23,7 @@ import UgcDashboard from './UgcDashboard.jsx';
 import DashHero from '../components/dashboard/DashHero.jsx';
 import InvitationRail from '../components/dashboard/InvitationRail.jsx';
 import InvitationPanel from '../components/dashboard/InvitationPanel.jsx';
+import DraftsLimitBanner from '../components/dashboard/DraftsLimitBanner.jsx';
 import { whatsappLink } from '../lib/contact.js';
 
 function Skeleton() {
@@ -84,7 +85,29 @@ export default function DashboardPage() {
   const selectedId = useSelector((s) => s.dashboard.selected);
   const lang = i18n.language === 'ar' ? 'ar' : 'en';
 
-  const invitations = data?.invitations || [];
+  // ?drafts=1: جاي من "عندك مسودات كتير" (TemplateCard) — تنبيه فوق الدعوات + المسودات أول الشريط
+  const [params, setParams] = useSearchParams();
+  const draftsMode = params.get('drafts') === '1';
+  const draftsFrom = params.get('from') || '';
+  const closeDrafts = () => setParams({}, { replace: true });
+
+  const all = data?.invitations || [];
+  const invitations = useMemo(
+    () => (draftsMode ? [...all.filter((i) => i.isDraft), ...all.filter((i) => !i.isDraft)] : all),
+    [all, draftsMode],
+  );
+  const draftCount = useMemo(() => all.filter((i) => i.isDraft).length, [all]);
+  const draftsLimit = data?.draftsLimit || 5;
+
+  // أول ما يوصل من "مسودات كتير": أول مسودة هي المختارة
+  const pickedDraft = useRef(false);
+  useEffect(() => {
+    if (!draftsMode || pickedDraft.current || !all.length) return;
+    pickedDraft.current = true;
+    const first = all.find((i) => i.isDraft);
+    if (first) dispatch(selectInvitation(first.shortId));
+  }, [draftsMode, all, dispatch]);
+
   const selected = invitations.find((i) => i.shortId === selectedId) || invitations[0] || null;
   useEffect(() => {
     if (selected && selected.shortId !== selectedId) dispatch(selectInvitation(selected.shortId));
@@ -168,6 +191,9 @@ export default function DashboardPage() {
           </motion.div>
         ) : (
           <div className="mb-8">
+            {draftsMode && (
+              <DraftsLimitBanner drafts={draftCount} limit={draftsLimit} from={draftsFrom} lang={lang} onClose={closeDrafts} />
+            )}
             <InvitationRail invitations={invitations} lang={lang} selected={selected?.shortId} />
             {selected && <InvitationPanel key={selected.shortId} inv={selected} lang={lang} editEnded={editEnded} />}
           </div>
