@@ -35,7 +35,6 @@ const TABS = [
 function Header({ data, userId, onBack }) {
   const u = data.user;
   const lastDev = u.device && u.device.last;
-  const lastWhere = u.where && u.where.last;
   return (
     <header className="rounded-2xl border border-line-lite bg-panel p-5" data-client-header>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -74,7 +73,7 @@ function Header({ data, userId, onBack }) {
         </span>
         <SignupBadge signup={u.signup} full />
         <span className="inline-flex items-center gap-1.5" data-header-place>
-          📍 {countryName(u.country)}{lastWhere && lastWhere.regionAr ? ` — ${lastWhere.regionAr}` : ''}
+          📍 {countryName(u.country)}
         </span>
         {lastDev && <span className="inline-flex items-center gap-1.5" data-header-device><Monitor size={12} /> {deviceTitle(lastDev)}</span>}
         <span className="inline-flex items-center gap-1.5"><Calendar size={12} /> سجّل {fmtDate(u.createdAt, true)}</span>

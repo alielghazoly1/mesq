@@ -9,6 +9,9 @@ const uiSlice = createSlice({
   initialState: {
     authModalOpen: false,
     authModalTab: 'login', // 'login' | 'register'
+    // ليه النافذة اتفتحت — 'pay' = من صفحة الدفع بعد ما الزائر اختار إيصاله (العنوان بيقوله
+    // "خطوة أخيرة عشان دفعتك تتسجّل"). null = فتح عادي.
+    authModalReason: null,
     // اسم العميل اللي لسه مسجّل — وجوده معناه نعرض شاشة الترحيب.
     // في الحالة مش في localStorage: دي لحظة واحدة مش تفضيل بيتحفظ.
     welcomeFor: null,
@@ -19,12 +22,20 @@ const uiSlice = createSlice({
     flash: null,
   },
   reducers: {
+    // openAuthModal('register') أو openAuthModal({ tab: 'register', reason: 'pay' })
     openAuthModal(state, action) {
+      const p = action.payload;
       state.authModalOpen = true;
-      state.authModalTab = action.payload || 'login';
+      state.authModalTab = (p && typeof p === 'object' ? p.tab : p) || 'login';
+      state.authModalReason = (p && typeof p === 'object' && p.reason) || null;
+    },
+    // التنقل بين "دخول" و"حساب جديد" جوه النافذة — بيحافظ على السبب (مثلًا 'pay')
+    switchAuthTab(state, action) {
+      state.authModalTab = action.payload === 'register' ? 'register' : 'login';
     },
     closeAuthModal(state) {
       state.authModalOpen = false;
+      state.authModalReason = null;
     },
     showWelcome(state, action) {
       state.welcomeFor = action.payload || '';
@@ -48,7 +59,7 @@ const uiSlice = createSlice({
 });
 
 export const {
-  openAuthModal, closeAuthModal, showWelcome, hideWelcome, setSupportOpen, toggleSupport,
+  openAuthModal, switchAuthTab, closeAuthModal, showWelcome, hideWelcome, setSupportOpen, toggleSupport,
   showFlash, hideFlash,
 } = uiSlice.actions;
 export default uiSlice.reducer;

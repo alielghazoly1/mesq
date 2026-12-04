@@ -17,10 +17,9 @@ export function deviceTitle(d) {
 function deviceSub(d) {
   return [d.os && `${d.os}${d.osVersion ? ` ${d.osVersion}` : ''}`, d.browser].filter(Boolean).join(' · ');
 }
+// الدولة بس — المحافظة اتشالت من العرض 2026-12-04 (طلب المالك: مش دقيقة ١٠٠٪)
 function placeText(g) {
-  if (!g) return '';
-  const c = countryName(g.country);
-  return g.regionAr ? `${c} — ${g.regionAr}` : c;
+  return g ? countryName(g.country) : '';
 }
 
 function Line({ icon: Icon, label, title, sub, empty, data }) {
@@ -45,7 +44,7 @@ export function ClientWherePanel({ user }) {
   const d = user.device || {};
   const legacy = !w.signup && !d.signup;
   return (
-    <Panel title="منين وداخل بإيه" subtitle="المكان من الإنترنت بتاعه (الدولة دقيقة — المحافظة تقريبية) · IP geolocation by DB-IP">
+    <Panel title="منين وداخل بإيه" subtitle="الدولة من الإنترنت بتاعه · IP geolocation by DB-IP">
       <div className="space-y-2.5" data-client-where>
         <Line
           icon={MapPin} label="دولة الحساب (اللي بتتحسب بيها الأسعار)" title={countryName(user.country)}
@@ -97,7 +96,7 @@ export function ClientDevicesPanel({ user }) {
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px] font-bold text-ivory">{deviceTitle(dv)}</div>
                   <div className="truncate text-[11.5px] text-ivory/45">
-                    {[deviceSub(dv), dv.regionAr || (dv.country && countryName(dv.country))].filter(Boolean).join(' · ')}
+                    {[deviceSub(dv), dv.country && countryName(dv.country)].filter(Boolean).join(' · ')}
                   </div>
                 </div>
                 <div className="shrink-0 text-end text-[11px] text-ivory/45">

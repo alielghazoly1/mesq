@@ -339,11 +339,9 @@ export default function PackagesPage() {
    * الضغط على الباقة بيوديه صفحة الدفع — مش بيغيّر كلمة الزرار ويسيبه
    * يدوّر على بيانات التحويل في آخر الصفحة.
    */
+  // من 2026-12-04 (طلب المالك): حتى الزائر من غير حساب بيروح صفحة الدفع على طول — بيدفع ويختار
+  // الإيصال، وبعدين بنطلب منه يعمل حسابه (CheckoutPage + hooks/useGuestProof.js)
   function handleOrder(pkg) {
-    if (!user) {
-      dispatch(openAuthModal('register'));
-      return;
-    }
     navigate(`/checkout/${pkg.id}`);
   }
 

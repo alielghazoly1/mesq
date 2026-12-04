@@ -71,10 +71,15 @@ router.get('/api/geo', (req, res) => {
 // GET /api/packages/payment-info — بيانات التحويل حسب بلد العميل:
 // المصري بيشوف فودافون كاش، وغيره بيشوف الحساب البنكي. البيانات نفسها
 // بتتحكم فيها من لوحة التحكم (utils/paymentSettings.js).
-router.get('/api/packages/payment-info', requireAuth, async (req, res) => {
+// من 2026-12-04 (طلب المالك): الزائر من غير حساب بيشوفها كمان (بدولته من الـ IP) — بيدفع ويختار الإيصال،
+// وبعدين يعمل حسابه والإيصال بيترفع لوحده. لو دولته مش معروفة خالص = "سجّل الأول" زي الأول.
+router.get('/api/packages/payment-info', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
   try {
+    const country = req.user ? req.user.country : geoFromReq(req).country;
+    if (!country) return res.status(401).json({ error: 'سجّل دخول الأول.' });
     const doc = await getPaymentSettings();
-    return res.json(publicPaymentInfo(doc, req.user.country));
+    return res.json(publicPaymentInfo(doc, country));
   } catch (err) {
     console.error('Error loading payment info:', err);
     return res.status(500).json({ error: 'حصل خطأ في السيرفر.' });

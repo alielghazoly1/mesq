@@ -27,6 +27,7 @@ import {
 import { openAuthModal } from '../store/uiSlice.js';
 import { prepareImage } from '../lib/prepareImage.js';
 import useUploads from '../hooks/useUploads.js';
+import useGuestProof from '../hooks/useGuestProof.js';
 import { UploadList, ButtonFill } from '../components/upload/UploadProgress.jsx';
 import { whatsappLink } from '../lib/contact.js';
 import Footer from '../components/Footer.jsx';
@@ -187,9 +188,10 @@ export default function CheckoutPage() {
   // منتهية، /me بيقول "مش داخل" والصفحة بتعرض "سجّل الأول" زي الأول بالظبط (والسيرفر بيرفض الطلب ده).
   // من غير التلميح (أو "0") = زي الأول: بتستنى /me.
   const signedInHint = typeof document !== 'undefined' && document.documentElement.dataset.auth === '1';
-  const { data: payInfo, isLoading: payLoading } = useGetPaymentInfoQuery(undefined, {
-    skip: !meData?.user && !(signedInHint && meLoading),
-  });
+  // من 2026-12-04 الزائر من غير حساب بيشوف طرق الدفع كمان (السيرفر بيحددها بدولته من الـ IP) —
+  // بيدفع ويختار الإيصال، وبعدين يعمل حسابه (useGuestProof تحت)
+  const { data: payInfo, isLoading: payLoading } = useGetPaymentInfoQuery(undefined);
+  void signedInHint;
   const [orderPackage] = useOrderPackageMutation();
   // رفع الإيصال بشريط تقدّم (hooks/useUploads.js) — الكارت تحت زرار الرفع، والزرار نفسه بيتملا
   const uploads = useUploads();
@@ -228,6 +230,16 @@ export default function CheckoutPage() {
 
   const user = meData?.user ?? null;
   const pkg = pkgData?.packages?.find((p) => p.id === packageId) || null;
+
+  // "ادفع الأول وسجّل بعدين": إيصال الزائر بيستنى لحد ما يعمل حسابه، وبعدين بيترفع لوحده
+  const guest = useGuestProof({
+    packageId,
+    user,
+    orderReady,
+    submitFile: (file) => uploadReceipt(file),
+    submitPhone: (phone) => submitSenderPhone(phone),
+    askAuth: () => dispatch(openAuthModal({ tab: 'register', reason: 'pay' })),
+  });
 
   // الطلب بيتسجّل أول ما يوصل الصفحة. السيرفر مبيعملش طلب جديد لو عنده
   // واحد معلّق لنفس الباقة، فإعادة تحميل الصفحة مش بتكرّر حاجة — وده
@@ -275,12 +287,9 @@ export default function CheckoutPage() {
     return stop;
   }, [payLoading, payInfo, pkg]);
 
-  function onPickFile(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setError('');
-    uploads.start({
+  /** رفع الإيصال للطلب المعلّق — Promise بتخلص لما يترفع (أو بترفض لو فشل) */
+  function uploadReceipt(file) {
+    return new Promise((resolve, reject) => uploads.start({
       key: 'receipt',
       kind: 'receipt',
       file,
@@ -291,17 +300,42 @@ export default function CheckoutPage() {
         dispatch(api.util.invalidateTags(['Packages', 'OrderStatus']));
         setUploaded(true);
         if (r && r.orderId) pixelTrack('AddPaymentInfo', pixelPackage(pkg), 'pay:' + r.orderId, 'pay_' + r.orderId);
+        resolve();
       },
       // السيرفر عنده إيصال للطلب ده خلاص — نوريه حالة المراجعة
       onError: (err) => {
         if (err?.data?.code === 'RECEIPT_UNDER_REVIEW') {
           dispatch(api.util.invalidateTags(['Packages', 'OrderStatus']));
           setUploaded(true);
+          resolve();
           return true;
         }
+        reject(err);
         return false;
       },
-    });
+    }));
+  }
+
+  /** الرقم اللي حوّل منه بدل الإيصال — Promise زي uploadReceipt */
+  async function submitSenderPhone(d) {
+    try {
+      const r = await sendPhone(d).unwrap();
+      setUploaded(true);
+      if (r && r.orderId) pixelTrack('AddPaymentInfo', pixelPackage(pkg), 'pay:' + r.orderId, 'pay_' + r.orderId);
+    } catch (err) {
+      if (err?.data?.code === 'RECEIPT_UNDER_REVIEW') { setUploaded(true); return; }
+      throw err;
+    }
+  }
+
+  function onPickFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    // زائر من غير حساب: الإيصال بيستنى هنا ونافذة التسجيل بتتفتح — بيترفع لوحده بعد الحساب
+    if (!user) { guest.hold({ kind: 'file', file, name: file.name }); return; }
+    uploadReceipt(file).catch(() => { /* كارت الرفع بيعرض الخطأ وزرار "جرّب تاني" */ });
   }
 
   async function onSendPhone(e) {
@@ -309,12 +343,10 @@ export default function CheckoutPage() {
     setError('');
     const d = senderPhone.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '').replace(/^(?:0020|20)(?=1)/, '0');
     if (!/^01[0125]\d{8}$/.test(d)) { setError(t('payment.phoneBad')); return; }
+    if (!user) { guest.hold({ kind: 'phone', phone: d }); return; }
     try {
-      const r = await sendPhone(d).unwrap();
-      setUploaded(true);
-      if (r && r.orderId) pixelTrack('AddPaymentInfo', pixelPackage(pkg), 'pay:' + r.orderId, 'pay_' + r.orderId);
+      await submitSenderPhone(d);
     } catch (err) {
-      if (err?.data?.code === 'RECEIPT_UNDER_REVIEW') { setUploaded(true); return; }
       setError(err?.data?.error || t('payment.phoneBad'));
     }
   }
@@ -328,7 +360,8 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!user) {
+  // الزائر بيكمّل عادي (بيدفع ويسجّل بعدين) — الشاشة دي بس لو السيرفر مقدرش يعرف دولته خالص
+  if (!user && (pkgData?.requiresAuth || !pkgData)) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="font-serif text-[19px] font-bold text-ink">{t('packages.authTitle')}</p>
@@ -917,9 +950,38 @@ export default function CheckoutPage() {
                 <p className="mt-3 text-[14px] font-extrabold text-ink">{t('checkout.reviewingTitle')}</p>
                 <p className="mx-auto mt-1.5 max-w-[42ch] text-[12.5px] leading-[1.9] text-ink-dim">{t('checkout.reviewingBody')}</p>
               </div>
+            ) : !user && guest.proof ? (
+              /* زائر اختار إيصاله (أو كتب رقمه) — مستني يعمل حسابه، وبعدها بيترفع لوحده */
+              <div className="rounded-2xl border border-emerald/30 bg-emerald/[0.06] p-5 text-center" data-guest-proof={guest.proof.kind}>
+                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald/15 text-emerald">
+                  <Check size={20} />
+                </span>
+                <p className="mt-3 text-[14px] font-extrabold text-ink">
+                  {guest.proof.kind === 'file' ? t('checkout.guestReceiptReady') : t('checkout.guestPhoneReady', { phone: guest.proof.phone })}
+                </p>
+                {guest.proof.kind === 'file' && guest.proof.name && (
+                  <p className="mt-1 truncate text-[11.5px] text-ink-dim" dir="ltr">{guest.proof.name}</p>
+                )}
+                <p className="mx-auto mt-1.5 max-w-[42ch] text-[12.5px] leading-[1.9] text-ink-dim">{t('checkout.guestLastStep')}</p>
+                <button
+                  type="button"
+                  onClick={guest.askAuth}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-l from-brass to-brass-soft py-3.5 text-[13.5px] font-extrabold text-[#241608] hover:brightness-105"
+                  data-guest-register
+                >
+                  {t('checkout.guestRegister')}
+                </button>
+                <button type="button" onClick={guest.clear} className="mt-2.5 text-[12px] font-bold text-ink-dim underline underline-offset-4 hover:text-ink" data-guest-change>
+                  {t('checkout.guestChange')}
+                </button>
+              </div>
             ) : (
               <>
                 <p className="mb-4 text-[13px] leading-relaxed text-ink-dim">{t('checkout.step2Hint')}</p>
+                {!user && <p className="-mt-2 mb-4 text-[12px] leading-relaxed text-emerald" data-guest-note>{t('checkout.guestNote')}</p>}
+                {guest.status === 'error' && (
+                  <p className="mb-3 rounded-xl bg-error/10 px-4 py-2.5 text-center text-[12px] font-bold text-error" role="alert">{t('checkout.guestFailed')}</p>
+                )}
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
@@ -1042,15 +1104,16 @@ export default function CheckoutPage() {
           </div>
           <button
             type="button"
-            onClick={() => (uploaded ? navigate('/dashboard') : fileRef.current?.click())}
+            onClick={() => (uploaded ? navigate('/dashboard') : !user && guest.proof ? guest.askAuth() : fileRef.current?.click())}
             disabled={uploading}
+            data-sticky-pay
             className={`relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-l from-brass to-brass-soft px-5 py-3 text-[13px] font-extrabold text-[#241608] ${uploading ? 'disabled:opacity-95' : 'disabled:opacity-60'}`}
           >
             {uploading && <ButtonFill pct={upPct} className="bg-white/35" />}
             <span className="relative inline-flex items-center gap-2">
               {uploading ? <Loader2 size={14} className="animate-spin" />
                 : uploaded ? <Check size={14} /> : <Upload size={14} />}
-              {uploaded ? t('checkout.goDashboard') : uploading && upPct != null ? `\u2066${upPct}%\u2069` : t('payment.uploadProof')}
+              {uploaded ? t('checkout.goDashboard') : !user && guest.proof ? t('checkout.guestRegisterShort') : uploading && upPct != null ? `\u2066${upPct}%\u2069` : t('payment.uploadProof')}
             </span>
           </button>
         </div>

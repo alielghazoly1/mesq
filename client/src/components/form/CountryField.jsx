@@ -1,13 +1,13 @@
 // خانة الدولة في التسجيل (طلب المالك 2026-12-04: "ما يقولوش يختار الدولة").
 //
 // الدولة بتتعرف لوحدها (hooks/useVisitorGeo.js — من الـ IP)، فمكان قايمة الدول بقى سطر صغير:
-//   "ده مكانك: 🇪🇬 مصر — القليوبية      [مش صح؟ غيّر]"  (طلب المالك: من غير أي كلام عن الأسعار)
+//   "ده مكانك: 🇪🇬 مصر      [مش صح؟ غيّر]"  (طلب المالك: من غير أي كلام عن الأسعار، والدولة بس —
+//   المحافظة اتشالت 2026-12-04 لأنها مش دقيقة ١٠٠٪)
 // "غيّر" (أو لو مفيش دولة معروفة خالص، أو فيه غلط عليها) بيفتح نفس قايمة الدول القديمة (CountrySelect).
 // الكومبوننت عرض بس — القيمة نفسها في react-hook-form (Controller) زي أي خانة.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin } from 'lucide-react';
-import useVisitorGeo from '../../hooks/useVisitorGeo.js';
 import { AnimatePresence, motion } from 'motion/react';
 import CountrySelect from './CountrySelect.jsx';
 import { COUNTRY_OPTIONS } from '../../data/countries.js';
@@ -22,9 +22,6 @@ export default function CountryField({ value, onChange, error }) {
   const lang = i18n.language === 'ar' ? 'ar' : 'en';
   const [editing, setEditing] = useState(false);
   const label = labelOf(value, lang);
-  // المحافظة بتتكتب جنب الدولة بس لو الدولة المختارة هي نفس اللي الـ IP قالها
-  const geo = useVisitorGeo();
-  const region = geo.ipCountry && geo.ipCountry === value ? (lang === 'ar' ? geo.regionAr : geo.region) : '';
   // مفيش دولة معروفة، أو فيه غلط → القايمة مفتوحة على طول
   useEffect(() => { if (error) setEditing(true); }, [error]);
   const showSelect = editing || !value || !label;
@@ -47,7 +44,7 @@ export default function CountryField({ value, onChange, error }) {
             <MapPin size={15} className="shrink-0 text-emerald" />
             <span className="min-w-0 flex-1 text-[13px] leading-snug text-ink">
               <span className="block text-[11.5px] text-ink-dim">{t('auth.countryAutoHint')}</span>
-              <span className="font-extrabold" data-country-place>{label}{region ? ` — ${region}` : ''}</span>
+              <span className="font-extrabold" data-country-place>{label}</span>
             </span>
             <button
               type="button"

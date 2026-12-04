@@ -17,7 +17,7 @@ import {
   X, Eye, EyeOff, Mail, Lock, User, Check, AlertCircle, Loader2, ArrowLeft, ArrowRight,
 } from 'lucide-react';
 import { api, useLoginMutation, useRegisterMutation, useGoogleCompleteMutation } from '../store/api.js';
-import { closeAuthModal, openAuthModal, showWelcome } from '../store/uiSlice.js';
+import { closeAuthModal, switchAuthTab, showWelcome } from '../store/uiSlice.js';
 import { pixelTrack } from '../lib/metaPixel.js';
 import CountryField from './form/CountryField.jsx';
 import PhoneField from './form/PhoneField.jsx';
@@ -328,6 +328,9 @@ function RegisterForm({ onEmailTaken }) {
   const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = form;
   useAutoCountry(form);
   const [doRegister, { isLoading, error, reset }] = useRegisterMutation();
+  // من صفحة الدفع: مفيش شاشة ترحيب — الإيصال بيترفع في نفس اللحظة، ولينكات الترحيب كانت ممكن توديه
+  // صفحة تانية قبل ما يخلص
+  const forPay = useSelector((s) => s.ui.authModalReason) === 'pay';
   const country = useWatch({ control, name: 'country' }) || '';
   const pw = useWatch({ control, name: 'password' }) || '';
   const name = useWatch({ control, name: 'name' }) || '';
@@ -342,7 +345,7 @@ function RegisterForm({ onEmailTaken }) {
       const res = await doRegister({ ...values, ...phonePayload(values.phone), email: values.email.trim(), name: values.name.trim() }).unwrap();
       finishAuth(dispatch);
       // شاشة الترحيب مكان فورم التسجيل على طول — من غير أي فراغ بينهم
-      dispatch(showWelcome((res && res.user && res.user.name) || values.name || ''));
+      if (!forPay) dispatch(showWelcome((res && res.user && res.user.name) || values.name || ''));
       if (res && res.user) pixelTrack('CompleteRegistration', { content_name: 'email' }, 'signup', 'reg_' + res.user.id);
     } catch { /* الخطأ بيتعرض تحت */ }
   }
@@ -460,6 +463,7 @@ function GoogleCompleteForm({ pending, profile, onBack, onLogin }) {
   const { register, handleSubmit, control, getValues, formState: { errors } } = form;
   useAutoCountry(form);
   const [complete, { isLoading, error, reset }] = useGoogleCompleteMutation();
+  const forPay = useSelector((s) => s.ui.authModalReason) === 'pay';
   const serverMsg = error?.data?.error || '';
   const phoneServer = error?.data?.field === 'phone' ? phoneServerText(t, error.data, (getValues('phone') || {}).country) : '';
   const country = useWatch({ control, name: 'country' }) || '';
@@ -469,7 +473,7 @@ function GoogleCompleteForm({ pending, profile, onBack, onLogin }) {
       const res = await complete({ pending, ...values, ...phonePayload(values.phone), name: values.name.trim() }).unwrap();
       finishAuth(dispatch);
       if (res && res.isNew) {
-        dispatch(showWelcome((res.user && res.user.name) || values.name || ''));
+        if (!forPay) dispatch(showWelcome((res.user && res.user.name) || values.name || ''));
         if (res.user) pixelTrack('CompleteRegistration', { content_name: 'google' }, 'signup', 'reg_' + res.user.id);
       }
     } catch { /* الخطأ بيتعرض تحت */ }
@@ -548,6 +552,8 @@ export default function AuthModal() {
   const { t } = useTranslation();
   const open = useSelector((s) => s.ui.authModalOpen);
   const tab = useSelector((s) => s.ui.authModalTab);
+  // اتفتحت من صفحة الدفع (الزائر اختار إيصاله) → العنوان بيقوله ليه محتاجين حساب
+  const forPay = useSelector((s) => s.ui.authModalReason) === 'pay';
   // عميل جديد رجع من جوجل — بيكمّل خطوة الدولة/الواتساب مكان الفورمز
   const [googleNew, setGoogleNew] = useState(null);
   // "الإيميل ده عليه حساب — ادخل بيه": بننقل الإيميل لفورم الدخول
@@ -612,15 +618,15 @@ export default function AuthModal() {
                   pending={googleNew.pending}
                   profile={googleNew.profile}
                   onBack={() => setGoogleNew(null)}
-                  onLogin={() => { setGoogleNew(null); dispatch(openAuthModal('login')); }}
+                  onLogin={() => { setGoogleNew(null); dispatch(switchAuthTab('login')); }}
                 />
               ) : (
                 <>
                   <div className="mb-4 pe-9 text-start">
                     <h2 id="auth-title" className="font-serif text-[21px] font-bold leading-tight text-ink sm:text-[24px]">
-                      {isLogin ? t('auth.loginTitle') : t('auth.registerTitle')}
+                      {forPay ? t(isLogin ? 'auth.payLoginTitle' : 'auth.payTitle') : isLogin ? t('auth.loginTitle') : t('auth.registerTitle')}
                     </h2>
-                    <p className="mt-0.5 text-[13px] text-ink-dim">{isLogin ? t('auth.loginSub') : t('auth.registerSub')}</p>
+                    <p className="mt-0.5 text-[13px] text-ink-dim" data-auth-sub>{forPay ? t(isLogin ? 'auth.payLoginSub' : 'auth.paySub') : isLogin ? t('auth.loginSub') : t('auth.registerSub')}</p>
                   </div>
 
                   {/* اختيار دخول / حساب جديد */}
@@ -631,7 +637,7 @@ export default function AuthModal() {
                         type="button"
                         role="tab"
                         aria-selected={tab === x.key}
-                        onClick={() => dispatch(openAuthModal(x.key))}
+                        onClick={() => dispatch(switchAuthTab(x.key))}
                         className={`relative h-9 rounded-xl text-[14px] font-bold transition-colors ${tab === x.key ? 'text-ink' : 'text-ink-dim hover:text-ink'}`}
                         data-auth-tab={x.key}
                       >
@@ -660,7 +666,7 @@ export default function AuthModal() {
                       {isLogin ? (
                         <LoginForm presetEmail={presetEmail} />
                       ) : (
-                        <RegisterForm onEmailTaken={(email) => { setPresetEmail(email); dispatch(openAuthModal('login')); }} />
+                        <RegisterForm onEmailTaken={(email) => { setPresetEmail(email); dispatch(switchAuthTab('login')); }} />
                       )}
                     </motion.div>
                   </AnimatePresence>
@@ -669,7 +675,7 @@ export default function AuthModal() {
                     {isLogin ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
                     <button
                       type="button"
-                      onClick={() => dispatch(openAuthModal(isLogin ? 'register' : 'login'))}
+                      onClick={() => dispatch(switchAuthTab(isLogin ? 'register' : 'login'))}
                       className="font-extrabold text-emerald hover:underline"
                     >
                       {isLogin ? t('auth.createOne') : t('auth.loginLink')}
