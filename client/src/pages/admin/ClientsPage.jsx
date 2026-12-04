@@ -1,15 +1,13 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { AnimatePresence } from 'motion/react';
 import { Search, Crown, Ban, PauseCircle, MessageCircle } from 'lucide-react';
 import { useGetUsersQuery } from '../../store/adminApi.js';
 import {
-  setUsersQuery, setUsersStatus, setUsersPage, openUser, closeUser,
+  setUsersQuery, setUsersStatus, setUsersPage, openUser,
 } from '../../store/adminSlice.js';
 import {
   Panel, Badge, Table, Row, Cell, Spinner, Empty, Tabs, Pager, Field, fmtDate, fmtNum, LiveDot, fmtLastSeen,
 } from '../../components/admin/ui.jsx';
 import { countryName, waLink } from './format.js';
-import ClientDrawer from './ClientDrawer.jsx';
 import SignupBadge from './SignupBadge.jsx';
 import SourceBadge from './SourceBadge.jsx';
 import { PinButton, PinnedStrip } from '../../components/admin/Pins.jsx';
@@ -30,7 +28,7 @@ const FILTERS = [
 
 export default function ClientsPage() {
   const dispatch = useDispatch();
-  const { usersQuery, usersStatus, usersPage, openUserId } = useSelector((s) => s.admin);
+  const { usersQuery, usersStatus, usersPage } = useSelector((s) => s.admin);
   const { data, isLoading, isFetching } = useGetUsersQuery({
     q: usersQuery, status: usersStatus, page: usersPage,
   }, {
@@ -156,17 +154,6 @@ export default function ClientsPage() {
         )}
       </Panel>
 
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && (
-        <button
-          type="button"
-          aria-label="اقفل"
-          onClick={() => dispatch(closeUser())}
-          className="fixed inset-0 z-40 bg-black/55"
-        />
-      )}
     </div>
   );
 }

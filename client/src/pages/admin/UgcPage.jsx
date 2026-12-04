@@ -1,17 +1,15 @@
 // صفحة المسوّقين (UGC) — كل حسابات العمولة اللي المالك عاملها، وإحصائياتهم،
 // والأهم: عليه فلوس قد إيه لكل واحد (المتاح للسحب). بالضغط على أي مسوّق
 // بيفتح ملفه الكامل (تقدر توصله، تغيّر نسبته، تشوف تفاصيله).
-import { useDispatch, useSelector } from 'react-redux';
-import { AnimatePresence } from 'motion/react';
+import { useDispatch } from 'react-redux';
 import { Users, Wallet, Crown, MessageCircle, Link2, Clock } from 'lucide-react';
 import { useGetUgcQuery } from '../../store/adminApi.js';
-import { openUser, closeUser } from '../../store/adminSlice.js';
+import { openUser } from '../../store/adminSlice.js';
 import {
   Panel, StatTile, Badge, Table, Row, Cell, Spinner, Empty, fmtDate, fmtNum, fmtMoney,
 } from '../../components/admin/ui.jsx';
 import { useMoneyHidden } from '../../components/admin/moneyPrivacy.js';
 import { countryName, waLink } from './format.js';
-import ClientDrawer from './ClientDrawer.jsx';
 
 // بيعرض مبلغ بعملتيه (جنيه/دولار) فوق بعض — نعرض اللي فيه رقم بس، وإلا "—"
 function Money({ egp, usd, sar, eur, tone = 'text-ivory' }) {
@@ -26,7 +24,6 @@ function Money({ egp, usd, sar, eur, tone = 'text-ivory' }) {
 
 export default function UgcPage() {
   const dispatch = useDispatch();
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const { data, isLoading, isFetching } = useGetUgcQuery();
   const affiliates = data?.affiliates || [];
   const t = data?.totals;
@@ -95,12 +92,6 @@ export default function UgcPage() {
         )}
       </Panel>
 
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && (
-        <button type="button" aria-label="اقفل" onClick={() => dispatch(closeUser())} className="fixed inset-0 z-40 bg-black/55" />
-      )}
     </div>
   );
 }

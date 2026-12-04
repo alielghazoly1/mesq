@@ -2,7 +2,7 @@
 // كام شخص دخل ← كام سجّل ← كام دفع ← كام فلوس، وقد إيه صرفت عليه ومكسبك منه.
 // وتحت كل إعلان أسامي اللي سجّلوا منه: مين دفع، مين رفع إيصال ومستني، ومين مادفعش.
 import { useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Target, Plus, Copy, Check, Link2, Users, Crown, Wallet, Eye, Archive, ArchiveRestore,
@@ -13,7 +13,7 @@ import {
 import {
   useGetCampaignsQuery, useGetCampaignQuery, useCreateCampaignMutation, useUpdateCampaignMutation, useShareCampaignMutation,
 } from '../../store/adminApi.js';
-import { openUser, closeUser } from '../../store/adminSlice.js';
+import { openUser } from '../../store/adminSlice.js';
 import {
   Panel, StatTile, Badge, Btn, Field, Spinner, Empty, fmtNum, fmtMoney, fmtDate, LiveDot,
 } from '../../components/admin/ui.jsx';
@@ -21,7 +21,6 @@ import JourneyTimeline from './JourneyTimeline.jsx';
 import { pageLabel, fmtDur, KIND_LABEL } from './journeyUtils.js';
 import { AreaTrend, COLORS } from '../../components/admin/Charts.jsx';
 import { countryName, waLink } from './format.js';
-import ClientDrawer from './ClientDrawer.jsx';
 import { useMoneyHidden } from '../../components/admin/moneyPrivacy.js';
 import MetaTrackingPanel from '../../components/admin/MetaTrackingPanel.jsx';
 
@@ -633,7 +632,6 @@ function CampaignCard({ c, rate, open, onToggle }) {
 
 export default function CampaignsPage() {
   const dispatch = useDispatch();
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const { data, isLoading, isFetching } = useGetCampaignsQuery(undefined, { pollingInterval: 20000, skipPollingIfUnfocused: true, refetchOnMountOrArgChange: true, refetchOnFocus: true });
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState(null);
@@ -757,9 +755,6 @@ export default function CampaignsPage() {
         </>
       )}
 
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
     </div>
   );
 }

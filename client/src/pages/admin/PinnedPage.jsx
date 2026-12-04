@@ -2,15 +2,12 @@
 // بتثبّت من الدبوس جنب أي عميل/دعوة (أو من ملف العميل)، وتكتب ملاحظة
 // قصيرة على كل واحد. الأحدث تثبيتًا فوق.
 import { useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { Pin, Search, Users, FileText } from 'lucide-react';
 import { useGetPinsQuery } from '../../store/adminApi.js';
-import { closeUser } from '../../store/adminSlice.js';
 import { Spinner, Field, Tabs, fmtNum } from '../../components/admin/ui.jsx';
 import { PinnedClientCard, PinnedInvitationCard } from '../../components/admin/Pins.jsx';
-import ClientDrawer from './ClientDrawer.jsx';
 
 const match = (q, ...vals) => !q || vals.some((v) => String(v || '').toLowerCase().includes(q));
 // الأرقام متخزّنة دولي (+966501234567) والمالك بيكتب المحلي (0501234567): مقارنة بالأرقام بس من غير الأصفار اللي في الأول
@@ -20,8 +17,6 @@ const phoneMatch = (q, phone) => {
 };
 
 export default function PinnedPage() {
-  const dispatch = useDispatch();
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'invitations' ? 'invitations' : 'users';
   const [q, setQ] = useState('');
@@ -99,12 +94,6 @@ export default function PinnedPage() {
         </div>
       )}
 
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && (
-        <button type="button" aria-label="اقفل" onClick={() => dispatch(closeUser())} className="fixed inset-0 z-40 bg-black/55" />
-      )}
     </div>
   );
 }

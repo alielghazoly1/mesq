@@ -4,20 +4,19 @@
 // اليوم والنوع في اللينك (?day=&kind=) — فكروت النظرة العامة بتفتح عليه مباشرة.
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronRight, ChevronLeft, CalendarDays, CheckCircle2, Receipt, Wallet, Crown, Sparkles, RotateCcw, Timer,
   X, MessageCircle, Mail, Globe, Smartphone, Monitor, Tablet, ExternalLink, User, Package, Clock, MapPin, FileText, Eye,
 } from 'lucide-react';
 import { useGetOrdersDayQuery } from '../../store/adminApi.js';
-import { openUser, closeUser } from '../../store/adminSlice.js';
+import { openUser } from '../../store/adminSlice.js';
 import { Badge, Btn, Spinner, Empty, fmtDate, fmtNum, fmtMoney } from '../../components/admin/ui.jsx';
 import { countryName, waLink } from './format.js';
 import { useMoneyHidden } from '../../components/admin/moneyPrivacy.js';
 import SignupBadge from './SignupBadge.jsx';
 import SourceBadge from './SourceBadge.jsx';
-import ClientDrawer from './ClientDrawer.jsx';
 
 const DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -131,7 +130,6 @@ function OrderDetail({ o, onClose, onOpenClient }) {
 
 export default function OrdersDayPage() {
   const dispatch = useDispatch();
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const [params, setParams] = useSearchParams();
   const day = params.get('day') || '';
   const kind = params.get('kind') === 'created' ? 'created' : 'activated';
@@ -263,10 +261,6 @@ export default function OrdersDayPage() {
           </>
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && <button type="button" aria-label="اقفل" onClick={() => dispatch(closeUser())} className="fixed inset-0 z-40 bg-black/55" />}
     </div>
   );
 }

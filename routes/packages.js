@@ -15,38 +15,57 @@ const { getPaymentSettings, publicPaymentInfo } = require('../utils/paymentSetti
 const { pricedPackagesFor, priceForOrder } = require('../utils/pricing');
 const { enqueueCheckoutHelp } = require('../utils/whatsapp/outbox');
 const metaCapi = require('../utils/metaCapi');
+const { geoFromReq } = require('../utils/geo');
 
 const router = express.Router();
 
 // GET /api/packages — الباقات بالعملة المناسبة.
 //
-// الأسعار مبتظهرش لزائر مش مسجّل خالص. السبب عملي مش تسويقي: السعر
-// نفسه بيختلف حسب دولة العميل (جنيه للمصريين، دولار لغيرهم)، ودولته
-// بتتعرف من حسابه. فلو وريناه أسعار قبل ما يسجّل، هنبقى بنوريه سعر
-// ممكن يتغيّر قدامه بعد التسجيل — وده أسوأ من إننا نستناه يسجّل.
+// المسجّل: بعملة دولة حسابه (هي اللي بتتحسب بيها الطلبات).
+// الزائر (من 2026-12-04، طلب المالك "لو هو من مصر هنعرض له الأسعار بتاعت مصر"): بعملة دولته من الـ IP
+// (utils/geo.js) — نفس الدولة اللي التسجيل بيحطها له لوحده بعد كده، فالسعر مابيتغيّرش قدامه.
+// لو الـ IP مش معروف خالص (نادر) بنرجع للقديم: "سجّل الأول عشان تشوف الأسعار".
+// الرد بيختلف من زائر للتاني → private/no-store عشان أي كاش (CDN) مايخزّنهوش.
 router.get('/api/packages', async (req, res) => {
-  if (!req.user) {
-    return res.json({
-      requiresAuth: true, packages: [], currency: null, subscription: null,
-      editWindowDays: EDIT_WINDOW_DAYS,
-    });
-  }
+  res.set('Cache-Control', 'private, no-store');
   try {
-    const country = req.user.country;
+    const guestCountry = req.user ? '' : geoFromReq(req).country;
+    if (!req.user && !guestCountry) {
+      return res.json({
+        requiresAuth: true, packages: [], currency: null, subscription: null,
+        editWindowDays: EDIT_WINDOW_DAYS,
+      });
+    }
+    const country = req.user ? req.user.country : guestCountry;
     return res.json({
       requiresAuth: false,
+      guest: !req.user,
+      country,
       packages: await pricedPackagesFor(country, req.query.lang),
       currency: currencyForCountry(country),
-      subscription: req.user.subscription || null,
+      subscription: req.user ? (req.user.subscription || null) : null,
       // مدة التعديل بعد التفعيل (بالأيام) — الواجهة بتكتبها للعميل من هنا،
       // مش رقم متكتوب في الترجمة، عشان أي تغيير في الإعداد يبان لوحده
       editWindowDays: EDIT_WINDOW_DAYS,
-      edit: editWindowInfo(req.user.subscription),
+      edit: req.user ? editWindowInfo(req.user.subscription) : null,
     });
   } catch (err) {
     console.error('Error loading packages:', err);
     return res.status(500).json({ error: 'حصل خطأ في السيرفر.' });
   }
+});
+
+// GET /api/geo — الزائر منين (من الـ IP): الواجهة بتستخدمها عشان تحط دولته في التسجيل لوحدها
+// (من غير ما تسأله) وتعرض العملة الصح. مفيش أي حاجة بتتحفظ هنا.
+router.get('/api/geo', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const g = geoFromReq(req);
+  return res.json({
+    country: g.country || null,
+    region: g.region || null,
+    regionAr: g.regionAr || null,
+    currency: g.country ? currencyForCountry(g.country) : null,
+  });
 });
 
 // GET /api/packages/payment-info — بيانات التحويل حسب بلد العميل:

@@ -1,17 +1,15 @@
 // صفحة طلبات السحب — المسوّقين (UGC) بيطلبوا سحب أرباحهم فودافون كاش، وإنت
 // بتحوّل وتأكّد (paid) أو ترفض (rejected). بالضغط على العميل بيفتح ملفه.
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { Check, X, MessageCircle } from 'lucide-react';
 import { useGetWithdrawalsQuery, useResolveWithdrawalMutation } from '../../store/adminApi.js';
-import { openUser, closeUser } from '../../store/adminSlice.js';
-import { AnimatePresence } from 'motion/react';
+import { openUser } from '../../store/adminSlice.js';
 import {
   Panel, Badge, Btn, Table, Row, Cell, Spinner, Empty, Tabs, fmtDate, fmtMoney, fmtNum,
 } from '../../components/admin/ui.jsx';
 import { useMoneyHidden } from '../../components/admin/moneyPrivacy.js';
 import { waLink } from './format.js';
-import ClientDrawer from './ClientDrawer.jsx';
 
 const FILTERS = [
   { value: 'pending', label: 'مستنية' },
@@ -22,7 +20,6 @@ const FILTERS = [
 
 export default function WithdrawalsPage() {
   const dispatch = useDispatch();
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const [status, setStatus] = useState('pending');
   const hideMoney = useMoneyHidden(); // "إخفاء الفلوس" (الأمان) → عمود المبلغ بيتشال
   const [page, setPage] = useState(1);
@@ -135,12 +132,6 @@ export default function WithdrawalsPage() {
         )}
       </Panel>
 
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && (
-        <button type="button" aria-label="اقفل" onClick={() => dispatch(closeUser())} className="fixed inset-0 z-40 bg-black/55" />
-      )}
     </div>
   );
 }

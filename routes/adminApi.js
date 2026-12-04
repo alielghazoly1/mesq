@@ -67,6 +67,7 @@ const { logAdminAction } = require('../utils/adminAudit');
 const { requireAdminSession, destroyOtherAdminSessions } = require('../middleware/adminAuth');
 const twoFactor = require('../utils/adminTwoFactor');
 const metaCapi = require('../utils/metaCapi');
+const { clientWhereAndDevices } = require('../utils/clientProfile');
 
 const router = express.Router();
 
@@ -665,6 +666,8 @@ router.get('/admin/api/users/:id', requireAdminSession, async (req, res) => {
 
     // طريقة التسجيل (الباسورد نفسه مش بيطلع — بس هل فيه باسورد ولا لأ)
     const hasPassword = !!(await User.exists({ _id: user._id, passwordHash: { $nin: ['', null] } }));
+    // منين وداخل بإيه وإمتى (utils/clientProfile.js)
+    const profile = await clientWhereAndDevices(user);
 
     return res.json({
       user: {
@@ -684,6 +687,9 @@ router.get('/admin/api/users/:id', requireAdminSession, async (req, res) => {
         firstVisitAt: user.firstVisitAt || null,
         // جه من لينك إعلان؟ (كود الإعلان — صفحة الإعلانات)
         campaign: user.campaign || null,
+        where: profile.where,
+        device: profile.device,
+        visitHours: profile.hours,
         subscription: {
           packageId: sub.packageId || null,
           packageName: pkg ? (pkg.name.ar || pkg.name.en) : null,

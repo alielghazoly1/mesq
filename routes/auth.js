@@ -16,6 +16,7 @@ const { verifyGoogleIdToken, signPending, readPending, getGoogleConfig } = requi
 const metaCapi = require('../utils/metaCapi');
 const { markIfBanned } = require('../utils/banGate');
 const { normalizePhone, phoneOwnerFilter } = require('../utils/phone');
+const { signupCountry, signupFields, recordUserSeen } = require('../utils/visitorInfo');
 
 const router = express.Router();
 
@@ -72,7 +73,8 @@ router.post('/api/auth/register', async (req, res) => {
     const email = String((req.body && req.body.email) || '').trim().toLowerCase();
     const password = String((req.body && req.body.password) || '');
     const name = sanitizeText(req.body && req.body.name, 80);
-    const country = String((req.body && req.body.country) || '').trim().toUpperCase();
+    // الدولة: اللي العميل أكّدها/غيّرها، وإلا من الـ IP بتاعه (utils/geo.js) — مابقيناش بنسأله
+    const country = signupCountry(req, req.body && req.body.country);
 
     if (!isValidEmail(email)) {
       return res.status(400).json({ error: 'من فضلك اكتب إيميل صحيح.' });
@@ -84,7 +86,7 @@ router.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ error: 'من فضلك اكتب اسمك.' });
     }
     if (!isValidCountryCode(country)) {
-      return res.status(400).json({ error: 'من فضلك اختار الدولة.' });
+      return res.status(400).json({ error: 'من فضلك اختار الدولة.', field: 'country', code: 'country_required' });
     }
     const ph = phoneFromBody(req.body, country);
     if (ph.error) return res.status(400).json(ph.error);
@@ -108,6 +110,7 @@ router.post('/api/auth/register', async (req, res) => {
       user = await User.create({
         email, passwordHash, name, country, phone, referredBy,
         campaign, campaignAt: campaign ? new Date() : null,
+        ...signupFields(req),
       });
     } catch (err) {
       // خطأ "قيمة مكررة" — نعرف الحقل بالظبط ونرجّع رسالته الصح، مش
@@ -178,6 +181,7 @@ router.post('/api/auth/login', async (req, res) => {
     }
 
     await createSession(res, user._id);
+    recordUserSeen(user._id, req); // آخر مكان وجهاز دخل منهم (مش بنستناه)
     return res.json({ user: publicUser(user) });
   } catch (err) {
     console.error('Error logging in:', err);
@@ -224,6 +228,7 @@ router.post('/api/auth/google', async (req, res) => {
         await User.updateOne({ _id: user._id, googleId: { $exists: false } }, { $set: { googleId: g.sub } });
       }
       await createSession(res, user._id);
+      recordUserSeen(user._id, req);
       return res.json({ user: publicUser(user) });
     }
 
@@ -243,9 +248,9 @@ router.post('/api/auth/google/complete', async (req, res) => {
   try {
     const p = readPending(req.body && req.body.pending);
     if (!p) return res.status(400).json({ error: 'الخطوة دي خلص وقتها — دوس على زرار جوجل تاني.', expired: true });
-    const country = String((req.body && req.body.country) || '').trim().toUpperCase();
+    const country = signupCountry(req, req.body && req.body.country);
     const name = sanitizeText((req.body && req.body.name) || p.name, 80) || p.email.split('@')[0].slice(0, 80);
-    if (!isValidCountryCode(country)) return res.status(400).json({ error: 'من فضلك اختار الدولة.' });
+    if (!isValidCountryCode(country)) return res.status(400).json({ error: 'من فضلك اختار الدولة.', field: 'country', code: 'country_required' });
 
     // ممكن يكون اتعمل حساب بنفس الإيميل/جوجل في الدقايق اللي فاتت (تابين مفتوحين)
     const existing = await User.findOne({ $or: [{ googleId: p.sub }, { email: p.email }] });
@@ -269,6 +274,7 @@ router.post('/api/auth/google/complete', async (req, res) => {
       user = await User.create({
         email: p.email, googleId: p.sub, name, country, phone, referredBy,
         campaign, campaignAt: campaign ? new Date() : null,
+        ...signupFields(req),
       });
     } catch (err) {
       if (err.code === 11000) {

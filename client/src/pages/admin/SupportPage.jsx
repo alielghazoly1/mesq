@@ -20,7 +20,6 @@ import {
   VoicePlayer, Ticks, Composer, DayLabel, dayLabel, timeLabel,
 } from '../../components/support/ChatParts.jsx';
 import { countryName, waLink } from './format.js';
-import ClientDrawer from './ClientDrawer.jsx';
 
 const QUICK = [
   'أهلًا بيك 🤍 أقدر أساعدك في إيه؟',
@@ -266,7 +265,6 @@ const FILTERS = [
 export default function SupportPage() {
   const dispatch = useDispatch();
   const openThreadId = useSelector((s) => s.admin.openThreadId);
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const [filter, setFilter] = useState('all');
   const [qInput, setQInput] = useState('');
   const [q, setQ] = useState('');
@@ -431,7 +429,6 @@ export default function SupportPage() {
         </div>
       </div>
 
-      {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
     </div>
   );
 }

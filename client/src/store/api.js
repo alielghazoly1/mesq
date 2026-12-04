@@ -35,6 +35,8 @@ export const api = createApi({
       query: () => '/auth/me',
       providesTags: ['Me'],
     }),
+    // الزائر منين (من الـ IP — routes/packages.js /api/geo): دولة التسجيل بتتحط لوحدها منها
+    getGeo: builder.query({ query: () => '/geo', keepUnusedDataFor: 3600 }),
     login: builder.mutation({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
       invalidatesTags: ['Me'],
@@ -284,6 +286,7 @@ export const {
   useGetTemplatesQuery,
   useGetPublicStatsQuery,
   useGetMeQuery,
+  useGetGeoQuery,
   useLoginMutation,
   useRegisterMutation,
   useGetGoogleConfigQuery,

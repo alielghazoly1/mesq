@@ -4,6 +4,27 @@
 // ممكن يبقى من غير باسورد (passwordHash فاضي) — الدخول بالباسورد بيترفض له.
 const mongoose = require('mongoose');
 
+// مكان العميل (من الـ IP) ونوع جهازه — نفس الشكل في الحساب وفي الزيارات
+function geoSchema() {
+  return new mongoose.Schema({
+    country: { type: String, default: '', maxlength: 2 },
+    region: { type: String, default: '', maxlength: 60 },
+    at: { type: Date, default: Date.now },
+  }, { _id: false });
+}
+function deviceSchema() {
+  return new mongoose.Schema({
+    type: { type: String, default: '', maxlength: 10 },
+    brand: { type: String, default: '', maxlength: 40 },
+    model: { type: String, default: '', maxlength: 60 },
+    os: { type: String, default: '', maxlength: 30 },
+    osVersion: { type: String, default: '', maxlength: 15 },
+    browser: { type: String, default: '', maxlength: 40 },
+    browserVersion: { type: String, default: '', maxlength: 10 },
+    at: { type: Date, default: Date.now },
+  }, { _id: false });
+}
+
 const userSchema = new mongoose.Schema({
   email: {
     type: String, required: true, unique: true, index: true,
@@ -14,7 +35,8 @@ const userSchema = new mongoose.Schema({
   // قديم بنفس الإيميل). sparse: الحسابات اللي مدخلتش بجوجل مالهاش الحقل.
   googleId: { type: String, index: { unique: true, sparse: true } },
   name: { type: String, required: true, maxlength: 80 },
-  // كود الدولة (ISO 3166-1 alpha-2, زي "EG"، "SA") — مبعوت من الفرونت إند
+  // كود الدولة (ISO 3166-1 alpha-2, زي "EG"، "SA") — من 2026-12-04 بيتعرف لوحده من الـ IP (utils/geo.js)
+  // والعميل يقدر يغيّره؛ قبل كده كان بيختاره بنفسه — مبعوت من الفرونت إند
   // (client/src/components/form/CountrySelect.jsx، مكتبة world-countries)
   country: { type: String, required: true, uppercase: true, minlength: 2, maxlength: 2 },
 
@@ -85,6 +107,14 @@ const userSchema = new mongoose.Schema({
   // اتحسبت. العدّ بدأ من يوم الميزة دي — الحسابات القديمة بتبدأ من صفر.
   visitCount: { type: Number, default: 0 },
   firstVisitAt: { type: Date, default: null },
+
+  // العميل منين وداخل بإيه (utils/geo.js + utils/deviceInfo.js — من 2026-12-04). signup* وقت التسجيل
+  // (مرة واحدة)، last* آخر دخول/زيارة. المكان من الـ IP: الدولة دقيقة، المحافظة تقريبية — للعرض بس.
+  // country هنا = اللي الـ IP قاله، وممكن يختلف عن country فوق (اللي العميل أكّده/غيّره — هو اللي بيحدد السعر).
+  signupGeo: { type: geoSchema(), default: undefined },
+  lastGeo: { type: geoSchema(), default: undefined },
+  signupDevice: { type: deviceSchema(), default: undefined },
+  lastDevice: { type: deviceSchema(), default: undefined },
 
   createdAt: { type: Date, default: Date.now },
 });

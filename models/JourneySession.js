@@ -38,6 +38,12 @@ const journeySessionSchema = new mongoose.Schema({
   os: { type: String, default: '' },
   browser: { type: String, default: '' },
   country: { type: String, default: '' },
+  // من 2026-12-04: المكان من الـ IP (utils/geo.js) والجهاز بالتفصيل (utils/deviceInfo.js)
+  geoCountry: { type: String, default: '' },              // دولة الـ IP (ممكن تختلف عن دولة الحساب)
+  region: { type: String, default: '' },                  // المحافظة/المنطقة (تقريبية)
+  brand: { type: String, default: '' },
+  model: { type: String, default: '' },
+  osVersion: { type: String, default: '' },
   events: { type: [eventSchema], default: [] },
 });
 

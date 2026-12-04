@@ -19,13 +19,14 @@ import {
 import { api, useLoginMutation, useRegisterMutation, useGoogleCompleteMutation } from '../store/api.js';
 import { closeAuthModal, openAuthModal, showWelcome } from '../store/uiSlice.js';
 import { pixelTrack } from '../lib/metaPixel.js';
-import CountrySelect from './form/CountrySelect.jsx';
+import CountryField from './form/CountryField.jsx';
 import PhoneField from './form/PhoneField.jsx';
 import { phoneRule, phoneServerText } from '../lib/phoneUi.js';
 import { normalizePhone } from '../lib/phone.js';
 import { whatsappLink, WHATSAPP_MESSAGES } from '../lib/contact.js';
 import GoogleSignIn from './GoogleSignIn.jsx';
 import { guessCountry } from '../lib/guessCountry.js';
+import { useAutoCountry } from '../hooks/useVisitorGeo.js';
 
 const PW_MIN = 6;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -320,10 +321,12 @@ function PhoneTakenHelp({ onLogin }) {
 function RegisterForm({ onEmailTaken }) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = useForm({
+  const form = useForm({
     mode: 'onTouched',
     defaultValues: { name: '', email: '', phone: emptyPhone(), password: '', country: guessCountry() || undefined },
   });
+  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = form;
+  useAutoCountry(form);
   const [doRegister, { isLoading, error, reset }] = useRegisterMutation();
   const country = useWatch({ control, name: 'country' }) || '';
   const pw = useWatch({ control, name: 'password' }) || '';
@@ -395,16 +398,19 @@ function RegisterForm({ onEmailTaken }) {
       </Field>
       <div className="-mt-3"><PasswordStrength control={control} /></div>
 
-      <div data-field="country">
-        <label className="mb-1 block text-[13px] font-bold text-ink/80">{t('auth.country')}</label>
-        <Controller
-          name="country"
-          control={control}
-          rules={{ required: t('auth.countryRequired') }}
-          render={({ field }) => <CountrySelect value={field.value} onChange={field.onChange} invalid={!!errors.country} />}
-        />
-        <Hint tone="error">{errors.country?.message}</Hint>
-      </div>
+      {/* الدولة بتتعرف لوحدها (useAutoCountry) — سطر "دولتك: … غيّر" بدل قايمة يختار منها */}
+      <Controller
+        name="country"
+        control={control}
+        rules={{ required: t('auth.countryRequired') }}
+        render={({ field }) => (
+          <CountryField
+            value={field.value}
+            onChange={field.onChange}
+            error={errors.country?.message || (error?.data?.field === 'country' ? serverMsg : '')}
+          />
+        )}
+      />
 
       <Controller
         name="phone"
@@ -425,7 +431,7 @@ function RegisterForm({ onEmailTaken }) {
         )}
       />
 
-      <ServerError message={emailTaken || phoneServer ? '' : serverMsg} />
+      <ServerError message={emailTaken || phoneServer || error?.data?.field === 'country' ? '' : serverMsg} />
       <SubmitButton loading={isLoading}>{t('auth.submitRegister')}</SubmitButton>
       <p className="text-center text-[11.5px] leading-relaxed text-ink-dim">
         <Trans
@@ -447,10 +453,12 @@ function RegisterForm({ onEmailTaken }) {
 function GoogleCompleteForm({ pending, profile, onBack, onLogin }) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const { register, handleSubmit, control, getValues, formState: { errors } } = useForm({
+  const form = useForm({
     mode: 'onTouched',
     defaultValues: { name: profile.name || '', country: guessCountry() || undefined, phone: emptyPhone() },
   });
+  const { register, handleSubmit, control, getValues, formState: { errors } } = form;
+  useAutoCountry(form);
   const [complete, { isLoading, error, reset }] = useGoogleCompleteMutation();
   const serverMsg = error?.data?.error || '';
   const phoneServer = error?.data?.field === 'phone' ? phoneServerText(t, error.data, (getValues('phone') || {}).country) : '';
@@ -490,16 +498,19 @@ function GoogleCompleteForm({ pending, profile, onBack, onLogin }) {
           {...register('name', { validate: (v) => String(v || '').trim().length > 0 || t('auth.nameReq') })}
         />
       </Field>
-      <div data-field="country">
-        <label className="mb-1 block text-[13px] font-bold text-ink/80">{t('auth.country')}</label>
-        <Controller
-          name="country"
-          control={control}
-          rules={{ required: t('auth.countryRequired') }}
-          render={({ field }) => <CountrySelect value={field.value} onChange={field.onChange} invalid={!!errors.country} />}
-        />
-        <Hint tone="error">{errors.country?.message}</Hint>
-      </div>
+      {/* الدولة بتتعرف لوحدها (useAutoCountry) — سطر "دولتك: … غيّر" بدل قايمة يختار منها */}
+      <Controller
+        name="country"
+        control={control}
+        rules={{ required: t('auth.countryRequired') }}
+        render={({ field }) => (
+          <CountryField
+            value={field.value}
+            onChange={field.onChange}
+            error={errors.country?.message || (error?.data?.field === 'country' ? serverMsg : '')}
+          />
+        )}
+      />
       <Controller
         name="phone"
         control={control}
@@ -515,7 +526,7 @@ function GoogleCompleteForm({ pending, profile, onBack, onLogin }) {
           />
         )}
       />
-      <ServerError message={phoneServer ? '' : serverMsg} />
+      <ServerError message={phoneServer || error?.data?.field === 'country' ? '' : serverMsg} />
       <SubmitButton loading={isLoading}>{t('auth.google.finish')}</SubmitButton>
       <button type="button" onClick={onBack} className="w-full text-center text-[13px] font-bold text-ink-dim underline-offset-4 hover:underline">
         {t('auth.google.back')}

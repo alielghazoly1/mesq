@@ -2,16 +2,15 @@
 // قعد قد إيه، ومين لسه خارج. بيتحدّث لوحده كل 4 ثواني. الضغط على أي حد
 // بيفتح زيارته خطوة بخطوة (وبتتحدّث لايف).
 import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { AnimatePresence, motion } from 'motion/react';
 import { Radio, Smartphone, Monitor, Tablet, ChevronLeft, X, EyeOff, LogOut, Users, Globe } from 'lucide-react';
 import { useGetLiveJourneysQuery } from '../../store/adminApi.js';
-import { openUser, closeUser } from '../../store/adminSlice.js';
+import { openUser } from '../../store/adminSlice.js';
 import { Panel, Spinner, Empty, LiveDot, fmtNum } from '../../components/admin/ui.jsx';
 import { countryName } from './format.js';
 import SignupBadge from './SignupBadge.jsx';
 import SourceBadge from './SourceBadge.jsx';
-import ClientDrawer from './ClientDrawer.jsx';
 import JourneyTimeline from './JourneyTimeline.jsx';
 import { pageLabel, fmtDur, ago, SRC_LABEL, KIND_LABEL } from './journeyUtils.js';
 
@@ -64,7 +63,6 @@ function Card({ s, now, onOpen }) {
 
 export default function LiveJourneysPage() {
   const dispatch = useDispatch();
-  const openUserId = useSelector((st) => st.admin.openUserId);
   const { data, isLoading, isError } = useGetLiveJourneysQuery(undefined, { pollingInterval: 4000, skipPollingIfUnfocused: true });
   const [openId, setOpenId] = useState(null);
   const [now, setNow] = useState(Date.now());
@@ -123,10 +121,6 @@ export default function LiveJourneysPage() {
           </>
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && <button type="button" aria-label="اقفل" onClick={() => dispatch(closeUser())} className="fixed inset-0 z-40 bg-black/55" />}
     </div>
   );
 }

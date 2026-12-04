@@ -5,7 +5,7 @@
 // كل العملات بتتحوّل لجنيه بأسعار الصرف اللي المالك بيحددها في نفس الصفحة.
 // الحسابات كلها في السيرفر (utils/finance.js) — الصفحة بتعرض بس.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -19,12 +19,11 @@ import {
   useGetRevenueQuery, useGetFinanceQuery, useSaveFxRatesMutation,
   useUpdateExpenseMutation, useDeleteExpenseMutation,
 } from '../../store/adminApi.js';
-import { openUser, closeUser } from '../../store/adminSlice.js';
+import { openUser } from '../../store/adminSlice.js';
 import {
   Panel, Badge, Btn, Table, Row, Cell, Spinner, Empty, fmtDate, fmtNum, fmtMoney,
 } from '../../components/admin/ui.jsx';
 import { countryName, waLink } from './format.js';
-import ClientDrawer from './ClientDrawer.jsx';
 import ExpenseForm from './ExpenseForm.jsx';
 import { moneyText } from '../../components/admin/moneyPrivacy.js';
 
@@ -214,7 +213,6 @@ function Payers({ month }) {
 export default function EarningsPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const openUserId = useSelector((s) => s.admin.openUserId);
   const [month, setMonth] = useState('');
   const { data, isLoading, isFetching, isError } = useGetFinanceQuery(month);
   const [editing, setEditing] = useState(null);
@@ -544,12 +542,6 @@ export default function EarningsPage() {
 
       <RatesPanel rates={data.rates} />
 
-      <AnimatePresence>
-        {openUserId && <ClientDrawer userId={openUserId} onClose={() => dispatch(closeUser())} />}
-      </AnimatePresence>
-      {openUserId && (
-        <button type="button" aria-label="اقفل" onClick={() => dispatch(closeUser())} className="fixed inset-0 z-40 bg-black/55" />
-      )}
     </div>
   );
 }

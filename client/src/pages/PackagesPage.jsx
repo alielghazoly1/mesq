@@ -331,12 +331,9 @@ export default function PackagesPage() {
   const { data, isLoading } = useGetPackagesQuery(i18n.language);
   const { data: meData } = useGetMeQuery();
   const user = meData?.user ?? null;
-  // زائر جديد (مش مسجّل)؟ بيانات /api/auth/me لو وصلت هي اللي بتحكم، ولحد ما توصل بناخد
-  // تلميح السيرفر (server.js withAuthHint: مفيش كوكي دخول). كده كارت "سجّل الأول" بيترسم
-  // في مكانه من أول لحظة بدل ما يظهر فجأة فوق العنوان ويزق الصفحة (CLS 0.24 على الموبايل).
-  const guestHint = typeof document !== 'undefined' && document.documentElement.dataset.auth === '0';
-  const likelyGuest = meData ? !meData.user : guestHint;
-  const showAuthCard = isLoading ? likelyGuest : !!data?.requiresAuth;
+  // من 2026-12-04 الزائر بيشوف الأسعار على طول بعملة دولته (السيرفر عارفها من الـ IP — utils/geo.js).
+  // كارت "سجّل الأول عشان تشوف الأسعار" بيظهر بس لو السيرفر مقدرش يعرف الدولة خالص (requiresAuth).
+  const showAuthCard = !isLoading && !!data?.requiresAuth;
 
   /**
    * الضغط على الباقة بيوديه صفحة الدفع — مش بيغيّر كلمة الزرار ويسيبه
@@ -373,8 +370,7 @@ export default function PackagesPage() {
           <ArrowRight size={15} /> {t('packages.back')}
         </Link>
 
-        {/* مش مسجّل؟ "سجّل الأول عشان تشوف الأسعار" أول حاجة في الصفحة خالص —
-            الأسعار بتختلف حسب دولة العميل، فبنستناه يسجّل قبل ما نوريه رقم */}
+        {/* "سجّل الأول عشان تشوف الأسعار" — بس لو دولة الزائر مش معروفة (نادر) */}
         {showAuthCard && (
             <motion.div
               initial={{ opacity: 0, y: 14 }}
@@ -436,14 +432,11 @@ export default function PackagesPage() {
           </div>
         )}
         {isLoading ? (
-          // الزائر الجديد مش هيشوف كروت أصلًا (لازم يسجّل الأول) — فمفيش "بيحمّل" يختفي ويزق اللي تحته
-          // والعميل المسجّل: المكان محجوز بطول الكروت تقريبًا (موبايل 1640–2085، كمبيوتر 641–717
-          // بكسل) — قبل كده سطر "بيحمّل" صغير وبعدين الكروت بتنزل وبتزق الآراء والشرح (CLS ‎0.6)
-          likelyGuest ? null : (
-            <div className="min-h-[1200px] lg:min-h-[650px]">
-              <p className="py-10 text-center text-ink-dim">{t('packages.loading')}</p>
-            </div>
-          )
+          // المكان محجوز بطول الكروت تقريبًا (موبايل 1640–2085، كمبيوتر 641–717 بكسل) — قبل كده سطر
+          // "بيحمّل" صغير وبعدين الكروت بتنزل وبتزق الآراء والشرح (CLS ‎0.6). الزائر كمان بقى بيشوف كروت.
+          <div className="min-h-[1200px] lg:min-h-[650px]">
+            <p className="py-10 text-center text-ink-dim">{t('packages.loading')}</p>
+          </div>
         ) : data?.requiresAuth ? null : (
           <>
             {/* الباقات تحت بعض على الموبايل، وجنب بعض على الشاشة الكبيرة.
@@ -492,7 +485,7 @@ export default function PackagesPage() {
         )}
 
         {/* آراء العرسان تحت الأسعار على طول — طمأنة قبل ما يدوس "اطلب" */}
-        <ReviewsStrip className="mt-10 sm:mt-14" priority={likelyGuest} />
+        <ReviewsStrip className="mt-10 sm:mt-14" priority={showAuthCard} />
 
         {/* الشرح والفيديو بعد الأسعار — اللي عايز يفهم أكتر ينزل لهم */}
         <div className="mt-10 sm:mt-14" />

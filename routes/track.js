@@ -9,6 +9,7 @@ const JourneySession = require('../models/JourneySession');
 const { sanitizeText } = require('../utils/sanitize');
 const { deviceFromUA } = require('../utils/presence');
 const { deviceKeyOf, sourceOf, browserOf, isOwnerReq } = require('../utils/siteAnalytics');
+const { visitorSnapshot, recordUserSeen } = require('../utils/visitorInfo');
 
 const router = express.Router();
 const KINDS = new Set(['v', 'c', 'h', 's', 'x']);
@@ -60,6 +61,10 @@ router.post('/api/track', async (req, res) => {
     const lastVis = [...events].reverse().find((e) => e.k === 'h' || e.k === 's' || e.k === 'v');
     const ua = req.get('user-agent') || '';
     const { device: kind, os } = deviceFromUA(ua);
+    // المكان والجهاز بالتفصيل — بيتحسبوا هنا بس، وبيتكتبوا مرة واحدة أول الزيارة ($setOnInsert)
+    const snap = visitorSnapshot(req);
+    const geo = snap.geo || {};
+    const dev = snap.device || {};
 
     const set = { lastAt: new Date(now), exit: last.p };
     if (lastView) set.current = lastView;
@@ -71,7 +76,7 @@ router.post('/api/track', async (req, res) => {
       if (req.user.country) set.country = req.user.country;
     }
 
-    await JourneySession.updateOne(
+    const r = await JourneySession.updateOne(
       { sid },
       {
         $setOnInsert: {
@@ -79,6 +84,10 @@ router.post('/api/track', async (req, res) => {
           device: deviceKeyOf(req, String(body.vid || '')),
           src: sourceOf(req, String(body.ref || '').slice(0, 300), String(body.utm || '').slice(0, 40)),
           ref: String(body.ref || '').slice(0, 200), kind, os, browser: browserOf(ua),
+          geoCountry: geo.country || '', region: geo.region || '',
+          brand: dev.brand || '', model: dev.model || '', osVersion: dev.osVersion || '',
+          // زائر من غير حساب: دولته من الـ IP (العميل المسجّل دولته من حسابه — في $set)
+          ...(req.user && req.user.country ? {} : { country: geo.country || '' }),
           // جه من لينك إعلان؟ عشان صفحة الإعلانات تعرض مين دخل منه بالظبط
           cmp: /^[a-z0-9-]{1,40}$/.test(String((req.cookies && req.cookies.mithaq_cmp) || '')) ? req.cookies.mithaq_cmp : '',
         },
@@ -88,6 +97,8 @@ router.post('/api/track', async (req, res) => {
       },
       { upsert: true }
     );
+    // زيارة جديدة لعميل مسجّل → آخر مكان وجهاز على حسابه (صفحة العميل في لوحة التحكم)
+    if (req.user && r && r.upsertedCount) recordUserSeen(req.user._id, req);
   } catch (err) {
     if (err && err.code === 11000) return; // دفعتين لنفس الزيارة في نفس اللحظة
     console.error('Journey track failed:', err.message);

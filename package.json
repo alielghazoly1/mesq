@@ -29,8 +29,10 @@
     "helmet": "^7.1.0",
     "interactjs": "^1.10.28",
     "libphonenumber-js": "^1.13.16",
+    "maxmind": "^5.1.1",
     "mongoose": "^8.24.10",
     "multer": "^2.3.0",
+    "node-device-detector": "^2.2.9",
     "sharp": "^0.35.5"
   }
 }

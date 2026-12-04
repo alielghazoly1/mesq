@@ -156,6 +156,10 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
+// موديل الجهاز ونسخة النظام (utils/deviceInfo.js): بنطلبهم من كروم/إيدج في الطلبات الجاية (Accept-CH).
+// وقاعدة الدول بتتحمّل في الذاكرة من دلوقتي (utils/geo.js) عشان أول طلب يلاقيها جاهزة.
+app.use(require('./utils/deviceInfo').acceptClientHints);
+require('./utils/geo');
 // حماية من حقن استعلامات قاعدة البيانات (utils/inputGuard.js): كوكي قيمتها
 // مش نص بتتشال، وطلب فيه مفاتيح زي $gt أو __proto__ بيرجع 400 — قبل أي مسار
 app.use(inputGuard.dropNonStringCookies);

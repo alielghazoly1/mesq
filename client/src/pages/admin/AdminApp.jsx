@@ -6,8 +6,8 @@
 // اللوحة دايمًا عربي RTL بغض النظر عن لغة الموقع — واحد بيستخدمها، وهي
 // إنت.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   LayoutDashboard, Users, Receipt, FileText, MessageSquare,
   Settings, ScrollText, LogOut, Loader2, Menu, X, Music, Wallet, Banknote, Megaphone, LayoutTemplate, Tags, Bug, ShieldCheck, Eraser, MessageCircle, Target, ReceiptText, Activity, CalendarCheck, Radio, Pin, EyeOff, KeyRound,
@@ -18,6 +18,8 @@ import AdminLogin from './AdminLogin.jsx';
 import { LOCK_EVENT } from '../../lib/adminActivity.js';
 import OverviewPage from './OverviewPage.jsx';
 import ClientsPage from './ClientsPage.jsx';
+import ClientPage from './client/ClientPage.jsx';
+import { closeUser } from '../../store/adminSlice.js';
 import OrdersPage from './OrdersPage.jsx';
 import EarningsPage from './EarningsPage.jsx';
 import AnalyticsPage from './AnalyticsPage.jsx';
@@ -210,6 +212,22 @@ function MoneyGate({ children }) {
   );
 }
 
+/**
+ * أي مكان في اللوحة بيفتح عميل (dispatch(openUser(id)) — العملاء، الطلبات، الإعلانات، الدعم، المثبّتين…)
+ * بيوصل لصفحته الكاملة /admin/clients/:id (طلب المالك 2026-12-04) بدل الدرج الجانبي القديم.
+ */
+function ClientRouteSync() {
+  const id = useSelector((s) => s.admin.openUserId);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!id) return;
+    dispatch(closeUser());
+    navigate(`/admin/clients/${id}`);
+  }, [id, dispatch, navigate]);
+  return null;
+}
+
 export default function AdminApp() {
   const dispatch = useDispatch();
   const location = useLocation();
@@ -365,6 +383,7 @@ export default function AdminApp() {
 
           <TwoFactorBanner />
           <MetaTokenBanner />
+          <ClientRouteSync />
           <Routes>
             <Route index element={<OverviewPage />} />
             <Route path="pinned" element={<PinnedPage />} />
@@ -376,6 +395,7 @@ export default function AdminApp() {
             <Route path="withdrawals" element={<WithdrawalsPage />} />
             <Route path="ugc" element={<UgcPage />} />
             <Route path="clients" element={<ClientsPage />} />
+            <Route path="clients/:id" element={<ClientPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="orders-day" element={<OrdersDayPage />} />
             <Route path="invitations" element={<InvitationsPage />} />
