@@ -123,7 +123,9 @@ function deviceOf(ua) {
 const FBCLID_RE = /^[A-Za-z0-9_\-.]{4,1000}$/;
 function keepClickId(req, res, landing) {
   captureMetaParams(req, res);
-  const fbclid = typeof req.query.fbclid === 'string' && FBCLID_RE.test(req.query.fbclid) ? req.query.fbclid : '';
+  // لو اتكرر في اللينك: الأول (زي البيكسل) — من 2026-12-05؛ قبل كده كان بيضيع خالص
+  const raw = Array.isArray(req.query.fbclid) ? req.query.fbclid[0] : req.query.fbclid;
+  const fbclid = typeof raw === 'string' && FBCLID_RE.test(raw) ? raw : '';
   if (!fbclid) return landing;
   return `${landing}?fbclid=${encodeURIComponent(fbclid)}`;
 }

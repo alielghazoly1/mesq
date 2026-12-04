@@ -62,20 +62,29 @@ function isPrefetchReq(req) {
     || h('x-purpose') === 'preview' || h('x-fb-purpose') !== '' || h('x-fb-preload') !== '';
 }
 
-/** fbclid من اللينك (أو من الصفحة اللي الطلب جاي منها جوه الموقع) — بنفس ترميز البيكسل للنقط */
-function fbclidOf(req) {
-  const q = req.query && req.query.fbclid;
-  if (typeof q === 'string' && FBCLID_RE.test(q)) return q.replace(/\./g, '__DOT__');
+/** أول fbclid في اللينك — لو اتكرر (fbclid=A&fbclid=B) البيكسل بياخد الأول، فإحنا كمان (ميتا 2026-12-05) */
+function firstQuery(v) {
+  return Array.isArray(v) ? (typeof v[0] === 'string' ? v[0] : '') : (typeof v === 'string' ? v : '');
+}
+
+/**
+ * fbclid من اللينك نفسه — أو (fromReferer) من الصفحة اللي الطلب جاي منها جوه الموقع — بنفس ترميز
+ * البيكسل للنقط.
+ */
+function fbclidInfo(req) {
+  const q = firstQuery(req.query && req.query.fbclid);
+  if (q && FBCLID_RE.test(q)) return { fbclid: q.replace(/\./g, '__DOT__'), fromReferer: false };
   const ref = String((req.get && req.get('referer')) || '');
   const host = String(req.get && req.get('host') || '');
   if (ref.startsWith(SITE_ORIGIN + '/') || (host && ref.startsWith(`${req.protocol}://${host}/`))) {
     try {
       const f = new URL(ref).searchParams.get('fbclid');
-      if (f && FBCLID_RE.test(f)) return f.replace(/\./g, '__DOT__');
+      if (f && FBCLID_RE.test(f)) return { fbclid: f.replace(/\./g, '__DOT__'), fromReferer: true };
     } catch { /* */ }
   }
-  return '';
+  return { fbclid: '', fromReferer: false };
 }
+const fbclidOf = (req) => fbclidInfo(req).fbclid;
 
 /**
  * بيجهّز fbc/fbp للطلب ده، ولو محتاج بيكتب الكوكيز في الرد (_fbp لو مش موجود، و _fbc لو فيه
@@ -92,9 +101,14 @@ function captureMetaParams(req, res) {
     const host = String(req.hostname || '');
     const onSite = host === SITE_DOMAIN || host.endsWith('.' + SITE_DOMAIN);
     const b = new ParamBuilder([SITE_DOMAIN]);
-    const fbclid = fbclidOf(req);
     const cookies = {};
     if (typeof c._fbc === 'string' && validFbx(c._fbc)) cookies._fbc = c._fbc.trim();
+    // ميتا Diagnostics (لسه 2% من الشراء، 2026-12-05): الصفحة نفسها (لينك فيه fbclid) بتكتب الكوكي.
+    // الطلبات اللي بعدها (API) كانت بتاخد الـ fbclid من الصفحة اللي جاية منها وتكتب فوق كوكي البيكسل لو
+    // مختلف — والبيكسل جوه تطبيق فيسبوك/إنستجرام ممكن يكون كاتب رقم الضغطة الحقيقي من التطبيق نفسه،
+    // فإحنا كنا بنبدّله. دلوقتي من الصفحة اللي جاي منها: بس لو مفيش كوكي خالص — عمرنا ما نكتب فوق كوكي.
+    const info = fbclidInfo(req);
+    const fbclid = info.fromReferer && cookies._fbc ? '' : info.fbclid;
     if (typeof c._fbp === 'string' && validFbx(c._fbp)) cookies._fbp = c._fbp.trim();
     // _fbp موجود بشكل مش معروف لينا (لو ميتا غيّرت شكله): مانكتبش فوقه — البيكسل بتاعه هو الأصل
     const keepFbp = typeof c._fbp === 'string' && c._fbp.trim() !== '' && !cookies._fbp;
