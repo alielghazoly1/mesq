@@ -1,22 +1,41 @@
 // تنبيه "وصلت لأقصى عدد مسودات" فوق دعواتك في اللوحة (طلب المالك 2026-12-04).
 // بيظهر لما العميل يحاول يبدأ دعوة جديدة وعنده المسودات كلها (TemplateCard → /dashboard?drafts=1&from=<تصميم>):
 //  • لسه عند الحد: بيقوله يمسح مسودة من أيقونة السلة على كارتها (الكروت اللي تحت المسودات فيها أول).
+//  • أول ما يوصل: رسالة في نص الشاشة (نفس رسالة التأكيد بتاعة الموقع — ConfirmDialog بزرار واحد) بتشرحله
+//    في خطوات بسيطة هو اتنقل هنا ليه ويعمل إيه — لناس كتير مش بتقرا الشريط اللي فوق.
 //  • أول ما يمسح واحدة: التنبيه بيتحوّل لـ "تقدر تبدأ دلوقتي" وزرار يرجّعه للتصميم اللي كان عايزه.
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { FileText, CheckCircle2, X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useConfirm } from '../ConfirmDialog.jsx';
 
 export default function DraftsLimitBanner({ drafts, limit, from, lang, onClose }) {
   const { t } = useTranslation();
   const ref = useRef(null);
   const full = drafts >= limit;
   const Back = lang === 'ar' ? ArrowLeft : ArrowRight;
-  // يبان قدامه على طول (على الموبايل الهيدر بياخد الشاشة كلها)
+  const confirm = useConfirm();
+  const explained = useRef(false);
+  // أول ما يوصل: الرسالة في النص، وبعد "تمام" الشريط ومسوداته قدامه على طول
   useEffect(() => {
-    const el = ref.current;
-    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+    if (explained.current) return undefined;
+    let alive = true;
+    const reveal = () => { const el = ref.current; if (alive && el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if (!full) { const tm = setTimeout(reveal, 250); return () => { alive = false; clearTimeout(tm); }; }
+    const tm = setTimeout(() => {
+      explained.current = true; // مرة واحدة بس (حتى لو الصفحة اترسمت مرتين)
+      confirm({
+        alert: true,
+        icon: FileText,
+        title: t('dash.draftsAlertTitle', { limit }),
+        message: t('dash.draftsAlertBody', { count: drafts, limit }),
+        confirmText: t('dash.draftsAlertOk'),
+      }).then(() => setTimeout(reveal, 120));
+    }, 350);
+    return () => { alive = false; clearTimeout(tm); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const designHref = from && /^[a-z0-9-]{1,60}$/i.test(from) ? `/#tpl-${from}` : '/#gallery';
 

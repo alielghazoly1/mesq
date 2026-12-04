@@ -3,6 +3,8 @@
 // ضغطت برّه الكارت. الاستخدام:
 //   const confirm = useConfirm();
 //   if (!(await confirm({ title, message, confirmText, tone: 'danger' }))) return;
+//   تنبيه بزرار واحد (مفيش "لأ"): confirm({ alert: true, icon: FileText, title, message, confirmText })
+//   message ممكن يبقى فيه سطور (\n) — بتتعرض زي ما هي.
 // (ConfirmProvider ملفوف حوالين التطبيق في App.jsx)
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -45,7 +47,8 @@ function Dialog({ req, onClose }) {
     return () => { clearTimeout(tm); window.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
   }, [req, onClose]);
   const danger = req && req.tone === 'danger';
-  const Icon = danger ? AlertTriangle : HelpCircle;
+  const Icon = (req && req.icon) || (danger ? AlertTriangle : HelpCircle);
+  const single = !!(req && req.alert);
   return (
     <AnimatePresence>
       {req && (
@@ -66,20 +69,20 @@ function Dialog({ req, onClose }) {
               <Icon size={22} />
             </div>
             <h2 id="cd-title" className="font-serif text-[18px] font-bold text-ink">{req.title}</h2>
-            {req.message && <p id="cd-msg" className="mt-2 text-[13.5px] leading-[1.85] text-ink-dim">{req.message}</p>}
+            {req.message && <p id="cd-msg" className="mt-2 whitespace-pre-line text-[13.5px] leading-[1.85] text-ink-dim">{req.message}</p>}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
-              <button
+              {!single && <button
                 type="button"
                 onClick={() => onClose(false)}
                 className="rounded-full border border-line px-6 py-2.5 text-[13.5px] font-bold text-ink hover:border-ink/30"
               >
                 {req.cancelText || t('common.cancel', ar ? 'لأ، رجوع' : 'Cancel')}
-              </button>
+              </button>}
               <button
                 ref={okRef}
                 type="button"
                 onClick={() => onClose(true)}
-                className={`rounded-full px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-sm ${danger ? 'bg-error hover:brightness-110' : 'bg-night hover:bg-emerald'}`}
+                className={`rounded-full px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-sm ${single ? 'w-full sm:w-auto sm:min-w-[220px]' : ''} ${danger ? 'bg-error hover:brightness-110' : 'bg-night hover:bg-emerald'}`}
               >
                 {req.confirmText || (ar ? 'أيوه، متأكد' : 'Yes, continue')}
               </button>
