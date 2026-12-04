@@ -46,6 +46,8 @@ import EditorHelpPanel from '../components/editor/help/EditorHelpPanel.jsx';
 import GuidedTour from '../components/editor/help/GuidedTour.jsx';
 import { HELP_TOPICS } from '../components/editor/help/helpTopics.js';
 import useMediaQuery from '../hooks/useMediaQuery.js';
+import CountdownDateDialog from '../components/editor/CountdownDateDialog.jsx';
+import useCountdownDate from '../components/editor/useCountdownDate.js';
 
 const SHELL = 'mithaq-shell';
 const RUNTIME = 'mithaq-editor';
@@ -271,6 +273,11 @@ export default function EditorPage() {
   const [error, setError] = useState('');
   // غلطة مسح المسودة (من الـ hook الموحّد) بتظهر في نفس مكان أخطاء المحرر
   useEffect(() => { if (draftDeleter.error) setError(draftDeleter.error); }, [draftDeleter.error]);
+  // "غيّر التاريخ" في نص الشاشة — بيتفتح بالضغط على العدّ التنازلي في الدعوة (countdown-click) أو من الدرج.
+  // الحالة في reducer (components/editor/useCountdownDate.js)، والحفظ بنفس مسار بيانات الدعوة (saveDetailPatch تحت).
+  const countdownDate = useCountdownDate({ details: data?.details || null, save: (patch) => saveDetailPatch(patch) });
+  const openCountdownRef = useRef(countdownDate.open);
+  openCountdownRef.current = countdownDate.open;
   const [dirty, setDirty] = useState(false);
   const [sectionsBusy, setSectionsBusy] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -393,6 +400,8 @@ export default function EditorPage() {
   // تعديلها في الدرج نفسه (التاريخ والساعة، الخريطة)
   useEffect(() => {
     if (!compact || !selected || keyboardOpenRef.current) return;
+    // العدّ التنازلي ليه رسالته في نص الشاشة — الدرج مايطلعش فوقها
+    if (selected.countdown) return;
     if (selected.kind === 'live' || selected.kind === 'map' || looksLikeDate(selected.text) || selected.dateish) setSheetOpen(true);
   }, [compact, selected]);
 
@@ -469,7 +478,7 @@ export default function EditorPage() {
         setSelected(p.id
           ? {
             id: p.id, kind: p.kind || 'text', text: p.text,
-            fontSize: p.fontSize, bgColor: p.bgColor, scale: p.scale || 1, dateish: !!p.dateish, mapLink: !!p.mapLink,
+            fontSize: p.fontSize, bgColor: p.bgColor, scale: p.scale || 1, dateish: !!p.dateish, countdown: !!p.countdown, mapLink: !!p.mapLink,
           }
           : null);
       }
@@ -653,6 +662,8 @@ export default function EditorPage() {
       if (msg.type === 'hidden-labels' && p.labels && typeof p.labels === 'object') {
         setHiddenLabels((m) => ({ ...m, ...p.labels }));
       }
+      // ضغط على العدّ التنازلي في الدعوة → "غيّر التاريخ" في نص الشاشة
+      if (msg.type === 'countdown-click') openCountdownRef.current();
       // العميل ضغط على أيقونة الحذف
       if (msg.type === 'hide' && p.id) {
         if (p.label) setHiddenLabels((m) => ({ ...m, [p.id]: String(p.label).slice(0, 60) }));
@@ -1119,6 +1130,16 @@ export default function EditorPage() {
    */
   async function changeDetail(patch) {
     if (!data?.details) return;
+    try {
+      await saveDetailPatch(patch);
+    } catch (err) {
+      setError(err?.data?.error || t('editor.errorSave'));
+    }
+  }
+
+  /** نفس الحفظ بس بيرمي الغلط لمين نادى (رسالة تاريخ العدّاد بتعرضه جواها) */
+  async function saveDetailPatch(patch) {
+    if (!data?.details) throw new Error(t('editor.errorSave'));
     remember();
     setError('');
     setTextSaving(true);
@@ -1128,8 +1149,6 @@ export default function EditorPage() {
       await saveDetails({ shortId, ...(detailsRef.current || data.details), ...patch }).unwrap();
       await refetch();
       reloadFrame();
-    } catch (err) {
-      setError(err?.data?.error || t('editor.errorSave'));
     } finally {
       setTextSaving(false);
     }
@@ -1627,6 +1646,7 @@ export default function EditorPage() {
     // بيحسبه غلط فيطلع جزء من الصفحة تحت الشاشة
     <div className="flex h-dvh flex-col overflow-hidden bg-ivory">
       <UploadTray items={uploads.items} onCancel={uploads.cancel} onRetry={uploads.retry} onDismiss={uploads.dismiss} />
+      <CountdownDateDialog ctl={countdownDate} />
       <PublishedDialog
         open={!!publishedInfo}
         inviteUrl={publishedInfo ? publishedInfo.inviteUrl : ''}
@@ -2264,28 +2284,21 @@ export default function EditorPage() {
                               </div>
                             )}
 
-                            {/* التاريخ: نتيجة مش خانة كتابة */}
-                            {(selected.kind === 'live' || looksLikeDate(selected.text) || selected.dateish) && data.details?.weddingDate && (
+                            {/* التاريخ: نتيجة مش خانة كتابة — بيتغيّر من نفس رسالة العدّ التنازلي (CountdownDateDialog)
+                                عشان التاريخ والساعة يتحفظوا مرة واحدة بعد موافقة، مش مع كل لمسة في النتيجة */}
+                            {(selected.kind === 'live' || selected.countdown || looksLikeDate(selected.text) || selected.dateish) && data.details?.weddingDate && (
                               <div data-help="date-field" className="mb-4 rounded-xl border border-brass/40 bg-brass/[0.07] p-3">
                                 <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold text-[#7a5a1a]">
                                   <CalendarDays size={12} /> {t(data.details?.occasionType === 'birthday' ? 'editor.dateTitleBirthday' : 'editor.dateTitle')}
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="date"
-                                    defaultValue={data.details.weddingDate}
-                                    onChange={(e) => changeDetail({ weddingDate: e.target.value })}
-                                    className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-2 text-[13px] text-ink focus:border-brass focus:outline-none"
-                                  />
-                                  {/* ساعة الحفلة — العدّاد التنازلي بينزل عندها (عيد الميلاد يوم بس، من غير ساعة) */}
-                                  <input
-                                    hidden={data.details?.occasionType === 'birthday'}
-                                    type="time"
-                                    defaultValue={data.details.weddingTime || ''}
-                                    onChange={(e) => changeDetail({ weddingTime: e.target.value })}
-                                    className="w-[112px] shrink-0 rounded-lg border border-line bg-card px-2.5 py-2 text-[13px] text-ink focus:border-brass focus:outline-none"
-                                  />
+                                <div className="mb-2 text-[13px] font-bold text-ink" data-current-date>
+                                  {new Date(`${data.details.weddingDate}T${data.details.weddingTime || '12:00'}:00`).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                                  {data.details?.occasionType !== 'birthday' && data.details.weddingTime ? ` — ${data.details.weddingTime}` : ''}
                                 </div>
+                                <button type="button" onClick={countdownDate.open} data-open-countdown-date
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-l from-brass to-brass-soft px-4 py-2.5 text-[13px] font-extrabold text-[#241608] transition hover:brightness-105">
+                                  <CalendarDays size={14} /> {t('editor.cdOpen')}
+                                </button>
                                 <p className="mt-2 text-[11px] text-ink-dim">
                                   {data.details?.occasionType === 'birthday' ? t('editor.birthdayDateHint') : selected.kind === 'live' ? t('editor.liveHint') : t('editor.countdownTimeHint')}
                                 </p>

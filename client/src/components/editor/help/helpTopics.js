@@ -197,14 +197,14 @@ export const HELP_TOPICS = [
     keywords: { ar: 'تاريخ يوم ساعة وقت ميعاد عداد تنازلي شهر سنة', en: 'date day time hour countdown month year' },
     steps: {
       ar: [
-        'اضغط على التاريخ جوه الدعوة.',
-        'على اليمين هتظهرلك «تاريخ الفرح»: اختار اليوم والساعة.',
-        'الدعوة والعداد التنازلي بيتظبطوا لوحدهم.',
+        'اضغط على العدّ التنازلي (أو التاريخ) جوه الدعوة.',
+        'هتظهرلك رسالة في نص الشاشة: اختار اليوم والساعة، وهتشوف العدّاد هيبدأ من كام.',
+        'دوس «وافق وغيّر التاريخ» — الدعوة والعدّاد بيتظبطوا لوحدهم.',
       ],
       en: [
-        'Click the date inside the invitation.',
-        '“Wedding date” appears on the side: pick the day and time.',
-        'The invitation and countdown update by themselves.',
+        'Click the countdown (or the date) inside the invitation.',
+        'A box opens in the middle of the screen: pick the day and time and see where the countdown will start.',
+        'Press “Confirm new date” — the invitation and countdown update by themselves.',
       ],
     },
     example: {
@@ -227,8 +227,8 @@ export const HELP_TOPICS = [
         tab: 'inline',
         title: { ar: 'غيّر اليوم والساعة من هنا', en: 'Change the day and time here' },
         body: {
-          ar: 'اختار اليوم من النتيجة، والساعة من الخانة اللي جنبها — الدعوة والعداد التنازلي بيتظبطوا لوحدهم.',
-          en: 'Pick the day from the calendar and the time next to it — the invitation and countdown update by themselves.',
+          ar: 'دوس «غيّر التاريخ والساعة» (أو اضغط على العدّ التنازلي نفسه) — اختار اليوم والساعة ووافق، والدعوة والعدّاد بيتظبطوا لوحدهم.',
+          en: 'Press “Change date & time” (or click the countdown itself) — pick the day and time and confirm; the invitation and countdown update by themselves.',
         },
       },
     ],

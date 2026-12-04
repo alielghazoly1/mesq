@@ -233,6 +233,89 @@
     return !!el.querySelector('#days, #hours, #minutes, #seconds, #countdown');
   }
 
+  // ===== العدّ التنازلي: الضغط عليه بيفتح "غيّر التاريخ" في نص الشاشة (طلب المالك 2026-12-04) =====
+  // كل قالب بيرسم العدّاد بطريقته (Tilda، #cdD، #days، .countdown، عنصر واحد…)، فبنتعرّف عليه بطريقتين:
+  //  1) علامات معروفة في القوالب (ids/classes بتاعة الخانات أو الحاوية) + [data-wda-countdown] لأي قالب جديد.
+  //  2) أي حاجة رقمها بيتغيّر لوحده كل ثانية = عدّاد (بيمسك أي قالب، حتى اللي لسه ماتعملش).
+  // الحاوية بتتعلّم data-wda-countdown، والضغط جواها بيبعت countdown-click للمحرر (React) اللي بيفتح الرسالة.
+  // الحاوية = خانات الأرقام بس (مش السيكشن كله): العنوان اللي فوق العدّاد ("Counting down…") بيفضل كلام بيتكتب فيه
+  var CD_HOSTS = '[data-wda-countdown], [role="timer"], #cd, #countdownContainer, #wg-countdown, .cd-units, .cd-grid, #vv-countdown .cd, .countdown, .t-timer, .tn-atom__timer';
+  // حاويات أكيدة (بتتعلّم حتى لو أرقامها لسه فاضية — زي Velvet Voice اللي صفحاتها بتترسم لما توصلها)
+  var CD_SURE = '[data-wda-countdown], [role="timer"], #cd, #countdownContainer, #wg-countdown, .cd-units, .cd-grid, #vv-countdown .cd';
+  var CD_CELLS = '#days, #hours, #minutes, #seconds, #cdD, #cdH, #cdM, #cdS, .wg-cd-num, .t-timer__item-number';
+  // أرقام إنجليزي أو عربي (٠١٢…) أو فارسي
+  var CD_NUM = /^\s*[0-9٠-٩۰-۹]{1,4}\s*$/;
+  var CD_DIGIT = /[0-9٠-٩۰-۹]/;
+
+  function numericLeaves(root) {
+    var n = 0;
+    var all = root.getElementsByTagName('*');
+    for (var i = 0; i < all.length && n < 4; i++) {
+      var c = all[i];
+      if (c.children.length === 0 && CD_NUM.test(c.textContent || '')) n++;
+    }
+    return n;
+  }
+  // من خانة رقم → أصغر حاوية فيها 3 أرقام على الأقل (يوم/ساعة/دقيقة) — من غير ما نوصل للسيكشن كله
+  function hostFromCell(cell) {
+    var known = cell.closest && cell.closest(CD_HOSTS);
+    if (known && known !== document.body) return known;
+    var el = cell;
+    for (var i = 0; i < 6 && el && el.parentElement && el.parentElement !== document.body; i++) {
+      el = el.parentElement;
+      if (/^(SECTION|BODY|MAIN|HTML)$/.test(el.tagName)) break;
+      if (numericLeaves(el) >= 3) return el;
+    }
+    return null;
+  }
+  function markCountdown(host) {
+    if (!host || host === document.body || host.hasAttribute('data-wda-countdown-on')) return;
+    // حاوية جوه حاوية متعلّمة؟ الكبيرة تكفي
+    if (host.parentElement && host.parentElement.closest('[data-wda-countdown-on]')) return;
+    host.setAttribute('data-wda-countdown-on', '1');
+  }
+  function scanCountdowns() {
+    try {
+      var hosts = document.querySelectorAll(CD_HOSTS);
+      for (var i = 0; i < hosts.length; i++) {
+        // .countdown عام شوية — لازم فيه رقم فعلًا
+        if (hosts[i].matches(CD_SURE) || CD_DIGIT.test(hosts[i].textContent || '') || hosts[i].querySelector('canvas')) markCountdown(hosts[i]);
+      }
+      var cells = document.querySelectorAll(CD_CELLS);
+      for (var j = 0; j < cells.length; j++) markCountdown(hostFromCell(cells[j]));
+    } catch (e) { /* القالب غريب — الضغط بيشتغل عادي */ }
+  }
+  // (2) أرقام بتتغيّر لوحدها: نراقب الصفحة 4 ثواني بس (مش طول الجلسة)
+  function watchTicking() {
+    if (!window.MutationObserver) return;
+    var changed = new Map();
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i].target;
+        var el = t.nodeType === 3 ? t.parentElement : t;
+        if (!el || !el.closest || el.closest('.wda-tools, [data-wda-ui], #wda-badge')) continue;
+        if (el.children.length === 0 && CD_NUM.test(el.textContent || '')) changed.set(el, (changed.get(el) || 0) + 1);
+        // عدّاد عنصر واحد ("23 : 17 : 29 : 47")
+        else if (el.children.length === 0 && /[0-9٠-٩]+[^0-9٠-٩]{1,6}[0-9٠-٩]+[^0-9٠-٩]{1,6}[0-9٠-٩]+/.test(el.textContent || '') && (el.textContent || '').length < 80) changed.set(el, (changed.get(el) || 0) + 1);
+      }
+    });
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true });
+    setTimeout(function () {
+      mo.disconnect();
+      changed.forEach(function (count, el) {
+        if (count < 2 || !el.isConnected) return;
+        if (el.closest('[data-wda-countdown-on]')) return;
+        markCountdown(CD_NUM.test(el.textContent || '') ? hostFromCell(el) : (el.closest(CD_HOSTS) || el));
+      });
+    }, 4000);
+  }
+  function countdownHost(el) {
+    return (el && el.closest && el.closest('[data-wda-countdown-on]')) || null;
+  }
+  scanCountdowns();
+  setTimeout(scanCountdowns, 1500);
+  watchTicking();
+
   /** عنصر الخريطة — ليه تحكّم خاص (لينك مكان) مش كتابة */
   function isMapElement(el) {
     if (el.querySelector('iframe[src*="google.com/maps"], iframe[src*="maps.google"]')) return true;
@@ -866,6 +949,16 @@
     }
     select(best);
   }
+
+  // الضغط على العدّ التنازلي (أي حتة فيه) → المحرر بيفتح "غيّر التاريخ" في نص الشاشة.
+  // capture: قبل مستمع الاختيار (الاختيار بيكمّل عادي — عشان التحريك والتكبير يفضلوا شغالين).
+  document.addEventListener('click', function (e) {
+    if (!state.editingOn || !e.isTrusted || state.writing) return;
+    if (e.target.closest && e.target.closest('.wda-tools, .wda-cal-picker, [data-wda-ui]')) return;
+    if (Date.now() - state.lastDragEnd < 250 || Date.now() - toolTouchAt < 700) return;
+    var host = countdownHost(e.target);
+    if (host) send('countdown-click', {});
+  }, true);
 
   // في وضع التحرير مفيش رابط في الدعوة بيفتح حاجة (جوجل ماب، صفحات تانية…)
   // — العميل بيضغط عشان يختار أو يكتب، مش عشان يروح. قبل كده الضغط جوه كلام
@@ -1883,6 +1976,8 @@
         dateish: (el.getAttribute('data-wda-kind') || 'text') === 'text' && !el.getAttribute('data-cal-day') && isDateish(el),
         // كلام زرار خرايط جوجل ("View on map"): الشريط الجانبي بيوري خانة لينك المكان كمان
         mapLink: (el.getAttribute('data-wda-kind') || 'text') === 'text' && inMapLink(el),
+        // جزء من العدّ التنازلي؟ المحرر بيفتح "غيّر التاريخ" بدل الدرج
+        countdown: !!countdownHost(el),
       });
     } else {
       hideTools();

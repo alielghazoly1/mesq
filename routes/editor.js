@@ -25,6 +25,7 @@ const router = express.Router();
 
 // أقصى عدد مسودات مفتوحة في نفس الوقت لكل عميل — utils/drafts.js
 const { MAX_OPEN_DRAFTS, TOO_MANY_DRAFTS } = require('../utils/drafts');
+const { cairoParts } = require('../utils/cairoTime');
 
 /**
  * بيجيب الدعوة ويتأكد إنها بتاعت اللي طالبها وإنها مميزة، وإن مدة التعديل
@@ -303,12 +304,18 @@ router.patch('/api/editor/:shortId/details', requireAuth, async (req, res) => {
     // لوحدها: أي نص قديم كان كاتبه بإيده عليها بيتشال (من غير كده يفضل التاريخ القديم مكتوب والعدّاد بالجديد).
     const afterWhen = invitation.weddingDateTime ? new Date(invitation.weddingDateTime).getTime() : null;
     const liveIds = LIVE_DATE_TEXT_IDS[invitation.templateId];
-    if (liveIds && beforeWhen !== afterWhen) {
+    if (beforeWhen !== afterWhen) {
       const c = cloneCustomizations(invitation.customizations || {});
-      if (liveIds.some((id) => Object.prototype.hasOwnProperty.call(c.texts, id))) {
+      let touched = false;
+      if (liveIds && liveIds.some((id) => Object.prototype.hasOwnProperty.call(c.texts, id))) {
         liveIds.forEach((id) => { delete c.texts[id]; });
-        invitation.customizations = c;
+        touched = true;
       }
+      // نتيجة الشهر (Royal Maroon / Ivory Swans) بتتبني من الميعاد وبتعلّم يومه لوحدها — يوم كان معلّم
+      // بالإيد على الميعاد القديم يبقى غلط (العدّاد على يوم والنتيجة على يوم تاني)، فبيرجع للتلقائي
+      const dayOf = (ms) => { if (ms == null) return ''; const d = cairoParts(new Date(ms)); return `${d.year}-${d.month}-${d.day}`; };
+      if (c.calDay && dayOf(beforeWhen) !== dayOf(afterWhen)) { c.calDay = 0; touched = true; }
+      if (touched) invitation.customizations = c;
     }
     await invitation.save();
 
