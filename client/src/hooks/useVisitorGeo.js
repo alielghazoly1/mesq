@@ -7,6 +7,19 @@
 import { useEffect, useMemo } from 'react';
 import { useGetGeoQuery } from '../store/api.js';
 import { guessCountry } from '../lib/guessCountry.js';
+import { COUNTRY_OPTIONS } from '../data/countries.js';
+import { phoneCountries } from '../lib/phone.js';
+
+// دولة بنحطها لوحدها لازم تبقى في قايمة الدول بتاعتنا وفي مكتبة أرقام الموبايل — وإلا نعتبرها
+// مش معروفة والعميل بيختار بنفسه زي الأول (عشان عمره ما يتعطّل في التسجيل بسبب كود غريب)
+let SUPPORTED = null;
+function supported(cc) {
+  if (!SUPPORTED) {
+    const ph = new Set(phoneCountries());
+    SUPPORTED = new Set(COUNTRY_OPTIONS.map((o) => o.value).filter((c) => ph.has(c)));
+  }
+  return SUPPORTED.has(cc);
+}
 
 /**
  * @returns {{ country: string, ipCountry: string, region: string, regionAr: string,
@@ -14,8 +27,8 @@ import { guessCountry } from '../lib/guessCountry.js';
  */
 export default function useVisitorGeo() {
   const { data, isLoading } = useGetGeoQuery(undefined);
-  const device = useMemo(() => guessCountry() || '', []);
-  const ip = (data && data.country) || '';
+  const device = useMemo(() => { const g = guessCountry() || ''; return supported(g) ? g : ''; }, []);
+  const ip = data && supported(data.country) ? data.country : '';
   return {
     country: ip || device,
     ipCountry: ip,

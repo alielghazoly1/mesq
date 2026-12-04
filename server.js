@@ -160,6 +160,9 @@ app.use(cookieParser());
 // وقاعدة الدول بتتحمّل في الذاكرة من دلوقتي (utils/geo.js) عشان أول طلب يلاقيها جاهزة.
 app.use(require('./utils/deviceInfo').acceptClientHints);
 require('./utils/geo');
+// مكتبة الأجهزة بتاخد ~نص ثانية أول مرة تتحمّل — بنحمّلها في الخلفية بعد التشغيل بشوية،
+// عشان أول عميل يسجّل بعد أي تحديث مايستناش (utils/deviceInfo.js)
+setTimeout(() => { try { require('./utils/deviceInfo').parseDevice('Mozilla/5.0 (warmup)'); } catch { /* */ } }, 15000).unref();
 // حماية من حقن استعلامات قاعدة البيانات (utils/inputGuard.js): كوكي قيمتها
 // مش نص بتتشال، وطلب فيه مفاتيح زي $gt أو __proto__ بيرجع 400 — قبل أي مسار
 app.use(inputGuard.dropNonStringCookies);
