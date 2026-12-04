@@ -112,7 +112,10 @@ app.use(helmet({
       // blob: — التهنئة الصوتية اللي الضيف لسه مسجّلها بتتسمع من جهازه قبل
       // ما تتبعت (Velvet Voice). من غيره زرار التشغيل كان مابيعملش حاجة.
       mediaSrc: ["'self'", 'blob:', 'https://res.cloudinary.com', 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev', 'https://asmaa-mohamed.vercel.app'],
-      connectSrc: ["'self'", 'https://accounts.google.com/gsi/', 'https://www.facebook.com', 'https://connect.facebook.net', ...TILDA_CDN_HOSTS],
+      // properties: — جوه تطبيق فيسبوك/إنستجرام على أندرويد، كود ميتا (البيكسل ومكتبة الـ fbc) بيقرا رقم
+      // الضغطة على الإعلان من التطبيق نفسه بطلب properties://browser/clickID — كان متمنوع هنا (2026-12-05).
+      // العنوان ده مالوش وجود غير جوه التطبيق، فمش بيفتح أي موقع برّه.
+      connectSrc: ["'self'", 'properties:', 'https://accounts.google.com/gsi/', 'https://www.facebook.com', 'https://connect.facebook.net', ...TILDA_CDN_HOSTS],
       // 'self' لازم عشان المحرر المباشر بيعرض الدعوة نفسها جوه iframe من
       // نفس الأوريجن؛ google.com للخرايط المضمّنة جوه الدعوة.
       // www.facebook.com (هنا وفي formAction): بيكسل ميتا بيبعت الأحداث بفورم مخفي جوه iframe

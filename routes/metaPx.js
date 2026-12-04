@@ -40,6 +40,8 @@ router.post('/api/px/pv', (req, res) => {
     const url = cleanUrl(b.p);
     if (on && site === 'same-origin' && ID_RE.test(id) && url && !isBotReq(req)) {
       // fbp/fbc/IP/المتصفح — وبيكتب كوكي _fbp/_fbc لو ناقصين (قبل ما الرد يتبعت)
+      // لينك الصفحة (فيه fbclid لو جاي من إعلان) — بيستخدم بس لو مفيش كوكي _fbc (utils/metaParams.js)
+      req.metaPageUrl = url;
       const ctx = metaCapi.contextFromReq(req);
       metaCapi.queue('PageView', { eventId: id, user: req.user || undefined, ctx: { ...ctx, url } });
     }

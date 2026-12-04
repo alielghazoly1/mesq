@@ -111,15 +111,65 @@ export function pixelPageView(path) {
   // من أحداث السيرفر، والـ PageView كان 0 من 10 لأنه مكانش بيتبعت من سيرفرنا خالص
   const eventID = newEventId('pv');
   window.fbq('track', 'PageView', {}, { eventID });
+  const body = JSON.stringify({ id: eventID, p: window.location.pathname + window.location.search });
+  const send = () => {
+    try {
+      fetch('/api/px/pv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        keepalive: true,
+        body,
+      }).catch(() => {});
+    } catch { /* */ }
+  };
+  if (!needsClickId()) { send(); return; }
+  // زائر جاي من إعلان أو جوه تطبيق فيسبوك/إنستجرام ولسه مفيش كوكي _fbc: نستنى (لحد ثانيتين ونص)
+  // مكتبة ميتا تكتبه — من اللينك أو من التطبيق نفسه — وبعدين نبعت. لو قفل الصفحة قبلها بيتبعت على طول.
+  let sent = false;
+  const once = (leaving) => {
+    if (sent) return;
+    sent = true;
+    window.removeEventListener('pagehide', onLeave);
+    // وهو بيقفل الصفحة: sendBeacon — المتصفح بيضمن إنه يتبعت حتى بعد ما الصفحة تتقفل (زي PresencePing)
+    if (leaving === true) {
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/px/pv', new Blob([body], { type: 'application/json' }))) return;
+      } catch { /* */ }
+    }
+    send();
+  };
+  const onLeave = () => once(true);
+  window.addEventListener('pagehide', onLeave);
+  window.setTimeout(once, 2500);
+  collectClickId().then(() => once(), () => once());
+}
+
+const IN_APP_RE = /FBAN|FBAV|FB_IAB|Instagram/;
+const hasFbc = () => /(?:^|;\s*)_fbc=/.test(document.cookie);
+/**
+ * ميتا Events Manager (2026-12-05): "البيكسل عنده fbc والسيرفر بيبعت PageView من غيره".
+ * السبب: رقم الضغطة على الإعلان كان بيتعرف بس من كود فيسبوك اللي بيتحمّل متأخر (عشان سرعة الموقع)،
+ * وجوه تطبيق فيسبوك/إنستجرام الرقم ساعات بييجي من التطبيق نفسه مش من اللينك. الحالة دي بس (لينك
+ * فيه fbclid، أو جوه التطبيق) — باقي الزوار مفيش أي تغيير.
+ */
+function needsClickId() {
   try {
-    fetch('/api/px/pv', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      keepalive: true,
-      body: JSON.stringify({ id: eventID, p: window.location.pathname + window.location.search }),
-    }).catch(() => {});
-  } catch { /* */ }
+    if (hasFbc()) return false;
+    if (/[?&]fbclid=/.test(window.location.search)) return true;
+    if (IN_APP_RE.test(window.navigator.userAgent || '')) return true;
+    return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.browserProperties);
+  } catch { return false; }
+}
+
+/**
+ * مكتبة ميتا الرسمية (Conversions API parameter builder للمتصفح) — بتكتب كوكي _fbc من اللينك أو من
+ * التطبيق. بتتحمّل بس للزوار دول (ملف منفصل، بعد ما الصفحة تتعرض)، ومن غير ما تبعت أي حاجة لأي حد.
+ */
+async function collectClickId() {
+  const mod = await import('meta-capi-param-builder-clientjs');
+  const b = mod.processAndCollectAllParams ? mod : (mod.default || mod);
+  await b.processAndCollectAllParams(window.location.href);
 }
 
 /** العميل المسجّل (Advanced Matching) — مرة واحدة لكل حساب */

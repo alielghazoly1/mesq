@@ -74,7 +74,8 @@ function firstQuery(v) {
 function fbclidInfo(req) {
   const q = firstQuery(req.query && req.query.fbclid);
   if (q && FBCLID_RE.test(q)) return { fbclid: q.replace(/\./g, '__DOT__'), fromReferer: false };
-  const ref = String((req.get && req.get('referer')) || '');
+  // الموقع مابيبعتش Referer (Referrer-Policy: no-referrer) — فـ /api/px/pv بيدّينا لينك الصفحة نفسها
+  const ref = String(req.metaPageUrl || (req.get && req.get('referer')) || '');
   const host = String(req.get && req.get('host') || '');
   if (ref.startsWith(SITE_ORIGIN + '/') || (host && ref.startsWith(`${req.protocol}://${host}/`))) {
     try {
