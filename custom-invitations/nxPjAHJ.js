@@ -34,4 +34,12 @@ module.exports = {
   render() {
     return { head: `<style id="nx-style">${CSS}</style>` };
   },
+
+  // (2026-12-05) بطلب المالك: العد التنازلي بس يزيد ساعة (الفرح 6 → العداد على 7 بتوقيت القاهرة).
+  // التاريخ والساعة المكتوبين في الدعوة وبيانات العميل زي ما هم — السطر ده بس هو اللي بيحرّك العداد.
+  transform(html) {
+    const from = 'const eventLocal = _cfg.weddingDateTimeISO ? new Date(_cfg.weddingDateTimeISO) :';
+    const to = 'const eventLocal = _cfg.weddingDateTimeISO ? new Date(new Date(_cfg.weddingDateTimeISO).getTime() + 3600000) :';
+    return html.includes(from) ? html.split(from).join(to) : html;
+  },
 };
