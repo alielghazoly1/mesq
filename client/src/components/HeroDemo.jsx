@@ -11,35 +11,38 @@
 // المكوّن بيرجّع حتّتين منفصلين (التليفون، والرسالة اللي تحته) عشان
 // الهيرو يحطّ كل واحدة في مكانها من الشبكة: على الموبايل التليفون
 // جنب الكلام، والرسالة تحتهم بعرض الشاشة كلها.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import ReviewsTeaser from './ReviewsTeaser.jsx';
 import EditableFeatures from './EditableFeatures.jsx';
+import LazyVideo from './LazyVideo.jsx';
 
-const LOOP_MP4 = '/video/hero-demo-loop.mp4';
-const LOOP_WEBM = '/video/hero-demo-loop.webm';
+const LOOP_SOURCES = [
+  { src: '/video/hero-demo-loop.webm', type: 'video/webm' },
+  { src: '/video/hero-demo-loop.mp4', type: 'video/mp4' },
+];
 const POSTER = '/video/hero-demo-poster.jpg';
 
 export default function HeroDemo() {
   const { t } = useTranslation();
-  const videoRef = useRef(null);
   const wrapRef = useRef(null);
+  // شغّال دلوقتي؟ (LazyVideo بيحط ملفات الفيديو ويشغّل/يوقّف على حسبها)
+  const [playing, setPlaying] = useState(false);
 
   // بيشتغل وهو بايـن بس — مفيش فيديو بيلف في الخلفية وبياكل بطارية
   // وبيانات من غير ما حد شايفه
   useEffect(() => {
     const el = wrapRef.current;
-    const v = videoRef.current;
-    if (!el || !v || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
     // الفيديو مبيتحمّلش غير بعد ما الصفحة تخلص تحميل وتهدى (كان بينزل مع أول ثانية ويزاحم
     // التصاميم والخطوط على نت الموبايل — وعلى الموبايل الصفحة بتنزل للمعرض أصلًا). لحد ساعتها
     // صورة البوستر هي اللي ظاهرة.
     let ready = false;
     let visible = false;
     let timer = 0;
-    const sync = () => { if (ready && visible) v.play().catch(() => {}); else if (!v.paused) v.pause(); };
+    const sync = () => setPlaying(ready && visible);
     const arm = () => { timer = window.setTimeout(() => { ready = true; sync(); }, 3500); };
     if (document.readyState === 'complete') arm();
     else window.addEventListener('load', arm, { once: true });
@@ -77,19 +80,17 @@ export default function HeroDemo() {
             {/* aspect-[568/1248] = مقاس البوستر والفيديو نفسه (284×624 ×2). من غيره المتصفح
                 بيرسم الفيديو 2:1 لحد ما البوستر يوصل، وبعدها التليفون بيطول فجأة وبيزق الصفحة
                 كلها لتحت (CLS ‎0.66 على الموبايل). كده المكان محجوز من أول لحظة — الشكل النهائي زي ما هو */}
-            <video
-              ref={videoRef}
+            {/* LazyVideo: مفيش ملف فيديو لحد ما يشتغل — من غيره سفاري كان بيمسك تحميل الصفحة */}
+            <LazyVideo
+              active={playing}
+              sources={LOOP_SOURCES}
               className="block aspect-[568/1248] w-full rounded-[17px] sm:rounded-[22px] lg:rounded-[27px]"
               poster={POSTER}
               muted
               loop
               playsInline
-              preload="none"
               aria-label={t('heroDemo.alt')}
-            >
-              <source src={LOOP_WEBM} type="video/webm" />
-              <source src={LOOP_MP4} type="video/mp4" />
-            </video>
+            />
           </div>
 
           {/* شارة على حرف التليفون — بتقول ده إيه من غير ما يقرا حاجة */}

@@ -14,9 +14,12 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Play, ArrowLeft, Sparkles, X } from 'lucide-react';
+import LazyVideo from './LazyVideo.jsx';
 
-const LOOP_MP4 = '/video/editor-demo-loop.mp4';
-const LOOP_WEBM = '/video/editor-demo-loop.webm';
+const LOOP_SOURCES = [
+  { src: '/video/editor-demo-loop.webm', type: 'video/webm' },
+  { src: '/video/editor-demo-loop.mp4', type: 'video/mp4' },
+];
 const FULL_MP4 = '/video/editor-demo-full.mp4';
 const POSTER = '/video/editor-demo-poster.jpg';
 
@@ -44,21 +47,18 @@ function BrowserFrame({ children, dark }) {
 
 export default function EditorDemo({ variant = 'section' }) {
   const { t } = useTranslation();
-  const videoRef = useRef(null);
   const wrapRef = useRef(null);
   const [full, setFull] = useState(false);
+  // شغّالة دلوقتي؟ (LazyVideo بيحط ملفات الفيديو ويشغّل/يوقّف على حسبها)
+  const [playing, setPlaying] = useState(false);
 
   // التشغيل بيبدأ لما اللقطة تبان في الشاشة، وبيقف لما تخرج — مافيش
   // فيديو بيلف في الخلفية وبياكل بطارية وبيانات من غير ما حد شايفه
   useEffect(() => {
     const el = wrapRef.current;
-    const v = videoRef.current;
-    if (!el || !v || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) v.play().catch(() => {});
-        else v.pause();
-      });
+      entries.forEach((e) => setPlaying(e.isIntersecting));
     }, { threshold: 0.25 });
     io.observe(el);
     return () => io.disconnect();
@@ -87,20 +87,17 @@ export default function EditorDemo({ variant = 'section' }) {
             على الجزء اللي فيه الشغل (الدعوة وطرف الشريط الجانبي)،
             وعلى الشاشة الكبيرة بيرجع كامل. */}
         <div className="relative aspect-[5/4] sm:aspect-auto">
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-          <video
-            ref={videoRef}
+          {/* LazyVideo: مفيش ملف فيديو لحد ما يشتغل — من غيره سفاري كان بيمسك تحميل الصفحة */}
+          <LazyVideo
+            active={playing}
+            sources={LOOP_SOURCES}
             className="block h-full w-full object-cover object-[22%_center] sm:h-auto sm:object-contain"
             poster={near ? POSTER : undefined}
             muted
             loop
             playsInline
-            preload="none"
             aria-label={t('demo.title')}
-          >
-            <source src={LOOP_WEBM} type="video/webm" />
-            <source src={LOOP_MP4} type="video/mp4" />
-          </video>
+          />
 
           {/* زرار الفيديو الكامل — النسخة الكاملة مبتتحمّلش قبل الضغط */}
           <button

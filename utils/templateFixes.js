@@ -439,6 +439,79 @@ const TEMPLATE_FIX_SCRIPT = `
   // (IntersectionObserver مع هامش 500px عشان يبدأ التحميل قبل ما يبان).
   // متصفح قديم من غير IntersectionObserver → بنسيب الخريطة زي ما هي بالظبط
   // (بتحمّل عادي)، فمفيش أي دعوة بتفضل من غير خريطة.
+  //
+  // (فحص السرعة 2026-12-05) التأجيل كان بيفلت في Viktor & Paula و Lily Garden و Sage Garden: الخريطة
+  // كانت بتتحمّل كاملة (~1.5 ميجا جافاسكريبت من جوجل) والضيف لسه على الغلاف، لسببين:
+  //  1) سكريبت القالب بيحط لينك المكان قبل ما ده يشتغل بلحظات، فالتحميل بيكون بدأ — وشيل الـ src
+  //     مابيوقّفش تحميل بدأ (على الآيفون) ولا صفحة جوجل اللي اتفتحت. الحل: نوقّف الإطار نفسه (stopMapFrame).
+  //  2) Viktor & Paula بيحط اللينك تاني بعد التأجيل (DOMContentLoaded) — كان بيتحمّل على طول لأن الإطار
+  //     متعلّم إنه اتأجّل. دلوقتي أي لينك جديد قبل ما الضيف يقرب = بيتحفظ هو (الأحدث) ويتأجّل برضه.
+  // الإطارات اللي عليها data-wda-map-deferred من الأول (قوالب ودعوات بتحمّل خريطتها بطريقتها) مابنلمسهاش،
+  // وبعد ما الضيف يقرب والخريطة تتحمّل (data-wda-map-released) مابنرجعلهاش تاني.
+  //
+  // إيقاف الإطار: لو لسه على صفحته الفاضية الأولى (من نفس الموقع، والتحميل لسه شغال) → stop() بتلغي التحميل
+  // من غير ما تفتح صفحة جديدة جوه الإطار؛ ده مهم: لو الإطار فتح صفحة (حتى فاضية)، الخريطة لما تتحمّل بعدين
+  // بتزوّد خطوة في زرار "رجوع" (الضيف يدوس رجوع → الخريطة تختفي بدل ما يخرج من الدعوة). على كروم ده كان
+  // بيحصل أصلًا قبل كده في 5 قوالب (شيل الـ src لوحده بيفتح صفحة فاضية) — دلوقتي مابيحصلش.
+  // لو صفحة جوجل اتفتحت خلاص (origin تاني) → نفتح صفحة فاضية بدلها عشان الخريطة ماتكملش تحميل.
+  function stopMapFrame(f) {
+    var w = f.contentWindow;
+    if (!w) return;
+    var blank = false;
+    try { blank = !!w.location.href; } catch (e) { /* صفحة جوجل اتفتحت خلاص */ }
+    try { if (blank) w.stop(); else w.location.replace('about:blank'); } catch (e) { /* متصفح مانع: الـ src اتشال على الأقل */ }
+  }
+  // الخريطة بتتحمّل مرة واحدة، وإمتى؟
+  //  - قبل أول لمسة/ضغطة/تمريرة من الضيف: بس لو هي ظاهرة في الشاشة فعلًا (مفيش مربع فاضي قدامه).
+  //    الفتح نفسه (الغلاف والصور الأولى) بياخد النت كله.
+  //  - بعد أول لمسة: لما الضيف يقرّب منها بـ 900px (زي lace/finca/rosewater/golden-calla)، فبتبقى جاهزة لما يوصل.
+  // كان فيه كمان "بعد أول لمسة بـ 4 ثواني حتى لو بعيدة" — اتشال (اختبار 2026-12-05): على الآيفون تحميل الخريطة
+  // وهي بعيدة تحت من مؤقّت كان بيزوّد خطوة في زرار "رجوع" في Royal Maroon (الضيف يدوس رجوع والدعوة تفضل).
+  // التحميل وهو بيقرّب منها مابيزوّدش حاجة (نفس اللي كان شغال قبل كده بهامش 500px).
+  function watchMap(f, margin) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var j = 0; j < entries.length; j++) if (entries[j].isIntersecting) releaseMap(entries[j].target);
+    }, { rootMargin: margin });
+    io.observe(f);
+    (f.__wdaMapIos || (f.__wdaMapIos = [])).push(io);
+  }
+  function releaseMap(fr) {
+    if (fr.getAttribute('data-wda-map-released')) return;
+    fr.setAttribute('data-wda-map-released', '1');
+    var ios = fr.__wdaMapIos || [];
+    for (var k = 0; k < ios.length; k++) { try { ios[k].disconnect(); } catch (e) { /* */ } }
+    fr.__wdaMapIos = null;
+    var s = fr.getAttribute('data-wda-map-src');
+    if (!s || fr.getAttribute('src')) return;
+    // الإطار بيتشال من مكانه لحظة، ياخد لينكه، ويرجع في نفس المكان بالظبط (نفس العنصر — أي كود ماسكه
+    // لسه شغال). ليه مش setAttribute('src') وخلاص؟ (اختبار 2026-12-05 على محرك الآيفون)
+    //  - الإطار ده كان اتفتح قبل كده (فاضي واتوقف)، فلينك جديد عليه سفاري بيحسبه خطوة في زرار "رجوع"
+    //    (Royal Maroon: الضيف يدوس رجوع والدعوة تفضل)، و loading="lazy" بتاع القالب كان بيداري ده لحد ما…
+    //  - …سفاري ساعات بينسى التحميل المؤجّل خالص: الإطار يفضل فاضي والضيف واقف قدامه (Viktor اللي
+    //    القالب بينقلها من مكانها دايمًا، و Ivory Swans مرة من تلاتة).
+    // إطار بيدخل الصفحة ومعاه لينكه = أول تحميل ليه: مفيش خطوة "رجوع" (سفاري وكروم)، وبيتحمّل على طول
+    // (كودنا هو اللي بيحدد إمتى — الضيف قرّب منها أو هي قدامه).
+    var par = fr.parentNode, next = fr.nextSibling;
+    if (par) par.removeChild(fr);
+    fr.removeAttribute('loading');
+    fr.setAttribute('src', s);
+    if (par) par.insertBefore(fr, next);
+  }
+  var mapTouched = false;
+  function onFirstMapTouch() {
+    if (mapTouched) return;
+    mapTouched = true;
+    var fs = document.querySelectorAll('iframe[data-wda-map-own]');
+    for (var k = 0; k < fs.length; k++) if (!fs[k].getAttribute('data-wda-map-released')) watchMap(fs[k], '900px');
+  }
+  var mapTouchWatch = false;
+  function watchFirstMapTouch() {
+    if (mapTouchWatch) return;
+    mapTouchWatch = true;
+    // wheel = ماوس/تاتش باد على الكمبيوتر (التمرير على الموبايل بيبدأ بـ touchstart أصلًا)
+    var evs = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
+    for (var e = 0; e < evs.length; e++) document.addEventListener(evs[e], onFirstMapTouch, { capture: true, passive: true });
+  }
   function deferMaps() {
     if (!('IntersectionObserver' in window)) return;
     var frames = document.querySelectorAll(
@@ -446,22 +519,20 @@ const TEMPLATE_FIX_SCRIPT = `
     );
     for (var i = 0; i < frames.length; i++) {
       var f = frames[i];
-      if (f.getAttribute('data-wda-map-deferred')) continue;
+      var own = f.getAttribute('data-wda-map-own');
+      if (f.getAttribute('data-wda-map-deferred') && !own) continue;
+      if (f.getAttribute('data-wda-map-released')) continue;
       var src = f.getAttribute('src');
       if (!src) continue;
       f.setAttribute('data-wda-map-deferred', '1');
+      f.setAttribute('data-wda-map-own', '1');
       f.setAttribute('data-wda-map-src', src);
       f.removeAttribute('src');
-      var io = new IntersectionObserver(function (entries, obs) {
-        for (var j = 0; j < entries.length; j++) {
-          if (!entries[j].isIntersecting) continue;
-          var fr = entries[j].target;
-          obs.unobserve(fr);
-          var s = fr.getAttribute('data-wda-map-src');
-          if (s && !fr.getAttribute('src')) fr.setAttribute('src', s);
-        }
-      }, { rootMargin: '500px' });
-      io.observe(f);
+      stopMapFrame(f);
+      if (own) continue; // متراقب من المرة الأولى
+      watchMap(f, '0px');
+      if (mapTouched) watchMap(f, '900px');
+      watchFirstMapTouch();
     }
   }
 

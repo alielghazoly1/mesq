@@ -313,7 +313,7 @@ router.get('/i/:shortId', async (req, res) => {
     // إضافات للضيوف على الدعوة دي بالذات (تهنئة صوتية / رفع صور) — utils/guestExtras.js
     if (invitation.templateId && hasGuestExtras(invitation)) html = injectBeforeBodyEnd(html, guestExtrasTags(invitation, { editMode }));
     // الصور والفيديوهات التقيلة في قوالب Tilda → نسخ خفيفة عندنا (للضيوف بس، بعد تعديلات الكاستم)
-    if (!editMode) html = optimizeTemplateAssets(html);
+    if (!editMode) html = optimizeTemplateAssets(html, invitation.templateId);
     // الأغنية من سيرفرنا بدل Cloudinary (كل أغنية بتتحسب على Cloudinary مرة واحدة بس) — utils/mediaCache.js
     if (!editMode) html = rewriteSongUrls(html, `${req.protocol}://${req.get('host')}`);
 
@@ -758,7 +758,7 @@ router.get('/preview-sample/:templateId', async (req, res) => {
 
   // عنوان ووصف ورابط أصلي لجوجل بدل "دعوة فرح يوسف و أميرة" ورابط Tilda
   // + الصور والفيديوهات التقيلة في قوالب Tilda → نسخ خفيفة عندنا (utils/assetOptimize.js)
-  let html = optimizeTemplateAssets(applyPreviewMeta(renderNewPathHtml(data), template));
+  let html = optimizeTemplateAssets(applyPreviewMeta(renderNewPathHtml(data), template), template.id);
   // أغنية الديمو من سيرفرنا بدل Cloudinary — utils/mediaCache.js
   html = rewriteSongUrls(html, `${req.protocol}://${req.get('host')}`);
   // بيكسل ميتا: الزائر فتح ديمو التصميم ده (على الموقع الحقيقي بس)

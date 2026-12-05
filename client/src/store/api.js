@@ -5,6 +5,7 @@
 // في الباك إند) يتبعت مع كل الطلبات، حتى وقت التطوير لما React بيتقدم من
 // بورت Vite (5173) والـ API متعمل له proxy لبورت Express (3000).
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { earlyQueryFn, dropEarly } from '../lib/earlyData.js';
 
 const baseQuery = fetchBaseQuery({ baseUrl: '/api', credentials: 'include' });
 
@@ -16,47 +17,53 @@ export const api = createApi({
     // بنبعت اللغة عشان أسماء التصاميم وأوصافها وأسماء الأقسام ترجع مترجمة
     getTemplates: builder.query({
       // أول طلب في الرئيسية بيكون اتبعت خلاص من index.html (window.__mithaqEarly) قبل ما الكود
-      // ده يتحمّل — بناخد نتيجته مرة واحدة. أي حاجة غير كده (لغة تانية، فشل) = الطلب العادي.
-      async queryFn(lang = 'en', _api, _extra, fetchWithBQ) {
-        const early = typeof window !== 'undefined' ? window.__mithaqEarly : null;
-        if (early && early.templates && early.lang === lang) {
-          const pending = early.templates;
-          early.templates = null;
-          const data = await pending;
-          if (Array.isArray(data)) return { data };
-        }
-        return fetchWithBQ(`/templates?lang=${encodeURIComponent(lang)}`);
-      },
+      // ده يتحمّل — بناخد نتيجته مرة واحدة. أي حاجة غير كده (لغة تانية، فشل) = الطلب العادي (lib/earlyData.js).
+      queryFn: earlyQueryFn({
+        key: 'templates',
+        langOf: (lang) => lang || 'en',
+        url: (lang) => `/templates?lang=${encodeURIComponent(lang || 'en')}`,
+        valid: Array.isArray,
+      }),
     }),
     getPublicStats: builder.query({
       query: () => '/public-stats',
     }),
+    // في صفحة الباقات والدفع الطلب ده بيتبعت بدري من index.html (نفس القواعد: مرة واحدة، وأي دخول/خروج بيلغيه)
     getMe: builder.query({
-      query: () => '/auth/me',
+      queryFn: earlyQueryFn({
+        key: 'me',
+        url: () => '/auth/me',
+        valid: (d) => !!d && typeof d === 'object' && 'user' in d,
+      }),
       providesTags: ['Me'],
     }),
     // الزائر منين (من الـ IP — routes/packages.js /api/geo): دولة التسجيل بتتحط لوحدها منها
     getGeo: builder.query({ query: () => '/geo', keepUnusedDataFor: 3600 }),
     login: builder.mutation({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
+      onQueryStarted: dropEarly,
       invalidatesTags: ['Me'],
     }),
     register: builder.mutation({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
+      onQueryStarted: dropEarly,
       invalidatesTags: ['Me'],
     }),
     // الدخول بجوجل: الإعداد (الزرار يظهر ولا لأ) + التوكن + خطوة العميل الجديد
     getGoogleConfig: builder.query({ query: () => '/auth/google/config' }),
     googleLogin: builder.mutation({
       query: (body) => ({ url: '/auth/google', method: 'POST', body }),
+      onQueryStarted: dropEarly,
       invalidatesTags: (r) => (r && r.user ? ['Me'] : []),
     }),
     googleComplete: builder.mutation({
       query: (body) => ({ url: '/auth/google/complete', method: 'POST', body }),
+      onQueryStarted: dropEarly,
       invalidatesTags: ['Me'],
     }),
     logout: builder.mutation({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
+      onQueryStarted: dropEarly,
       invalidatesTags: ['Me'],
     }),
     // بيرجع HTML خام (صفحة الدعوة الكاملة) مش JSON — لازم responseHandler
@@ -76,8 +83,14 @@ export const api = createApi({
     }),
     // الباقات بتتقفل على حالة تسجيل الدخول (العملة والرصيد بيتغيروا)،
     // فبنربطها بـ Me عشان تتحدّث لوحدها بعد الدخول أو الخروج.
+    // صفحة الباقات والدفع: أول طلب بيكون اتبعت بدري من index.html (lib/earlyData.js)
     getPackages: builder.query({
-      query: (lang = 'en') => `/packages?lang=${encodeURIComponent(lang)}`,
+      queryFn: earlyQueryFn({
+        key: 'packages',
+        langOf: (lang) => lang || 'en',
+        url: (lang) => `/packages?lang=${encodeURIComponent(lang || 'en')}`,
+        valid: (d) => !!d && typeof d === 'object' && Array.isArray(d.packages),
+      }),
       providesTags: ['Packages', 'Me'],
     }),
     orderPackage: builder.mutation({

@@ -8,19 +8,26 @@
     <!-- الرئيسية: قايمة التصاميم بتتطلب من دلوقتي — بالتوازي مع تحميل كود الموقع — (والسكريبت ده قبل ستايل الخطوط عن قصد) بدل ما تستنى
          الكود يتحمّل ويشتغل وبعدين تتزاحم مع الفيديو والخطوط (كانت بتوصل بعد ~5 ثواني على نت الموبايل).
          store/api.js بياخد النتيجة دي أول مرة. -->
+    <!-- (2026-12-05) وحالة الحساب (/api/auth/me — كل الصفحات بتحتاجها أول ما تفتح) + الأسعار في صفحة الباقات والدفع:
+         كانت بتستنى الكود يتحمّل، وبعدين الأسعار تستنى صفحتها — طلب ورا طلب. القواعد في src/lib/earlyData.js
+         (كل طلب بيتاخد مرة واحدة، في أول ثواني بس، وأي دخول/خروج بيلغيه؛ أي فشل = الطلب العادي). -->
     <script>
-      try {
-        if (location.pathname === '/') {
-          var __l = 'ar';
-          try { if (localStorage.getItem('wda_lang') === 'en') __l = 'en'; } catch (e) { /* تصفح خاص */ }
-          window.__mithaqEarly = {
-            lang: __l,
-            templates: fetch('/api/templates?lang=' + __l, { credentials: 'include' })
+      (function () {
+        try {
+          var path = location.pathname, lang = 'ar';
+          if (path.indexOf('/admin') === 0) return;
+          try { if (localStorage.getItem('wda_lang') === 'en') lang = 'en'; } catch (e) { /* تصفح خاص */ }
+          var get = function (u) {
+            return fetch(u, { credentials: 'include' })
               .then(function (r) { return r.ok ? r.json() : null; })
-              .catch(function () { return null; }),
+              .catch(function () { return null; });
           };
-        }
-      } catch (e) { /* متصفح قديم: الطلب العادي هيشتغل */ }
+          var early = { lang: lang, me: get('/api/auth/me') };
+          if (path === '/') early.templates = get('/api/templates?lang=' + lang);
+          if (path.replace(/\/+$/, '') === '/packages' || path.indexOf('/checkout/') === 0) early.packages = get('/api/packages?lang=' + lang);
+          window.__mithaqEarly = early;
+        } catch (e) { /* متصفح قديم: الطلب العادي هيشتغل */ }
+      })();
     </script>
     <!-- العنوان والوصف ده لجوجل (فيه الكلمات اللي الناس بتدوّر بيها). السيرفر
          بيغيّرهم لكل صفحة عامة (utils/seo.js) — غيّرهم هناك كمان. -->
