@@ -9,18 +9,20 @@
 //
 // الصفحة في qo0IyjY.html: كارت M W هو الغلاف — الضغطة بتفتح الكارت نفسه بجناحين ناحية الضيف (زي كارت
 // حقيقي بيتفتح من النص)، والورد اللي جوه بيطلع ويفتّح، والدعوة بتبان جوه نفس الإطار. بعدها: النتيجة
-// والعداد، المكان (نفس الكارت بلوحة خضرا) والخريطة، تأكيد الحضور، وكارت الشكر بتاع المالك (بالأسامي
+// والعداد، المكان (نفس الكارت بلوحة خضرا) وزرار الخريطة، تأكيد الحضور، وكارت الشكر بتاع المالك (بالأسامي
 // ملك ووسيم). ورق ورد وورد صغير بيقع، وورد طالع من على الجناب، وكل حتة بتدخل وتخرج مع السكرول.
 // (2026-12-05، الجولة التانية بطلب المالك): الدعوة كلها إنجليزي ("شرفتونا" مكانها حروف M W بتاعته)،
 // وبتنزل لوحدها بعد الفتح (_glide.js)، وأنيميشن أكتر، وفتحة جديدة بدل الضلفتين الصغيرين.
+// (2026-12-05، الجولة التالتة بطلب المالك): أغنية المالك (song.mp3 — مقطع 28 ثانية، نفس علوّ الصوت
+// الأصلي من غير تقطيع، وبتختفي بالراحة في الآخر عشان التكرار يبقى ناعم)، والخريطة اللي جوه الصفحة اتشالت —
+// المكان بقى زرار "Open in Google Maps" بس.
 //
-// الخريطة واللينك من بيانات الدعوة (oneOffFix qo0IyjY-malak-waseem)، والأغنية هي اللي متختارة في
-// المحرر (تبويب الموسيقى) — ولو مفيش، أغنية القالب نفسها اللي كانت شغالة (من غير تغيير).
+// لينك الخريطة من بيانات الدعوة (oneOffFix qo0IyjY-malak-waseem). الأغنية: لو العميل اختار أغنية من
+// المحرر بعد كده بتاعته اللي تشتغل (زي باقي الدعوات)، وإلا أغنية المالك.
 // تأكيد الحضور بيروح لـ /i/qo0IyjY/rsvp فبيظهر في لوحة العميل (وعدد الأفراد "Guests: N").
 const fs = require('fs');
 const path = require('path');
 const { asset } = require('./_asset');
-const fastMap = require('./_fastMap');
 const { glideScript } = require('./_glide');
 const { escapeHtml } = require('../utils/sanitize');
 
@@ -28,17 +30,14 @@ const SHORT = 'qo0IyjY';
 const DIR = `/custom/${SHORT}/`;
 // لينك الخريطة اللي المالك بعته (نقطة على الخريطة: 30.0456255, 31.4736266)
 const OWNER_MAP = 'https://maps.app.goo.gl/GLPkSiLWWyNR5DRY8';
-const FALLBACK_EMBED = 'https://www.google.com/maps?q=30.0456255,31.4736266&z=17&output=embed';
-// أغنية القالب (Finca) — اللي كانت شغالة على الدعوة قبل كده
+// أغنية القالب (Finca) — كانت شغالة على الدعوة قبل أغنية المالك؛ لو هي اللي في بيانات العميل يبقى مفيش اختيار منه
 const TEMPLATE_SONG = '/templates/finca/song.mp3';
 
 let PAGE = null;
 function page() {
   const html = fs.readFileSync(path.join(__dirname, `${SHORT}.html`), 'utf8');
   return html
-    .replace(/assets\/([a-z0-9-]+\.(?:webp|jpg|woff2))/g, (m, f) => asset(DIR + f))
-    .split('__FASTMAP_CSS__').join(fastMap.CSS)
-    .split('__FASTMAP_JS__').join(fastMap.SCRIPT);
+    .replace(/assets\/([a-z0-9-]+\.(?:webp|jpg|woff2))/g, (m, f) => asset(DIR + f));
 }
 
 /** كارت المشاركة والعنوان من صفحة القالب (بيانات الدعوة نفسها) */
@@ -57,13 +56,11 @@ function configValue(html, key) {
 
 const okUrl = (u) => /^https:\/\//.test(u) || /^\/[a-z]/.test(u);
 
-/** الأغنية: اللي في المحرر لو اتختارت، وإلا أغنية القالب (زي ما كانت) */
-function songOf(templateHtml, data) {
+/** الأغنية: أغنية المالك — إلا لو العميل اختار أغنية تانية من المحرر (بتاعته هي اللي تشتغل) */
+function songOf(data) {
   const chosen = data && data.customizations && data.customizations.audioUrl;
-  if (chosen && okUrl(chosen)) return chosen;
-  const m = templateHtml.match(/<audio[^>]*\bid="invitation-audio"[^>]*\bsrc="([^"]+)"/i);
-  const src = m ? m[1] : '';
-  return okUrl(src) ? src : TEMPLATE_SONG;
+  if (chosen && okUrl(chosen) && chosen !== TEMPLATE_SONG) return chosen;
+  return asset(`${DIR}song.mp3`);
 }
 
 module.exports = {
@@ -89,20 +86,10 @@ module.exports = {
     if (!PAGE) PAGE = page();
     let out = PAGE;
     const link = configValue(templateHtml, 'venueMapDirectLink');
-    const embed = configValue(templateHtml, 'venueMapEmbedSrc');
     // الخريطة الافتراضية بتاعة القالب (Venue, City) مش مكان الفرح — نرجع للينك المالك
     const mapLink = okUrl(link) && !/query=Venue/.test(link) ? link : OWNER_MAP;
-    const mapEmbed = okUrl(embed) && !/q=Venue/.test(embed) ? embed : FALLBACK_EMBED;
-    const pic = fastMap.picture({
-      src: asset(`${DIR}map.webp`),
-      href: escapeHtml(mapLink),
-      label: 'Open the location in Google Maps',
-      alt: 'Map — Villa 82, El Banafsg 9, New Cairo 1',
-    });
-    out = out.split('__MAP_PIC__').join(pic)
-      .split('__MAP_LINK__').join(escapeHtml(mapLink))
-      .split('__MAP_EMBED_JS__').join(JSON.stringify(mapEmbed).replace(/</g, '\\u003c'))
-      .split('__SONG__').join(escapeHtml(songOf(templateHtml, data)));
+    out = out.split('__MAP_LINK__').join(escapeHtml(mapLink))
+      .split('__SONG__').join(escapeHtml(songOf(data)));
     const tags = shareTags(templateHtml);
     if (tags) {
       out = out.replace(/<title>[^<]*<\/title>\s*/i, '').replace(/<meta name="description"[^>]*>\s*/i, '');

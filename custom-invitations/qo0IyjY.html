@@ -189,11 +189,10 @@ main{overflow:hidden}
 .v-rule{display:block;width:42%;height:1px;background:rgba(79,34,52,.45);margin:.9em 0 .8em}
 .v-caps{font-size:.72em;letter-spacing:.3em;text-transform:uppercase;font-weight:600}
 .v-time{font-size:1.35em;font-weight:600;letter-spacing:.1em;color:var(--plum);margin-top:.1em}
-.mapbox{position:relative;width:min(88vw,380px);aspect-ratio:4/3;margin:26px auto 0;border-radius:22px;overflow:hidden;border:1px solid var(--sage-l);background:#f6f4ef}
-@supports not (aspect-ratio:1/1){.mapbox{height:66vw;max-height:285px}}
-.mapbox iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
-__FASTMAP_CSS__
-.btns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px}
+.btns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:28px}
+/* المكان زرار بس (من غير خريطة جوه الصفحة) — دبوس الخريطة بيتنطط بالراحة كل شوية (على الأيقونة نفسها، مش الزرار) */
+#mapBtn svg{transform-origin:50% 92%;animation:pinHop 2.8s ease-in-out 1.2s infinite}
+@keyframes pinHop{0%,58%,100%{transform:none}70%{transform:translateY(-3.5px)}80%{transform:translateY(0) scale(1.08,.9)}88%{transform:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;min-width:250px;padding:0 26px;border-radius:999px;background:var(--plum);color:#fdfbfc;font:600 12px/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border:1px solid var(--plum);cursor:pointer;transition:transform .25s ease,background .25s ease}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--plum)}
@@ -265,7 +264,7 @@ html.edit .hero-in>*,html.edit .h-names img{opacity:1!important;transform:none!i
 html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}
 html.edit .flora>i{opacity:1!important}
 @media (prefers-reduced-motion:reduce){
-  .rt,.rs,.rb,.floaty,.shine,.cue i::after,.tap .dot::after,.flora img,.fl,.fr,.divider.in img,.seam{animation:none!important}
+  .rt,.rs,.rb,.floaty,.shine,.cue i::after,.tap .dot::after,.flora img,.fl,.fr,.divider.in img,.seam,#mapBtn svg{animation:none!important}
   [data-a],.cal-g span,.card-ty .t{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important;transition:none!important}
   .flap{transition:opacity .5s ease!important}
   .open .flap{transform:none!important;filter:none!important}
@@ -361,7 +360,6 @@ html.edit .flora>i{opacity:1!important}
         <p class="v-time">6:00 PM</p>
       </div>
     </div></div>
-    <div class="mapbox" id="mapbox" data-a="right">__MAP_PIC__<iframe id="mapFrame" title="Map — Villa 82, El Banafsg 9, New Cairo 1" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
     <div class="btns">
       <a class="btn" id="mapBtn" data-a="left" href="__MAP_LINK__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Google Maps</a>
       <a class="btn ghost" id="addCal" data-a="right" style="--d:.12s" href="calendar.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to Calendar</a>
@@ -414,7 +412,6 @@ html.edit .flora>i{opacity:1!important}
 <audio id="song" src="__SONG__" preload="none" loop playsinline></audio>
 
 <script>
-__FASTMAP_JS__
 (function () {
   'use strict';
   var ID = window.MQ_ID || '';
@@ -568,9 +565,6 @@ __FASTMAP_JS__
   }
   tick(); setInterval(tick, 1000);
   if (BASE) $('#addCal').setAttribute('href', BASE + '/calendar.ics');
-
-  /* ---------- الخريطة: صورة فورية وبعدين خريطة جوجل الحية ---------- */
-  try { window.mqFastMap({ frame: $('#mapFrame'), box: $('#mapbox'), src: __MAP_EMBED_JS__, edit: EDIT, picFor: '30.0456', href: $('#mapBtn').getAttribute('href') }); } catch (e) {}
 
   /* ---------- الموسيقى: بتبدأ مع ضغطة الفتح، والزرار بيوقفها ويشغّلها ---------- */
   var song = $('#song'), mus = $('#audio-control');
