@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="lock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malak &amp; Waseem — Wedding Invitation</title>
+<meta name="description" content="Wednesday, 23 December 2026 · 6:00 PM · Villa 82, El Banafsg 9, New Cairo 1">
+<meta name="theme-color" content="#fdfbfc">
+<link rel="preload" as="image" href="assets/frame.webp">
+<link rel="preload" as="image" href="assets/mono.webp">
+<link rel="preload" as="image" href="assets/rose-top.webp">
+<link rel="preload" as="image" href="assets/rose-side.webp">
+<link rel="preload" as="image" href="assets/rose-bottom.webp">
+<link rel="preload" as="font" type="font/woff2" href="assets/msmadi.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/sourcesans3.woff2" crossorigin>
+<style>
+@font-face{font-family:'Ms Madi';src:url(assets/msmadi.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Source Sans 3';src:url(assets/sourcesans3.woff2) format('woff2');font-weight:200 900;font-display:swap}
+/* ألوان كارت المالك بالظبط (متقاسة من الصورة اللي بعتها) */
+:root{
+  --paper:#fdfbfc; --sage:#919f88; --sage-d:#6d785a; --sage-l:#cfd6c8; --plum:#72374d; --plum-d:#4f2234;
+  --cw:min(93vw,430px);
+}
+@supports (height:100svh){:root{--cw:min(93vw,430px,calc((100svh - 170px) / 1.2264))}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-behavior:auto}
+body{font-family:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--sage-d);background:var(--paper);overflow-x:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html.lock,html.lock body{overflow:hidden;height:100%}
+img{display:block;max-width:none;border:0}
+.script{font-family:'Ms Madi',cursive;font-weight:400;line-height:1.1}
+.caps{text-transform:uppercase;letter-spacing:.3em;font-size:11px;font-weight:600}
+
+/* ---------- الكارت البيضاوي (نفس رسمة المالك: إطار + ورد، كل طبقة لوحدها) ---------- */
+.card{position:relative;width:var(--cw);aspect-ratio:2120/2600;margin:0 auto;font-size:calc(var(--cw) / 32)}
+@supports not (aspect-ratio:1/1){.card{height:calc(var(--cw) * 1.2264)}}
+.card .L{position:absolute;height:auto;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.frame{left:3.632%;top:3.462%;width:87.453%}
+.rt{left:65.755%;top:15.308%;width:28.349%;transform-origin:70% 96%;animation:swayA 7.5s ease-in-out infinite}
+.rs{left:66.651%;top:32.5%;width:28.443%;transform-origin:62% 98%;animation:swayB 9s ease-in-out infinite}
+.rb{left:27.123%;top:76.5%;width:45.849%;transform-origin:50% 88%;animation:breathe 8s ease-in-out infinite}
+@keyframes swayA{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg)}}
+@keyframes swayB{0%,100%{transform:rotate(0)}50%{transform:rotate(1.3deg)}}
+@keyframes breathe{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.018) rotate(-.5deg)}}
+.hole{position:absolute;left:11.226%;top:9.962%;width:72.264%;height:80.577%;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.4667 0.0000 L0.4504 0.0010 L0.3832 0.0115 L0.3525 0.0196 L0.3179 0.0320 L0.3146 0.0320 L0.2781 0.0506 L0.2507 0.0687 L0.2324 0.0840 L0.2102 0.1074 L0.1573 0.1079 L0.1155 0.1475 L0.0881 0.1819 L0.0855 0.1828 L0.0614 0.2205 L0.0392 0.2663 L0.0287 0.2959 L0.0261 0.2979 L0.0235 0.3050 L0.0104 0.3666 L0.0078 0.3690 L0.0000 0.4434 L0.0013 0.5255 L0.0072 0.5695 L0.0098 0.5718 L0.0202 0.6263 L0.0261 0.6434 L0.0287 0.6444 L0.0405 0.6754 L0.0411 0.6816 L0.0457 0.6916 L0.0503 0.6955 L0.0640 0.7241 L0.0666 0.7255 L0.0849 0.7566 L0.0875 0.7575 L0.1064 0.7847 L0.1371 0.8177 L0.1619 0.8382 L0.2082 0.8387 L0.2089 0.8401 L0.2128 0.8401 L0.2108 0.8453 L0.2161 0.8444 L0.2350 0.8730 L0.2644 0.9050 L0.2859 0.9241 L0.3146 0.9456 L0.3414 0.9609 L0.3877 0.9809 L0.4243 0.9924 L0.4648 0.9986 L0.5033 0.9995 L0.5392 0.9981 L0.5862 0.9895 L0.6443 0.9675 L0.6723 0.9532 L0.7134 0.9241 L0.7369 0.9031 L0.7650 0.8721 L0.7833 0.8444 L0.7885 0.8453 L0.7885 0.8425 L0.7859 0.8406 L0.7905 0.8401 L0.7911 0.8387 L0.8388 0.8377 L0.8551 0.8248 L0.8930 0.7847 L0.9119 0.7575 L0.9171 0.7527 L0.9328 0.7255 L0.9354 0.7241 L0.9354 0.7212 L0.9504 0.6931 L0.9537 0.6916 L0.9706 0.6444 L0.9732 0.6434 L0.9791 0.6263 L0.9896 0.5718 L0.9922 0.5695 L0.9980 0.5255 L0.9993 0.4434 L0.9915 0.3690 L0.9889 0.3666 L0.9758 0.3050 L0.9732 0.2979 L0.9706 0.2959 L0.9556 0.2563 L0.9380 0.2205 L0.9138 0.1828 L0.9112 0.1819 L0.8838 0.1475 L0.8420 0.1079 L0.7892 0.1074 L0.7585 0.0764 L0.7213 0.0506 L0.6847 0.0320 L0.6815 0.0320 L0.6469 0.0196 L0.6116 0.0105 L0.5490 0.0010 Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0.4667 0.0000 L0.4504 0.0010 L0.3832 0.0115 L0.3525 0.0196 L0.3179 0.0320 L0.3146 0.0320 L0.2781 0.0506 L0.2507 0.0687 L0.2324 0.0840 L0.2102 0.1074 L0.1573 0.1079 L0.1155 0.1475 L0.0881 0.1819 L0.0855 0.1828 L0.0614 0.2205 L0.0392 0.2663 L0.0287 0.2959 L0.0261 0.2979 L0.0235 0.3050 L0.0104 0.3666 L0.0078 0.3690 L0.0000 0.4434 L0.0013 0.5255 L0.0072 0.5695 L0.0098 0.5718 L0.0202 0.6263 L0.0261 0.6434 L0.0287 0.6444 L0.0405 0.6754 L0.0411 0.6816 L0.0457 0.6916 L0.0503 0.6955 L0.0640 0.7241 L0.0666 0.7255 L0.0849 0.7566 L0.0875 0.7575 L0.1064 0.7847 L0.1371 0.8177 L0.1619 0.8382 L0.2082 0.8387 L0.2089 0.8401 L0.2128 0.8401 L0.2108 0.8453 L0.2161 0.8444 L0.2350 0.8730 L0.2644 0.9050 L0.2859 0.9241 L0.3146 0.9456 L0.3414 0.9609 L0.3877 0.9809 L0.4243 0.9924 L0.4648 0.9986 L0.5033 0.9995 L0.5392 0.9981 L0.5862 0.9895 L0.6443 0.9675 L0.6723 0.9532 L0.7134 0.9241 L0.7369 0.9031 L0.7650 0.8721 L0.7833 0.8444 L0.7885 0.8453 L0.7885 0.8425 L0.7859 0.8406 L0.7905 0.8401 L0.7911 0.8387 L0.8388 0.8377 L0.8551 0.8248 L0.8930 0.7847 L0.9119 0.7575 L0.9171 0.7527 L0.9328 0.7255 L0.9354 0.7241 L0.9354 0.7212 L0.9504 0.6931 L0.9537 0.6916 L0.9706 0.6444 L0.9732 0.6434 L0.9791 0.6263 L0.9896 0.5718 L0.9922 0.5695 L0.9980 0.5255 L0.9993 0.4434 L0.9915 0.3690 L0.9889 0.3666 L0.9758 0.3050 L0.9732 0.2979 L0.9706 0.2959 L0.9556 0.2563 L0.9380 0.2205 L0.9138 0.1828 L0.9112 0.1819 L0.8838 0.1475 L0.8420 0.1079 L0.7892 0.1074 L0.7585 0.0764 L0.7213 0.0506 L0.6847 0.0320 L0.6815 0.0320 L0.6469 0.0196 L0.6116 0.0105 L0.5490 0.0010 Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.floaty{animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ---------- الغلاف = كارت M W: الضغطة بتفتح الضلفتين الخضر والدعوة تبان جوه نفس الإطار ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(26px,env(safe-area-inset-top)) 0 34px}
+.invited{font-size:44px;font-size:clamp(34px,5.4svh,46px);color:var(--sage);margin-bottom:2px;animation:dropIn 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dropIn{from{opacity:0;transform:translateY(-18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.card-hero{cursor:pointer;outline:none;animation:cardIn 1.6s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.doors{perspective:calc(var(--cw) * 2.2)}
+.door{position:absolute;top:0;bottom:0;background:var(--sage);-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  transition:transform 1.7s cubic-bezier(.62,.02,.22,1) .35s,opacity .6s ease 1.45s}
+.door::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease .4s}
+.door.l{left:0;width:49.97%;transform-origin:0 50%}
+.door.r{right:0;width:50.03%;transform-origin:100% 50%}
+.door.l::after{background:linear-gradient(90deg,rgba(52,62,44,0),rgba(52,62,44,.32))}
+.door.r::after{background:linear-gradient(270deg,rgba(52,62,44,0),rgba(52,62,44,.32))}
+.open .door.l{transform:rotateY(-100deg);opacity:0}
+.open .door.r{transform:rotateY(100deg);opacity:0}
+.open .door::after{opacity:1}
+.monow{position:absolute;left:19.528%;top:29.077%;width:46.368%;aspect-ratio:541/563;transition:opacity .9s ease,transform 1.1s cubic-bezier(.5,0,.2,1),filter .9s ease}
+.monow img{width:100%;height:auto}
+.shine{position:absolute;inset:0;pointer-events:none;
+  -webkit-mask:url(assets/mono.webp) 0 0/100% 100% no-repeat;mask:url(assets/mono.webp) 0 0/100% 100% no-repeat;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,232,242,.6) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:300% 100%;
+  animation:shine 4.8s ease-in-out 1.6s infinite}
+@keyframes shine{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+.open .monow{opacity:0;transform:translateY(-5%) scale(1.16);filter:blur(3px)}
+.open .rt{animation:bloomA 1.6s cubic-bezier(.3,.6,.2,1) .2s, swayA 7.5s ease-in-out 1.8s infinite}
+.open .rs{animation:bloomB 1.6s cubic-bezier(.3,.6,.2,1) .3s, swayB 9s ease-in-out 1.9s infinite}
+.open .rb{animation:bloomC 1.6s cubic-bezier(.3,.6,.2,1) .25s, breathe 8s ease-in-out 1.85s infinite}
+@keyframes bloomA{40%{transform:rotate(-4deg) scale(1.05)}100%{transform:none}}
+@keyframes bloomB{40%{transform:rotate(3deg) scale(1.04)}100%{transform:none}}
+@keyframes bloomC{40%{transform:scale(1.06)}100%{transform:none}}
+
+/* الكلام جوه كارت الدعوة (بيبان بالترتيب بعد ما الضلف تتفتح) */
+.hero-in{position:absolute;left:29.33%;width:36%;top:13.5%;bottom:24.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.hero-in>*{opacity:0;transform:translateY(14px);filter:blur(5px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s ease;transition-delay:calc(var(--i) * .16s + 1.1s)}
+.open .hero-in>*{opacity:1;transform:none;filter:none}
+.h-caps{font-size:.7em;letter-spacing:.3em;text-transform:uppercase;font-weight:600;line-height:1.75;color:var(--sage-d)}
+.h-names{display:flex;flex-direction:column;align-items:center;width:100%;margin:.75em 0 .7em}
+.h-names img{height:auto;transition:transform 1.3s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
+.n-m{width:80%;margin-right:13%}
+.n-a{width:17%;margin:-.55em 0 -.75em}
+.n-w{width:86%;margin-left:13%}
+.h-body{font-size:.98em;line-height:1.42;color:var(--sage-d)}
+.h-date{width:82%;height:auto;margin:.85em 0 .45em}
+.card-hero .h-names .n-m{transform:translateX(-22%);opacity:0}
+.card-hero .h-names .n-w{transform:translateX(22%);opacity:0}
+.card-hero .h-names .n-a{transform:scale(.4) rotate(-20deg);opacity:0}
+.open .h-names img{transform:none!important;opacity:1!important;transition-delay:1.5s}
+.open .h-names .n-a{transition-delay:1.8s}
+.tap{margin-top:16px;transition:opacity .5s ease,transform .5s ease;cursor:pointer}
+.tap>span{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--sage-d);font-weight:600;padding:8px 6px;animation:dropIn 1.2s ease .9s both}
+.tap .dot{display:block;width:9px;height:9px;border-radius:50%;background:var(--plum);position:relative}
+.tap .dot::after{content:'';position:absolute;inset:-7px;border:1px solid var(--plum);border-radius:50%;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.opened .tap{opacity:0;transform:translateY(8px);pointer-events:none}
+.cue{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.cue span{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--sage);font-weight:600;margin-left:.4em}
+.cue i{width:1px;height:34px;background:linear-gradient(var(--sage),rgba(145,159,136,0));position:relative;overflow:hidden}
+.cue i::after{content:'';position:absolute;left:-2px;top:-6px;width:5px;height:5px;border-radius:50%;background:var(--plum);animation:cueDot 2s ease-in-out infinite}
+@keyframes cueDot{0%{top:-6px;opacity:0}20%{opacity:1}100%{top:36px;opacity:0}}
+.opened .cue{opacity:1}
+
+/* ---------- الأقسام ---------- */
+.sec{position:relative;padding:58px 18px 52px;text-align:center}
+.title{font-size:54px;color:var(--sage);margin-bottom:6px}
+.sub{font-size:15px;line-height:1.55;color:var(--sage-d);max-width:330px;margin:0 auto}
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 18px;width:min(78vw,300px)}
+.divider i{flex:1;height:1px;background:var(--sage-l);transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1) .2s}
+.divider i:first-child{transform-origin:100% 50%}.divider i:last-child{transform-origin:0 50%}
+.divider img{width:30px;height:auto;transform:scale(0) rotate(-90deg);transition:transform 1.1s cubic-bezier(.3,1.4,.4,1)}
+.divider.in i{transform:scaleX(1)}.divider.in img{transform:none}
+
+/* النتيجة: ديسمبر 2026 */
+.cal{width:min(88vw,350px);margin:24px auto 0;padding:30px 16px 18px;border:1px solid var(--sage-l);border-radius:175px 175px 24px 24px;background:rgba(145,159,136,.045)}
+.cal-h{margin-bottom:12px}
+.cal-h .script{font-size:46px;color:var(--plum);display:block}
+.cal-h .caps{display:block;margin-top:2px;color:var(--sage)}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-w b{font-size:10px;letter-spacing:.14em;color:var(--sage);font-weight:600;padding-bottom:8px}
+.cal-g span{position:relative;font-size:14.5px;line-height:38px;color:var(--sage-d);opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k) * 18ms + .25s)}
+.cal.in .cal-g span{opacity:1;transform:none}
+.cal-g .hd{color:#fdfbfc;font-weight:600}
+.cal-g .hd::before{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--plum)}
+.cal-g .hd::after{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid var(--plum);animation:pulse 2.4s ease-out infinite}
+.cal-g .hd b{position:relative}
+.cal-g .hd img{position:absolute;width:22px;height:auto;right:-3px;top:-6px;animation:swayA 5s ease-in-out infinite}
+
+/* العداد */
+.cd{display:flex;justify-content:center;gap:10px;margin-top:30px}
+.cd .u{width:70px;height:94px;border:1px solid var(--sage-l);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(145,159,136,.05)}
+.cd b{display:block;font-weight:300;font-size:29px;line-height:1;color:var(--plum);font-variant-numeric:tabular-nums}
+.cd b.tick{animation:tick .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes tick{from{transform:translateY(-40%);opacity:0}to{transform:none;opacity:1}}
+.cd span{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--sage-d);margin-top:7px;font-weight:600}
+
+/* المكان: نفس الكارت بلوحة خضرا (زي كارت M W) ومقلوب */
+.card-venue .mir{position:absolute;inset:0;transform:scaleX(-1)}
+.card-venue .hole{background:var(--sage)}
+.v-in{position:absolute;left:34.67%;width:36%;top:14%;bottom:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--plum-d)}
+.v-in .script{font-size:3em;color:var(--plum);margin-bottom:.15em}
+.v-big{font-size:1.5em;font-weight:600;letter-spacing:.12em;color:var(--plum);text-transform:uppercase}
+.v-addr{font-size:1.05em;line-height:1.45;margin-top:.35em}
+.v-rule{display:block;width:42%;height:1px;background:rgba(79,34,52,.45);margin:.9em 0 .8em}
+.v-caps{font-size:.72em;letter-spacing:.3em;text-transform:uppercase;font-weight:600}
+.v-time{font-size:1.35em;font-weight:600;letter-spacing:.1em;color:var(--plum);margin-top:.1em}
+.mapbox{position:relative;width:min(88vw,380px);aspect-ratio:4/3;margin:26px auto 0;border-radius:22px;overflow:hidden;border:1px solid var(--sage-l);background:#f6f4ef}
+@supports not (aspect-ratio:1/1){.mapbox{height:66vw;max-height:285px}}
+.mapbox iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+__FASTMAP_CSS__
+.btns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;min-width:250px;padding:0 26px;border-radius:999px;background:var(--plum);color:#fdfbfc;font:600 12px/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border:1px solid var(--plum);cursor:pointer;transition:transform .25s ease,background .25s ease}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--plum)}
+.btn svg{width:16px;height:16px;flex:none}
+
+/* تأكيد الحضور */
+.form{width:min(88vw,370px);margin:24px auto 0;text-align:left}
+.fld{display:block;margin-bottom:20px}
+.fld>span{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--sage);font-weight:600;margin-bottom:4px}
+.fld input,.fld textarea{width:100%;border:0;border-bottom:1px solid var(--sage-l);background:transparent;font:400 17px/1.4 'Source Sans 3',system-ui,sans-serif;color:var(--plum-d);padding:8px 2px;outline:none;border-radius:0;resize:none;-webkit-appearance:none;appearance:none}
+.fld input:focus,.fld textarea:focus{border-bottom-color:var(--plum)}
+.choice{display:flex;gap:10px;margin:2px 0 20px}
+.ch{flex:1;min-height:50px;border-radius:999px;border:1px solid var(--sage-l);background:transparent;color:var(--sage-d);font:600 11.5px/1.2 'Source Sans 3',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .3s ease,color .3s ease,border-color .3s ease,transform .2s ease;padding:0 8px}
+.ch.on{background:var(--plum);border-color:var(--plum);color:#fdfbfc}
+.ch:active{transform:scale(.97)}
+.guests{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 20px;padding:10px 4px;border-bottom:1px solid var(--sage-l);overflow:hidden;transition:max-height .5s ease,opacity .4s ease,margin .4s ease,padding .4s ease;max-height:80px}
+.guests.off{max-height:0;opacity:0;margin:0;padding:0 4px;border-bottom-width:0}
+.guests>span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--sage);font-weight:600}
+.step{display:flex;align-items:center;gap:16px}
+.step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--sage-l);background:transparent;color:var(--plum);font:400 20px/1 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+.step b{min-width:20px;text-align:center;font-size:19px;font-weight:600;color:var(--plum)}
+.form .btn{width:100%;margin-top:6px}
+.err{min-height:20px;margin-top:10px;font-size:14px;color:var(--plum);text-align:center}
+.done{width:min(88vw,370px);margin:26px auto 0;padding:30px 20px;border:1px solid var(--sage-l);border-radius:160px 160px 22px 22px}
+.done .script{font-size:46px;color:var(--plum)}
+.done p{font-size:15.5px;line-height:1.55;margin-top:6px}
+.done button{margin-top:14px;background:none;border:0;color:var(--sage);font:600 11px 'Source Sans 3',system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
+
+/* كارت الشكر = كارت المالك بالظبط (من غير العصفورة) */
+.card-ty .t{position:absolute;height:auto;opacity:0;transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.1s ease,clip-path 1.8s cubic-bezier(.4,0,.2,1);transition-delay:calc(var(--i) * .17s + .2s)}
+.card-ty .t.u{transform:translateY(16px);filter:blur(4px)}
+.card-ty .t.z{transform:scale(.82);filter:blur(6px)}
+.card-ty .t.w{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);opacity:1}
+.card-ty.in .t{opacity:1;transform:none;filter:none;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}
+.foot{padding:12px 0 calc(46px + env(safe-area-inset-bottom));text-align:center}
+.foot img{width:64px;height:auto;margin:0 auto;opacity:.9}
+
+/* دخول/خروج مع السكرول (بيرجع يتحرك كل ما الضيف يرجع للحتة) */
+[data-a]{opacity:0;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s ease,clip-path 1.6s cubic-bezier(.4,0,.2,1);transition-delay:var(--d,0s)}
+[data-a=up]{transform:translateY(38px)}
+[data-a=left]{transform:translateX(-48px)}
+[data-a=right]{transform:translateX(48px)}
+[data-a=zoom]{transform:scale(.9);filter:blur(6px)}
+/* عنوان بيتكتب من الشمال لليمين (ماسك متدرّج — مش clip-path: ده بيخلّي IntersectionObserver يشوف العنوان صفر) */
+[data-a=write]{opacity:1;-webkit-mask-image:linear-gradient(90deg,#000 40%,rgba(0,0,0,0) 60%);mask-image:linear-gradient(90deg,#000 40%,rgba(0,0,0,0) 60%);
+  -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;
+  transition:-webkit-mask-position 1.9s cubic-bezier(.4,0,.2,1),mask-position 1.9s cubic-bezier(.4,0,.2,1);transition-delay:var(--d,0s)}
+[data-a].in{opacity:1;transform:none;filter:none}
+[data-a=write].in{-webkit-mask-position:0 0;mask-position:0 0}
+[data-a=draw]{opacity:1}
+
+/* الورق اللي بيقع + زرار الموسيقى */
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+#music{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--sage-l);background:rgba(253,251,252,.9);display:flex;align-items:center;justify-content:center;gap:3px;opacity:0;pointer-events:none;transition:opacity .8s ease;cursor:pointer;padding:0}
+.opened #music{opacity:1;pointer-events:auto}
+#music i{display:block;width:2px;height:6px;border-radius:2px;background:var(--plum);transform-origin:50% 100%}
+#music.on i{animation:eq 1s ease-in-out infinite}
+#music.on i:nth-child(2){animation-delay:.2s}#music.on i:nth-child(3){animation-delay:.4s}#music.on i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:5px}50%{height:16px}}
+
+/* المحرر: من غير الغلاف — الدعوة مفتوحة على طول */
+html.edit .doors,html.edit .monow,html.edit .tap,html.edit .cue{display:none}
+html.edit .hero-in>*,html.edit .h-names img{opacity:1!important;transform:none!important;filter:none!important}
+html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+@media (prefers-reduced-motion:reduce){
+  .rt,.rs,.rb,.floaty,.shine,.cue i::after,.tap .dot::after{animation:none!important}
+  [data-a],.cal-g span,.card-ty .t{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="petals" aria-hidden="true"></canvas>
+<button id="music" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+
+<header class="hero" id="hero">
+  <p class="invited script">You're invited</p>
+  <div class="para" id="para"><div class="floaty">
+    <div class="card card-hero" id="card" role="button" tabindex="0" aria-label="Open the invitation">
+      <div class="hero-in">
+        <p class="h-caps" style="--i:0">Together with<br>their families</p>
+        <div class="h-names" style="--i:1">
+          <img class="n-m" src="assets/name-malak.webp" width="170" height="56" alt="Malak">
+          <img class="n-a" src="assets/name-amp.webp" width="64" height="90" alt="&amp;">
+          <img class="n-w" src="assets/name-waseem.webp" width="186" height="50" alt="Waseem">
+        </div>
+        <p class="h-body" style="--i:2">request the pleasure of your company at their wedding</p>
+        <img class="h-date" style="--i:3" src="assets/date.webp" width="272" height="47" alt="23 . 12 . 2026">
+        <p class="h-caps" style="--i:4">Wednesday · 6 PM</p>
+      </div>
+      <div class="hole doors" aria-hidden="true"><i class="door l"></i><i class="door r"></i></div>
+      <div class="monow" aria-hidden="true"><img src="assets/mono.webp" width="541" height="563" alt=""><i class="shine"></i></div>
+      <img class="L frame" src="assets/frame.webp" width="1020" height="1337" alt="">
+      <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
+      <img class="L rs" src="assets/rose-side.webp" width="332" height="485" alt="">
+      <img class="L rt" src="assets/rose-top.webp" width="331" height="307" alt="">
+    </div>
+  </div></div>
+  <div class="tap" id="tap"><span><i class="dot"></i>Tap to open</span></div>
+  <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+</header>
+
+<main>
+  <section class="sec" id="save">
+    <div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div>
+    <h2 class="title script" data-a="write">Save the Date</h2>
+    <p class="caps" data-a="up" style="--d:.15s">Wednesday · 23 December 2026</p>
+    <div class="cal" data-a="zoom" id="cal">
+      <div class="cal-h"><span class="script">December</span><span class="caps">2026</span></div>
+      <div class="cal-w"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div>
+      <div class="cal-g" id="calg"></div>
+    </div>
+    <div class="cd" id="cd">
+      <div class="u" data-a="up" style="--d:0s"><b id="cdD">0</b><span>Days</span></div>
+      <div class="u" data-a="up" style="--d:.12s"><b id="cdH">0</b><span>Hours</span></div>
+      <div class="u" data-a="up" style="--d:.24s"><b id="cdM">0</b><span>Minutes</span></div>
+      <div class="u" data-a="up" style="--d:.36s"><b id="cdS">0</b><span>Seconds</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="venue">
+    <div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div>
+    <div data-a="zoom"><div class="card card-venue floaty">
+      <div class="mir">
+        <div class="hole"></div>
+        <img class="L frame" src="assets/frame.webp" width="1020" height="1337" alt="">
+        <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
+        <img class="L rs" src="assets/rose-side.webp" width="332" height="485" alt="">
+        <img class="L rt" src="assets/rose-top.webp" width="331" height="307" alt="">
+      </div>
+      <div class="v-in">
+        <p class="script">The Venue</p>
+        <p class="v-big">Villa 82</p>
+        <p class="v-addr">El Banafsg 9<br>New Cairo 1</p>
+        <i class="v-rule"></i>
+        <p class="v-caps">Wednesday</p>
+        <p class="v-time">6:00 PM</p>
+      </div>
+    </div></div>
+    <div class="mapbox" id="mapbox" data-a="up">__MAP_PIC__<iframe id="mapFrame" title="Map — Villa 82, El Banafsg 9, New Cairo 1" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    <div class="btns">
+      <a class="btn" id="mapBtn" data-a="up" href="__MAP_LINK__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Google Maps</a>
+      <a class="btn ghost" id="addCal" data-a="up" style="--d:.1s" href="calendar.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to Calendar</a>
+    </div>
+  </section>
+
+  <section class="sec" id="rsvp">
+    <div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div>
+    <h2 class="title script" data-a="write">Kindly Reply</h2>
+    <p class="sub" data-a="up" style="--d:.15s">We would be honoured to celebrate this day with you. Please let us know if you can join us.</p>
+    <form class="form" id="rsForm" data-a="up" style="--d:.25s" novalidate>
+      <label class="fld"><span>Your name</span><input id="rsName" type="text" maxlength="60" autocomplete="name" enterkeyhint="done"></label>
+      <div class="choice" role="group" aria-label="Will you attend?">
+        <button type="button" class="ch" data-v="yes" aria-pressed="false">Joyfully accept</button>
+        <button type="button" class="ch" data-v="no" aria-pressed="false">Regretfully decline</button>
+      </div>
+      <div class="guests off" id="rsGuests"><span>Number of guests</span><div class="step"><button type="button" data-d="-1" aria-label="Fewer">−</button><b id="rsN">1</b><button type="button" data-d="1" aria-label="More">+</button></div></div>
+      <label class="fld"><span>A note for the couple (optional)</span><textarea id="rsNote" rows="2" maxlength="160"></textarea></label>
+      <button class="btn" id="rsGo" type="submit">Send reply</button>
+      <p class="err" id="rsErr" role="alert"></p>
+    </form>
+    <div class="done" id="rsDone" hidden>
+      <p class="script">Thank you</p>
+      <p id="rsDoneTxt"></p>
+      <button type="button" id="rsAgain">Send another reply</button>
+    </div>
+  </section>
+
+  <section class="sec" id="thanks">
+    <div class="card card-ty floaty" id="ty">
+      <img class="t z" style="--i:0;left:32.689%;top:11.154%;width:35.236%" src="assets/ty-shukran.webp" width="411" height="204" alt="شرفتونا">
+      <img class="t u" style="--i:1;left:26.981%;top:27.808%;width:41.981%" src="assets/ty-dearest.webp" width="490" height="36" alt="To our dearest and nearest">
+      <img class="t w" style="--i:2;left:31.509%;top:31.692%;width:33.019%" src="assets/ty-thanks.webp" width="385" height="179" alt="Thank You">
+      <img class="t u" style="--i:4;left:27.594%;top:44.231%;width:40.991%" src="assets/ty-l1.webp" width="478" height="50" alt="For sharing this special">
+      <img class="t u" style="--i:5;left:38.255%;top:48.269%;width:28.679%" src="assets/ty-l2.webp" width="334" height="53" alt="day with us">
+      <img class="t u" style="--i:6;left:28.679%;top:52.846%;width:38.585%" src="assets/ty-l3.webp" width="450" height="48" alt="Your presence means">
+      <img class="t u" style="--i:7;left:34.717%;top:56.962%;width:27.311%" src="assets/ty-l4.webp" width="318" height="40" alt="the world to us">
+      <img class="t u" style="--i:8;left:41.321%;top:64.038%;width:13.349%" src="assets/ty-love.webp" width="156" height="33" alt="with love">
+      <img class="t w" style="--i:9;left:28.16%;top:67.808%;width:39.67%" src="assets/names.webp" width="463" height="90" alt="Malak &amp; Waseem">
+      <img class="t u" style="--i:11;left:36.274%;top:75.692%;width:23.349%" src="assets/date.webp" width="272" height="47" alt="23 . 12 . 2026">
+      <img class="L frame" src="assets/frame.webp" width="1020" height="1337" alt="">
+      <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
+      <img class="L rs" src="assets/rose-side.webp" width="332" height="485" alt="">
+      <img class="L rt" src="assets/rose-top.webp" width="331" height="307" alt="">
+    </div>
+  </section>
+  <footer class="foot" data-a="up"><img src="assets/mono.webp" width="541" height="563" alt="M W"></footer>
+</main>
+<audio id="song" src="__SONG__" preload="none" loop playsinline></audio>
+
+<script>
+__FASTMAP_JS__
+(function () {
+  'use strict';
+  var ID = window.MQ_ID || '';
+  var BASE = ID ? '/i/' + ID : '';
+  var root = document.documentElement;
+  var EDIT = root.classList.contains('edit');
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- ورق ورد بيقع (بنفس ألوان الورد اللي في الكارت) ---------- */
+  var petals = (function () {
+    var cv = $('#petals');
+    if (!cv || !cv.getContext || RM) return { burst: function () {} };
+    var ctx = cv.getContext('2d'), W = 0, H = 0, R = Math.min(2, window.devicePixelRatio || 1), P = [], run = true;
+    var COL = ['#84345d', '#9d4975', '#b1618c', '#662044', '#e9dbb8', '#f2e7c9', '#dfcfa7', '#949867'];
+    function size() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * R); cv.height = Math.round(H * R); ctx.setTransform(R, 0, 0, R, 0, 0); }
+    size(); addEventListener('resize', size);
+    function mk(top) {
+      var c = Math.random() < 0.62 ? (Math.random() * 4 | 0) : (Math.random() < 0.8 ? 4 + (Math.random() * 3 | 0) : 7);
+      return { x: Math.random() * W, y: top ? -20 - Math.random() * H * 0.25 : Math.random() * H, s: 4 + Math.random() * 5.5,
+        vx: 0, vy: 0.32 + Math.random() * 0.5, a: Math.random() * 6.28, va: 0.01 + Math.random() * 0.018, sw: 0.5 + Math.random() * 1,
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.035, c: COL[c], o: 0.5 + Math.random() * 0.4, f: 0 };
+    }
+    var N = W < 600 ? 14 : 22;
+    for (var i = 0; i < N; i++) P.push(mk(false));
+    function draw(p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.sin(p.a * 1.2)));
+      ctx.globalAlpha = p.o; ctx.fillStyle = p.c;
+      var s = p.s;
+      ctx.beginPath(); ctx.moveTo(0, -s);
+      ctx.bezierCurveTo(s * 0.95, -s * 0.55, s * 0.7, s * 0.75, 0, s);
+      ctx.bezierCurveTo(-s * 0.7, s * 0.75, -s * 0.95, -s * 0.55, 0, -s);
+      ctx.fill();
+      ctx.globalAlpha = p.o * 0.35; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(-s * 0.18, -s * 0.2, s * 0.22, s * 0.5, -0.3, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+    var last = performance.now();
+    function frame(now) {
+      if (!run) return;
+      var dt = Math.min(3, (now - last) / 16.7); last = now;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = P.length - 1; i >= 0; i--) {
+        var p = P[i];
+        if (p.f) { p.vx *= Math.pow(0.965, dt); p.vy = p.vy * Math.pow(0.97, dt) + 0.045 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.f -= dt; if (p.f <= 0) { p.f = 0; } }
+        else { p.a += p.va * dt; p.y += p.vy * dt; p.x += Math.sin(p.a) * p.sw * 0.5 * dt; }
+        p.r += p.vr * dt;
+        if (p.y > H + 20 || p.x < -40 || p.x > W + 40) { if (p.extra) { P.splice(i, 1); continue; } P[i] = mk(true); continue; }
+        draw(p);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (document.hidden) run = false; });
+    requestAnimationFrame(frame);
+    return {
+      // انفجار ورد من نص الكارت لحظة الفتح
+      burst: function (cx, cy) {
+        for (var i = 0; i < 30; i++) {
+          var p = mk(false), ang = Math.random() * 6.283, sp = 3 + Math.random() * 6.5;
+          p.x = cx + Math.cos(ang) * 20; p.y = cy + Math.sin(ang) * 30; p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp - 2.5;
+          p.f = 60 + Math.random() * 40; p.extra = true; p.o = 0.7 + Math.random() * 0.3; P.push(p);
+        }
+      }
+    };
+  })();
+
+  /* ---------- فتح الدعوة: الختم يطير والضلفتين الخضر يتفتحوا جوه الإطار ---------- */
+  var card = $('#card'), opened = false;
+  function open() {
+    if (opened) return; opened = true;
+    window.scrollTo(0, 0);
+    card.classList.add('open');
+    try { var b = card.getBoundingClientRect(); petals.burst(b.left + b.width * 0.47, b.top + b.height * 0.48); } catch (e) {}
+    playSong();
+    setTimeout(function () { root.classList.remove('lock'); document.body.classList.add('opened'); }, RM ? 200 : 1900);
+  }
+  if (EDIT) { card.classList.add('open'); root.classList.remove('lock'); document.body.classList.add('opened'); opened = true; }
+  else {
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    $('#tap').addEventListener('click', open);
+  }
+
+  /* ---------- دخول وخروج مع السكرول ---------- */
+  var reveal = $$('[data-a], .card-ty');
+  if ('IntersectionObserver' in window && !RM) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && e.intersectionRatio > 0.12) e.target.classList.add('in');
+        else if (!e.isIntersecting) e.target.classList.remove('in');
+      });
+    }, { threshold: [0, 0.12, 0.3] });
+    reveal.forEach(function (el) { io.observe(el); });
+  } else reveal.forEach(function (el) { el.classList.add('in'); });
+
+  /* الكارت اللي فوق بيبعد بالراحة وانت نازل */
+  var heroCard = $('#para'), ticking = false;
+  addEventListener('scroll', function () {
+    if (ticking || RM) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var p = Math.max(0, Math.min(1, scrollY / (innerHeight || 1)));
+      heroCard.style.transform = p ? 'translateY(' + (p * 70).toFixed(1) + 'px) scale(' + (1 - p * 0.07).toFixed(3) + ')' : '';
+      heroCard.style.opacity = p ? (1 - p * 0.55).toFixed(3) : '';
+    });
+  }, { passive: true });
+
+  /* ---------- نتيجة ديسمبر 2026 + العداد (الأربع 23 ديسمبر، 6 مساءً بتوقيت القاهرة) ---------- */
+  (function () {
+    var g = $('#calg'), first = new Date(2026, 11, 1).getDay(), html = '', k = 0;
+    for (var i = 0; i < first; i++) html += '<span style="--k:' + (k++) + '"></span>';
+    for (var d = 1; d <= 31; d++) html += d === 23 ? '<span class="hd" style="--k:' + (k++) + '"><b>23</b><img src="' + $('#save .divider img').getAttribute('src') + '" alt=""></span>' : '<span style="--k:' + (k++) + '">' + d + '</span>';
+    g.innerHTML = html;
+  })();
+  var T = new Date('2026-12-23T18:00:00+02:00').getTime();
+  var cdEls = [$('#cdD'), $('#cdH'), $('#cdM'), $('#cdS')], prev = [];
+  function tick() {
+    var s = Math.max(0, Math.floor((T - Date.now()) / 1000));
+    var v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    for (var i = 0; i < 4; i++) {
+      var t = i ? (v[i] < 10 ? '0' : '') + v[i] : String(v[i]);
+      if (prev[i] !== t) { var el = cdEls[i]; el.textContent = t; if (prev[i] !== undefined && !RM) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } prev[i] = t; }
+    }
+  }
+  tick(); setInterval(tick, 1000);
+  if (BASE) $('#addCal').setAttribute('href', BASE + '/calendar.ics');
+
+  /* ---------- الخريطة: صورة فورية وبعدين خريطة جوجل الحية ---------- */
+  try { window.mqFastMap({ frame: $('#mapFrame'), box: $('#mapbox'), src: __MAP_EMBED_JS__, edit: EDIT, picFor: '30.0456', href: $('#mapBtn').getAttribute('href') }); } catch (e) {}
+
+  /* ---------- الموسيقى: بتبدأ مع ضغطة الفتح، والزرار بيوقفها ويشغّلها ---------- */
+  var song = $('#song'), mus = $('#music');
+  function mark(on) { mus.classList.toggle('on', on); mus.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  function playSong() {
+    if (!song.getAttribute('src')) return;
+    try { song.volume = 0.6; } catch (e) {}
+    var p = song.play(); mark(true);
+    if (p && p.catch) p.catch(function () { mark(false); });
+  }
+  if (!song.getAttribute('src')) mus.style.display = 'none';
+  mus.addEventListener('click', function (e) { e.stopPropagation(); if (song.paused) playSong(); else { song.pause(); mark(false); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && !song.paused) { song.pause(); song._auto = true; } else if (!document.hidden && song._auto) { song._auto = false; playSong(); } });
+
+  /* ---------- تأكيد الحضور (بيوصل للوحة العميل؛ عدد الأفراد بيتكتب في الرسالة "Guests: N") ---------- */
+  (function () {
+    var form = $('#rsForm'), done = $('#rsDone'), err = $('#rsErr'), att = '', n = 1, KEY = 'mq_rsvp_' + ID;
+    var chs = $$('#rsForm .ch'), guests = $('#rsGuests');
+    function showDone(a) {
+      form.hidden = true; done.hidden = false;
+      $('#rsDoneTxt').textContent = a === 'no' ? 'We will miss you — thank you for letting us know.' : 'We can’t wait to celebrate with you on 23 December.';
+    }
+    try { var saved = localStorage.getItem(KEY); if (saved && !EDIT) showDone(saved); } catch (e) {}
+    $('#rsAgain').addEventListener('click', function () { done.hidden = true; form.hidden = false; form.classList.add('in'); });
+    chs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        att = b.getAttribute('data-v');
+        chs.forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        guests.classList.toggle('off', att !== 'yes');
+        err.textContent = '';
+      });
+    });
+    $$('#rsGuests button').forEach(function (b) {
+      b.addEventListener('click', function () { n = Math.max(1, Math.min(15, n + (+b.getAttribute('data-d')))); $('#rsN').textContent = n; });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('#rsName').value.trim(), note = $('#rsNote').value.trim(), btn = $('#rsGo');
+      err.textContent = '';
+      if (name.length < 2) { err.textContent = 'Please write your name.'; $('#rsName').focus(); return; }
+      if (!att) { err.textContent = 'Please choose whether you can attend.'; return; }
+      var full = att === 'yes' ? 'Guests: ' + n + (note ? ' · ' + note : '') : note;
+      if (!BASE) { showDone(att); return; }
+      btn.disabled = true;
+      fetch(BASE + '/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guestName: name, attending: att, note: full.slice(0, 200) }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          btn.disabled = false;
+          if (!res.ok) { err.textContent = 'Something went wrong, please try again.'; return; }
+          try { localStorage.setItem(KEY, att); } catch (e2) {}
+          showDone(att);
+        })
+        .catch(function () { btn.disabled = false; err.textContent = 'Connection problem, please try again.'; });
+    });
+  })();
+})();
+</script>
+</body>
+</html>

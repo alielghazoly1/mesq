@@ -32,6 +32,32 @@ async function alfSalatSong(tag) {
 
 const FIXES = [
   {
+    // qo0IyjY (Finca → صفحة كاستم custom-invitations/qo0IyjY.js) — ملك ووسيم بطلب المالك (2026-12-05):
+    // الأربع 23/12/2026 الساعة 6 مساءً، Villa 82 · El Banafsg 9 · New Cairo 1، واللينك اللي بعته للخريطة.
+    // بيتعمل بس لو الدعوة لسه بالأسامي الافتراضية (Groom & Bride) — مابيدوسش على أي تعديل من صاحبها.
+    name: 'qo0IyjY-malak-waseem',
+    shortId: 'qo0IyjY',
+    select: '-__v',
+    when: (c, inv) => inv.groomName === 'Groom' && inv.brideName === 'Bride',
+    async apply(c, inv) {
+      const { buildInvitationDataFromRequest } = require('./invitationData');
+      const data = await buildInvitationDataFromRequest({
+        templateId: inv.templateId, language: 'en', occasionType: 'wedding',
+        hiddenSections: (inv.hiddenSections || []).filter((k) => k !== 'map'), timeline: inv.timeline, name: inv.name,
+        groomName: 'Waseem', groomNameAr: 'وسيم',
+        brideName: 'Malak', brideNameAr: 'ملك',
+        venueName: 'Villa 82, El Banafsg 9', venueCity: 'New Cairo 1',
+        venueAddress: 'El Banafsg 9, New Cairo 1, Villa 82',
+        venueMapQuery: 'https://maps.app.goo.gl/GLPkSiLWWyNR5DRY8?g_st=ic',
+        weddingDate: '2026-12-23', weddingTime: '18:00',
+      }, { ownsTemplate: true });
+      const set = {};
+      Object.keys(data).forEach((k) => { set[k] = data[k]; });
+      set.language = 'en';
+      return set;
+    },
+  },
+  {
     // Wr6kvJy — بطلب المالك (2026-12-05): الدعوة مسودة والضيوف بيشوفوا "مش موجودة". نشرها زي زرار
     // "انشر" في المحرر بالظبط (status + publishedAt) — من غير خصم من رصيد العميل (المالك هو اللي ناشرها)،
     // ومن غير ما نلمس أي حاجة تانية في الدعوة. بيتعمل مرة واحدة: لو اتنشرت خلاص (أو صاحبها نشرها) مابيعملش حاجة.
