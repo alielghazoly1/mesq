@@ -937,7 +937,14 @@ html.vv-en .vtoast{font-size:22px;font-weight:600}
   // ماتتلخبطش مع الأصل وطبقة التعديلات تفضل شغّالة على الصفحة الحقيقية.
   function buildFlyCard() {
     if (fly.querySelector('.card')) return;
-    const copy = $('#card').cloneNode(true);
+    const src = $('#card');
+    const copy = src.cloneNode(true);
+    // (2026-12-05) أي جزء صاحب الدعوة شاله (أو مستخدم ضافه وبعدين شاله زي "اكتب هنا") ماينفعش يرجع يبان في الكارت:
+    // الإخفاء بيتعمل بـ [data-elem-id="…"]{display:none} والنسخة بتتشال منها المعرّفات تحت — فكان بيظهر تاني
+    // لحظة فتح الظرف (كلام مضاف وممسوح كان بيبان فوق الأسامي وفوق التاريخ). النسخة لسه طبق الأصل في الشكل
+    // هنا، فكل عنصر مخفي في الصفحة الحقيقية بيتشال من نسخته.
+    const real = src.querySelectorAll('[data-elem-id]'), dup = copy.querySelectorAll('[data-elem-id]');
+    for (let i = 0; i < real.length; i++) if (dup[i] && getComputedStyle(real[i]).display === 'none') dup[i].remove();
     copy.removeAttribute('id');
     copy.querySelectorAll('.sec').forEach(s => { if (s !== copy.querySelector('.sec:not(.off)')) s.remove(); });
     const first = copy.querySelector('.sec');
