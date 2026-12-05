@@ -46,41 +46,64 @@ img{display:block;max-width:none;border:0}
 .floaty{animation:floaty 7s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 
-/* ---------- الغلاف = كارت M W: الضغطة بتفتح الضلفتين الخضر والدعوة تبان جوه نفس الإطار ---------- */
+/* ---------- الغلاف = كارت M W بجناحين: الضغطة بتفتح الجناحين ناحية الضيف والدعوة تبان جوه نفس الإطار ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(26px,env(safe-area-inset-top)) 0 34px}
 .invited{font-size:44px;font-size:clamp(34px,5.4svh,46px);color:var(--sage);margin-bottom:2px;animation:dropIn 1.4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes dropIn{from{opacity:0;transform:translateY(-18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .card-hero{cursor:pointer;outline:none;animation:cardIn 1.6s cubic-bezier(.2,.7,.2,1) .15s both}
 @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
-.doors{perspective:calc(var(--cw) * 2.2)}
-.door{position:absolute;top:0;bottom:0;background:var(--sage);-webkit-backface-visibility:hidden;backface-visibility:hidden;
-  transition:transform 1.7s cubic-bezier(.62,.02,.22,1) .35s,opacity .6s ease 1.45s}
-.door::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease .4s}
-.door.l{left:0;width:49.97%;transform-origin:0 50%}
-.door.r{right:0;width:50.03%;transform-origin:100% 50%}
-.door.l::after{background:linear-gradient(90deg,rgba(52,62,44,0),rgba(52,62,44,.32))}
-.door.r::after{background:linear-gradient(270deg,rgba(52,62,44,0),rgba(52,62,44,.32))}
-.open .door.l{transform:rotateY(-100deg);opacity:0}
-.open .door.r{transform:rotateY(100deg);opacity:0}
-.open .door::after{opacity:1}
-.monow{position:absolute;left:19.528%;top:29.077%;width:46.368%;aspect-ratio:541/563;transition:opacity .9s ease,transform 1.1s cubic-bezier(.5,0,.2,1),filter .9s ease}
+/* الضغطة: الكارت بينزل سنة تحت الصباع، وبعدين بيقرّب ناحية الضيف وهو بيتفتح ويرجع مكانه */
+.card-hero.open{animation:press 2.5s cubic-bezier(.3,.6,.3,1) both}
+@keyframes press{0%{transform:none}7%{transform:scale(.982)}45%{transform:scale(1.03)}100%{transform:none}}
+/* الجناحين: كل جناح نص الكارت بالظبط (الإطار + الأخضر + الحروف + الورد)، بيتفتح على مفصّلة في طرفه */
+.gate{position:absolute;inset:0;perspective:calc(var(--cw) * 2.2);perspective-origin:47.36% 50%;pointer-events:none;z-index:2}
+.flap{position:absolute;top:0;height:100%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform;
+  transition:transform 1.8s cubic-bezier(.58,.02,.24,1) .3s,opacity .45s ease 1.12s,filter 1.4s ease .3s}
+.flap .fa{position:absolute;top:0;left:0;width:var(--cw);height:100%}
+.fl{left:0;width:calc(var(--cw) * .473585 + 1px);transform-origin:calc(var(--cw) * .0363) 50%;z-index:2;animation:peekL 6s ease-in-out 3.2s infinite}
+.fr{left:calc(var(--cw) * .473585);width:calc(var(--cw) * .526415);transform-origin:calc(var(--cw) * .4774) 50%;z-index:1;animation:peekR 6s ease-in-out 3.2s infinite}
+.fr .fa{left:calc(var(--cw) * -.473585)}
+/* كل كام ثانية الكارت بيتفتح سنة صغيرة ويقفل — كأنه بيقول "افتحني".
+   مهم: الحركة دي على خاصية rotate لوحدها مش transform — لو كانت على transform، المتصفح (كروم وسفاري) بيلغي حركة
+   فتح الجناحين لو الضيف ضغط بعد ما بدأت، والجناحين بيختفوا مرة واحدة من غير ما يتفتحوا */
+@keyframes peekL{0%,78%,100%{rotate:y 0deg}86%{rotate:y -6deg}93%{rotate:y 0deg}}
+@keyframes peekR{0%,78%,100%{rotate:y 0deg}86%{rotate:y 6deg}93%{rotate:y 0deg}}
+/* ورا الجناحين: نور دافي في النص بطول الكارت بس — هو اللي بيبان من الفتحة الصغيرة (مش خط أبيض حاد) */
+.slit{position:absolute;left:calc(47.36% - 7px);width:14px;top:3.6%;height:93%;pointer-events:none;z-index:0;
+  background:linear-gradient(90deg,rgba(255,242,222,0),#fff2de 36%,#fffaf1 50%,#fff2de 64%,rgba(255,242,222,0));
+  -webkit-mask:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent)}
+.open .slit{opacity:0;transition:opacity .4s ease .3s}
+.gate .hole{background:var(--sage)}
+.monow{position:absolute;left:19.528%;top:29.077%;width:46.368%;aspect-ratio:541/563}
 .monow img{width:100%;height:auto}
 .shine{position:absolute;inset:0;pointer-events:none;
   -webkit-mask:url(assets/mono.webp) 0 0/100% 100% no-repeat;mask:url(assets/mono.webp) 0 0/100% 100% no-repeat;
   background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,232,242,.6) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:300% 100%;
   animation:shine 4.8s ease-in-out 1.6s infinite}
 @keyframes shine{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
-.open .monow{opacity:0;transform:translateY(-5%) scale(1.16);filter:blur(3px)}
-.open .rt{animation:bloomA 1.6s cubic-bezier(.3,.6,.2,1) .2s, swayA 7.5s ease-in-out 1.8s infinite}
-.open .rs{animation:bloomB 1.6s cubic-bezier(.3,.6,.2,1) .3s, swayB 9s ease-in-out 1.9s infinite}
-.open .rb{animation:bloomC 1.6s cubic-bezier(.3,.6,.2,1) .25s, breathe 8s ease-in-out 1.85s infinite}
-@keyframes bloomA{40%{transform:rotate(-4deg) scale(1.05)}100%{transform:none}}
-@keyframes bloomB{40%{transform:rotate(3deg) scale(1.04)}100%{transform:none}}
-@keyframes bloomC{40%{transform:scale(1.06)}100%{transform:none}}
+.open .shine{animation:shine 1s ease-in-out both}
+.open .flap{animation:none}
+.open .fl{transform:rotateY(-104deg);opacity:0;filter:brightness(.62)}
+.open .fr{transform:rotateY(104deg);opacity:0;filter:brightness(.62)}
+/* نور خفيف من الفتحة اللي في النص */
+.seam{position:absolute;left:calc(47.36% - 1.5px);top:16%;height:68%;width:3px;border-radius:3px;background:#fffdf9;opacity:0;pointer-events:none;z-index:3;
+  box-shadow:0 0 12px 4px rgba(255,253,248,.9),0 0 38px 10px rgba(255,250,242,.45)}
+.seam{animation:seamPeek 6s ease-in-out 3.2s infinite}
+@keyframes seamPeek{0%,79%,100%{opacity:0;transform:scaleY(.7)}86%{opacity:.38;transform:scaleY(1)}93%{opacity:0;transform:scaleY(.92)}}
+.open .seam{animation:seam 1.6s ease .22s both}
+@keyframes seam{0%{opacity:0;transform:scaleY(.3)}25%{opacity:1;transform:scaleY(1)}60%{opacity:.55;transform:scaleY(1.03) scaleX(3)}100%{opacity:0;transform:scaleY(1.05) scaleX(5)}}
+/* ورد الدعوة اللي جوه: بيطلع ويفتّح بعد ما الجناحين يتفتحوا */
+.card-hero .in-r{opacity:0}
+.open .rt.in-r{animation:growA 1.5s cubic-bezier(.2,.75,.25,1.12) 1.05s both,swayA 7.5s ease-in-out 2.6s infinite}
+.open .rs.in-r{animation:growB 1.5s cubic-bezier(.2,.75,.25,1.12) 1.2s both,swayB 9s ease-in-out 2.75s infinite}
+.open .rb.in-r{animation:growC 1.5s cubic-bezier(.2,.75,.25,1.12) .9s both,breathe 8s ease-in-out 2.45s infinite}
+@keyframes growA{from{opacity:0;transform:scale(.45) rotate(-22deg)}to{opacity:1;transform:none}}
+@keyframes growB{from{opacity:0;transform:scale(.45) rotate(18deg)}to{opacity:1;transform:none}}
+@keyframes growC{from{opacity:0;transform:translateY(10%) scale(.55)}to{opacity:1;transform:none}}
 
-/* الكلام جوه كارت الدعوة (بيبان بالترتيب بعد ما الضلف تتفتح) */
+/* الكلام جوه كارت الدعوة (بيبان بالترتيب مع فتح الجناحين) */
 .hero-in{position:absolute;left:29.33%;width:36%;top:13.5%;bottom:24.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.hero-in>*{opacity:0;transform:translateY(14px);filter:blur(5px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s ease;transition-delay:calc(var(--i) * .16s + 1.1s)}
+.hero-in>*{opacity:0;transform:translateY(14px);filter:blur(5px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s ease;transition-delay:calc(var(--i) * .15s + .85s)}
 .open .hero-in>*{opacity:1;transform:none;filter:none}
 .h-caps{font-size:.7em;letter-spacing:.3em;text-transform:uppercase;font-weight:600;line-height:1.75;color:var(--sage-d)}
 .h-names{display:flex;flex-direction:column;align-items:center;width:100%;margin:.75em 0 .7em}
@@ -93,14 +116,14 @@ img{display:block;max-width:none;border:0}
 .card-hero .h-names .n-m{transform:translateX(-22%);opacity:0}
 .card-hero .h-names .n-w{transform:translateX(22%);opacity:0}
 .card-hero .h-names .n-a{transform:scale(.4) rotate(-20deg);opacity:0}
-.open .h-names img{transform:none!important;opacity:1!important;transition-delay:1.5s}
-.open .h-names .n-a{transition-delay:1.8s}
-.tap{margin-top:16px;transition:opacity .5s ease,transform .5s ease;cursor:pointer}
-.tap>span{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--sage-d);font-weight:600;padding:8px 6px;animation:dropIn 1.2s ease .9s both}
+.open .h-names img{transform:none!important;opacity:1!important;transition-delay:1.2s}
+.open .h-names .n-a{transition-delay:1.5s}
+.tap{margin-top:18px;transition:opacity .5s ease,transform .5s ease;cursor:pointer}
+.tap>span{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--sage-d);font-weight:600;padding:11px 16px 11px 16px;border:1px solid var(--sage-l);border-radius:999px;background:rgba(253,251,252,.8);animation:dropIn 1.2s ease .9s both}
 .tap .dot{display:block;width:9px;height:9px;border-radius:50%;background:var(--plum);position:relative}
 .tap .dot::after{content:'';position:absolute;inset:-7px;border:1px solid var(--plum);border-radius:50%;animation:pulse 2.2s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-.opened .tap{opacity:0;transform:translateY(8px);pointer-events:none}
+.opening .tap{opacity:0;transform:translateY(8px);pointer-events:none}
 .cue{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .cue span{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--sage);font-weight:600;margin-left:.4em}
 .cue i{width:1px;height:34px;background:linear-gradient(var(--sage),rgba(145,159,136,0));position:relative;overflow:hidden}
@@ -109,6 +132,7 @@ img{display:block;max-width:none;border:0}
 .opened .cue{opacity:1}
 
 /* ---------- الأقسام ---------- */
+main{overflow:hidden}
 .sec{position:relative;padding:58px 18px 52px;text-align:center}
 .title{font-size:54px;color:var(--sage);margin-bottom:6px}
 .sub{font-size:15px;line-height:1.55;color:var(--sage-d);max-width:330px;margin:0 auto}
@@ -116,7 +140,21 @@ img{display:block;max-width:none;border:0}
 .divider i{flex:1;height:1px;background:var(--sage-l);transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1) .2s}
 .divider i:first-child{transform-origin:100% 50%}.divider i:last-child{transform-origin:0 50%}
 .divider img{width:30px;height:auto;transform:scale(0) rotate(-90deg);transition:transform 1.1s cubic-bezier(.3,1.4,.4,1)}
-.divider.in i{transform:scaleX(1)}.divider.in img{transform:none}
+.divider.in i{transform:scaleX(1)}.divider.in img{transform:none;animation:swayA 5s ease-in-out 1.2s infinite}
+
+/* ورد طالع من على الجناب: بيدخل لما القسم يبان وبيخرج لما يعدّي، وبيتحرك مع النزول */
+.flora{position:absolute;z-index:1;pointer-events:none;width:var(--fw,112px);transform:translateY(var(--py,0px))}
+.flora.r{right:0}.flora.l{left:0}
+.flora>i{display:block;opacity:0;transition:transform 1.8s cubic-bezier(.2,.7,.2,1),opacity 1.2s ease}
+.flora.r>i{transform:translateX(105%) rotate(34deg)}
+.flora.l>i{transform:translateX(-105%) rotate(-34deg)}
+.flora.r.in>i{transform:translateX(var(--off,46%));opacity:1}
+.flora.l.in>i{transform:translateX(calc(var(--off,46%) * -1));opacity:1}
+.flora b{display:block}
+.flora.l b{transform:scaleX(-1)}
+.flora img{width:100%;height:auto;transform-origin:var(--to,85% 92%);animation:swayA 6.5s ease-in-out infinite}
+.flora.r img{animation-name:swayB}
+@media (min-width:700px){.flora.r{right:calc(50% - 300px)}.flora.l{left:calc(50% - 300px)}}
 
 /* النتيجة: ديسمبر 2026 */
 .cal{width:min(88vw,350px);margin:24px auto 0;padding:30px 16px 18px;border:1px solid var(--sage-l);border-radius:175px 175px 24px 24px;background:rgba(145,159,136,.045)}
@@ -125,7 +163,7 @@ img{display:block;max-width:none;border:0}
 .cal-h .caps{display:block;margin-top:2px;color:var(--sage)}
 .cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr)}
 .cal-w b{font-size:10px;letter-spacing:.14em;color:var(--sage);font-weight:600;padding-bottom:8px}
-.cal-g span{position:relative;font-size:14.5px;line-height:38px;color:var(--sage-d);opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k) * 18ms + .25s)}
+.cal-g span{position:relative;font-size:14.5px;line-height:38px;color:var(--sage-d);opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k) * 18ms + .35s)}
 .cal.in .cal-g span{opacity:1;transform:none}
 .cal-g .hd{color:#fdfbfc;font-weight:600}
 .cal-g .hd::before{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--plum)}
@@ -184,51 +222,61 @@ __FASTMAP_CSS__
 .done p{font-size:15.5px;line-height:1.55;margin-top:6px}
 .done button{margin-top:14px;background:none;border:0;color:var(--sage);font:600 11px 'Source Sans 3',system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
 
-/* كارت الشكر = كارت المالك بالظبط (من غير العصفورة) */
-.card-ty .t{position:absolute;height:auto;opacity:0;transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.1s ease,clip-path 1.8s cubic-bezier(.4,0,.2,1);transition-delay:calc(var(--i) * .17s + .2s)}
+/* كارت الشكر = كارت المالك (من غير العصفورة)، وكلمة "شرفتونا" مكانها حروف M W بتاعته عشان الدعوة كلها إنجليزي */
+.card-ty .t{position:absolute;height:auto;opacity:0;transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.1s ease,clip-path 1.8s cubic-bezier(.4,0,.2,1);transition-delay:calc(var(--i) * .17s + .35s)}
 .card-ty .t.u{transform:translateY(16px);filter:blur(4px)}
-.card-ty .t.z{transform:scale(.82);filter:blur(6px)}
+.card-ty .t.z{transform:scale(.7) rotate(-8deg);filter:blur(6px)}
 .card-ty .t.w{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);opacity:1}
 .card-ty.in .t{opacity:1;transform:none;filter:none;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}
-.foot{padding:12px 0 calc(46px + env(safe-area-inset-bottom));text-align:center}
-.foot img{width:64px;height:auto;margin:0 auto;opacity:.9}
+.foot{padding:6px 0 calc(54px + env(safe-area-inset-bottom));text-align:center}
 
-/* دخول/خروج مع السكرول (بيرجع يتحرك كل ما الضيف يرجع للحتة) */
-[data-a]{opacity:0;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s ease,clip-path 1.6s cubic-bezier(.4,0,.2,1);transition-delay:var(--d,0s)}
-[data-a=up]{transform:translateY(38px)}
-[data-a=left]{transform:translateX(-48px)}
-[data-a=right]{transform:translateX(48px)}
-[data-a=zoom]{transform:scale(.9);filter:blur(6px)}
+/* دخول/خروج مع السكرول: الحاجة بتدخل من تحت/الجناب، ولما تعدّي فوق بتطلع لفوق وتختفي (وبترجع لو الضيف طلع) */
+[data-a]{opacity:0;transition:opacity 1s ease,transform 1.25s cubic-bezier(.2,.7,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+[data-a=up]{transform:translateY(40px)}
+[data-a=left]{transform:translateX(-56px) rotate(-2deg)}
+[data-a=right]{transform:translateX(56px) rotate(2deg)}
+[data-a=zoom]{transform:scale(.86) rotate(-3deg);filter:blur(6px)}
+[data-a=flip]{transform:perspective(900px) rotateX(52deg) translateY(24px);transform-origin:50% 100%}
+[data-a=swing]{transform:perspective(1100px) rotateY(-28deg) scale(.92);transform-origin:0 50%;filter:blur(4px)}
+[data-a=pop]{transform:translateY(26px) scale(.5);transition:opacity .8s ease,transform 1.1s cubic-bezier(.3,1.5,.45,1),filter .8s ease;transition-delay:var(--d,0s)}
 /* عنوان بيتكتب من الشمال لليمين (ماسك متدرّج — مش clip-path: ده بيخلّي IntersectionObserver يشوف العنوان صفر) */
 [data-a=write]{opacity:1;-webkit-mask-image:linear-gradient(90deg,#000 40%,rgba(0,0,0,0) 60%);mask-image:linear-gradient(90deg,#000 40%,rgba(0,0,0,0) 60%);
   -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;
   transition:-webkit-mask-position 1.9s cubic-bezier(.4,0,.2,1),mask-position 1.9s cubic-bezier(.4,0,.2,1);transition-delay:var(--d,0s)}
 [data-a].in{opacity:1;transform:none;filter:none}
+[data-a].out{transform:translateY(-44px) scale(.97);filter:blur(3px)}
 [data-a=write].in{-webkit-mask-position:0 0;mask-position:0 0}
 [data-a=draw]{opacity:1}
+[data-a=draw].out{transform:none;filter:none}
 
-/* الورق اللي بيقع + زرار الموسيقى */
+/* الورق والورد اللي بيقع + زرار الموسيقى */
 #petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
-#music{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--sage-l);background:rgba(253,251,252,.9);display:flex;align-items:center;justify-content:center;gap:3px;opacity:0;pointer-events:none;transition:opacity .8s ease;cursor:pointer;padding:0}
-.opened #music{opacity:1;pointer-events:auto}
-#music i{display:block;width:2px;height:6px;border-radius:2px;background:var(--plum);transform-origin:50% 100%}
-#music.on i{animation:eq 1s ease-in-out infinite}
-#music.on i:nth-child(2){animation-delay:.2s}#music.on i:nth-child(3){animation-delay:.4s}#music.on i:nth-child(4){animation-delay:.1s}
+#audio-control{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--sage-l);background:rgba(253,251,252,.9);display:flex;align-items:center;justify-content:center;gap:3px;opacity:0;pointer-events:none;transition:opacity .8s ease;cursor:pointer;padding:0}
+.opened #audio-control{opacity:1;pointer-events:auto}
+#audio-control i{display:block;width:2px;height:6px;border-radius:2px;background:var(--plum);transform-origin:50% 100%}
+#audio-control.on i{animation:eq 1s ease-in-out infinite}
+#audio-control.on i:nth-child(2){animation-delay:.2s}#audio-control.on i:nth-child(3){animation-delay:.4s}#audio-control.on i:nth-child(4){animation-delay:.1s}
 @keyframes eq{0%,100%{height:5px}50%{height:16px}}
 
 /* المحرر: من غير الغلاف — الدعوة مفتوحة على طول */
-html.edit .doors,html.edit .monow,html.edit .tap,html.edit .cue{display:none}
+html.edit .gate,html.edit .tap,html.edit .cue{display:none}
+html.edit .in-r{opacity:1!important}
 html.edit .hero-in>*,html.edit .h-names img{opacity:1!important;transform:none!important;filter:none!important}
 html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.edit .flora>i{opacity:1!important}
 @media (prefers-reduced-motion:reduce){
-  .rt,.rs,.rb,.floaty,.shine,.cue i::after,.tap .dot::after{animation:none!important}
+  .rt,.rs,.rb,.floaty,.shine,.cue i::after,.tap .dot::after,.flora img,.fl,.fr,.divider.in img,.seam{animation:none!important}
   [data-a],.cal-g span,.card-ty .t{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important;transition:none!important}
+  .flap{transition:opacity .5s ease!important}
+  .open .flap{transform:none!important;filter:none!important}
+  .open .in-r{animation:none!important;opacity:1!important}
+  .flora>i{transition:none!important}
 }
 </style>
 </head>
 <body>
 <canvas id="petals" aria-hidden="true"></canvas>
-<button id="music" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+<button id="audio-control" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 
 <header class="hero" id="hero">
   <p class="invited script">You're invited</p>
@@ -245,12 +293,28 @@ html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!importa
         <img class="h-date" style="--i:3" src="assets/date.webp" width="272" height="47" alt="23 . 12 . 2026">
         <p class="h-caps" style="--i:4">Wednesday · 6 PM</p>
       </div>
-      <div class="hole doors" aria-hidden="true"><i class="door l"></i><i class="door r"></i></div>
-      <div class="monow" aria-hidden="true"><img src="assets/mono.webp" width="541" height="563" alt=""><i class="shine"></i></div>
       <img class="L frame" src="assets/frame.webp" width="1020" height="1337" alt="">
-      <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
-      <img class="L rs" src="assets/rose-side.webp" width="332" height="485" alt="">
-      <img class="L rt" src="assets/rose-top.webp" width="331" height="307" alt="">
+      <img class="L rb in-r" src="assets/rose-bottom.webp" width="535" height="295" alt="">
+      <img class="L rs in-r" src="assets/rose-side.webp" width="332" height="485" alt="">
+      <img class="L rt in-r" src="assets/rose-top.webp" width="331" height="307" alt="">
+      <div class="gate" id="gate" aria-hidden="true">
+        <i class="slit"></i>
+        <div class="flap fr"><div class="fa">
+          <div class="hole"></div>
+          <div class="monow"><img src="assets/mono.webp" width="541" height="563" alt=""><i class="shine"></i></div>
+          <img class="L frame" src="assets/frame.webp" width="1020" height="1337" alt="">
+          <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
+          <img class="L rs" src="assets/rose-side.webp" width="332" height="485" alt="">
+          <img class="L rt" src="assets/rose-top.webp" width="331" height="307" alt="">
+        </div></div>
+        <div class="flap fl"><div class="fa">
+          <div class="hole"></div>
+          <div class="monow"><img src="assets/mono.webp" width="541" height="563" alt=""><i class="shine"></i></div>
+          <img class="L frame" src="assets/frame.webp" width="1020" height="1337" alt="">
+          <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
+        </div></div>
+        <i class="seam"></i>
+      </div>
     </div>
   </div></div>
   <div class="tap" id="tap"><span><i class="dot"></i>Tap to open</span></div>
@@ -259,23 +323,26 @@ html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!importa
 
 <main>
   <section class="sec" id="save">
+    <div class="flora r" style="top:34px;--fw:120px"><i><b><img src="assets/rose-side.webp" width="332" height="485" alt=""></b></i></div>
+    <div class="flora l" style="bottom:-70px;--fw:108px;--off:44%"><i><b><img src="assets/rose-top.webp" width="331" height="307" alt=""></b></i></div>
     <div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div>
     <h2 class="title script" data-a="write">Save the Date</h2>
     <p class="caps" data-a="up" style="--d:.15s">Wednesday · 23 December 2026</p>
-    <div class="cal" data-a="zoom" id="cal">
+    <div class="cal" data-a="flip" id="cal">
       <div class="cal-h"><span class="script">December</span><span class="caps">2026</span></div>
       <div class="cal-w"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div>
       <div class="cal-g" id="calg"></div>
     </div>
     <div class="cd" id="cd">
-      <div class="u" data-a="up" style="--d:0s"><b id="cdD">0</b><span>Days</span></div>
-      <div class="u" data-a="up" style="--d:.12s"><b id="cdH">0</b><span>Hours</span></div>
-      <div class="u" data-a="up" style="--d:.24s"><b id="cdM">0</b><span>Minutes</span></div>
-      <div class="u" data-a="up" style="--d:.36s"><b id="cdS">0</b><span>Seconds</span></div>
+      <div class="u" data-a="pop" style="--d:0s"><b id="cdD">0</b><span>Days</span></div>
+      <div class="u" data-a="pop" style="--d:.1s"><b id="cdH">0</b><span>Hours</span></div>
+      <div class="u" data-a="pop" style="--d:.2s"><b id="cdM">0</b><span>Minutes</span></div>
+      <div class="u" data-a="pop" style="--d:.3s"><b id="cdS">0</b><span>Seconds</span></div>
     </div>
   </section>
 
   <section class="sec" id="venue">
+    <div class="flora r" style="bottom:22px;--fw:104px;--off:42%"><i><b><img src="assets/rose-top.webp" width="331" height="307" alt=""></b></i></div>
     <div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div>
     <div data-a="zoom"><div class="card card-venue floaty">
       <div class="mir">
@@ -294,26 +361,27 @@ html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!importa
         <p class="v-time">6:00 PM</p>
       </div>
     </div></div>
-    <div class="mapbox" id="mapbox" data-a="up">__MAP_PIC__<iframe id="mapFrame" title="Map — Villa 82, El Banafsg 9, New Cairo 1" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    <div class="mapbox" id="mapbox" data-a="right">__MAP_PIC__<iframe id="mapFrame" title="Map — Villa 82, El Banafsg 9, New Cairo 1" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
     <div class="btns">
-      <a class="btn" id="mapBtn" data-a="up" href="__MAP_LINK__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Google Maps</a>
-      <a class="btn ghost" id="addCal" data-a="up" style="--d:.1s" href="calendar.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to Calendar</a>
+      <a class="btn" id="mapBtn" data-a="left" href="__MAP_LINK__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Google Maps</a>
+      <a class="btn ghost" id="addCal" data-a="right" style="--d:.12s" href="calendar.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to Calendar</a>
     </div>
   </section>
 
   <section class="sec" id="rsvp">
+    <div class="flora l" style="top:30px;--fw:118px"><i><b><img src="assets/rose-side.webp" width="332" height="485" alt=""></b></i></div>
     <div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div>
     <h2 class="title script" data-a="write">Kindly Reply</h2>
     <p class="sub" data-a="up" style="--d:.15s">We would be honoured to celebrate this day with you. Please let us know if you can join us.</p>
-    <form class="form" id="rsForm" data-a="up" style="--d:.25s" novalidate>
-      <label class="fld"><span>Your name</span><input id="rsName" type="text" maxlength="60" autocomplete="name" enterkeyhint="done"></label>
-      <div class="choice" role="group" aria-label="Will you attend?">
+    <form class="form" id="rsForm" novalidate>
+      <label class="fld" data-a="left" style="--d:.1s"><span>Your name</span><input id="rsName" type="text" maxlength="60" autocomplete="name" enterkeyhint="done"></label>
+      <div class="choice" role="group" aria-label="Will you attend?" data-a="right" style="--d:.2s">
         <button type="button" class="ch" data-v="yes" aria-pressed="false">Joyfully accept</button>
         <button type="button" class="ch" data-v="no" aria-pressed="false">Regretfully decline</button>
       </div>
       <div class="guests off" id="rsGuests"><span>Number of guests</span><div class="step"><button type="button" data-d="-1" aria-label="Fewer">−</button><b id="rsN">1</b><button type="button" data-d="1" aria-label="More">+</button></div></div>
-      <label class="fld"><span>A note for the couple (optional)</span><textarea id="rsNote" rows="2" maxlength="160"></textarea></label>
-      <button class="btn" id="rsGo" type="submit">Send reply</button>
+      <label class="fld" data-a="left" style="--d:.1s"><span>A note for the couple (optional)</span><textarea id="rsNote" rows="2" maxlength="160"></textarea></label>
+      <div data-a="up" style="--d:.15s"><button class="btn" id="rsGo" type="submit">Send reply</button></div>
       <p class="err" id="rsErr" role="alert"></p>
     </form>
     <div class="done" id="rsDone" hidden>
@@ -324,8 +392,8 @@ html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!importa
   </section>
 
   <section class="sec" id="thanks">
-    <div class="card card-ty floaty" id="ty">
-      <img class="t z" style="--i:0;left:32.689%;top:11.154%;width:35.236%" src="assets/ty-shukran.webp" width="411" height="204" alt="شرفتونا">
+    <div data-a="swing"><div class="card card-ty floaty" id="ty">
+      <img class="t z" style="--i:0;left:38.2%;top:11.4%;width:16.4%" src="assets/mono.webp" width="541" height="563" alt="M W">
       <img class="t u" style="--i:1;left:26.981%;top:27.808%;width:41.981%" src="assets/ty-dearest.webp" width="490" height="36" alt="To our dearest and nearest">
       <img class="t w" style="--i:2;left:31.509%;top:31.692%;width:33.019%" src="assets/ty-thanks.webp" width="385" height="179" alt="Thank You">
       <img class="t u" style="--i:4;left:27.594%;top:44.231%;width:40.991%" src="assets/ty-l1.webp" width="478" height="50" alt="For sharing this special">
@@ -339,9 +407,9 @@ html.edit [data-a],html.edit .cal-g span,html.edit .card-ty .t{opacity:1!importa
       <img class="L rb" src="assets/rose-bottom.webp" width="535" height="295" alt="">
       <img class="L rs" src="assets/rose-side.webp" width="332" height="485" alt="">
       <img class="L rt" src="assets/rose-top.webp" width="331" height="307" alt="">
-    </div>
+    </div></div>
   </section>
-  <footer class="foot" data-a="up"><img src="assets/mono.webp" width="541" height="563" alt="M W"></footer>
+  <footer class="foot"><div class="divider" data-a="draw"><i></i><img src="assets/rose-mini.webp" width="135" height="150" alt=""><i></i></div></footer>
 </main>
 <audio id="song" src="__SONG__" preload="none" loop playsinline></audio>
 
@@ -356,24 +424,38 @@ __FASTMAP_JS__
   var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var ROSE = ($('#save .divider img') || { getAttribute: function () { return ''; } }).getAttribute('src') || '';
 
-  /* ---------- ورق ورد بيقع (بنفس ألوان الورد اللي في الكارت) ---------- */
+  /* ---------- ورق ورد + ورد صغير بيقع (بنفس ألوان وورد الكارت) ---------- */
   var petals = (function () {
     var cv = $('#petals');
     if (!cv || !cv.getContext || RM) return { burst: function () {} };
     var ctx = cv.getContext('2d'), W = 0, H = 0, R = Math.min(2, window.devicePixelRatio || 1), P = [], run = true;
     var COL = ['#84345d', '#9d4975', '#b1618c', '#662044', '#e9dbb8', '#f2e7c9', '#dfcfa7', '#949867'];
+    var rose = new Image(); if (ROSE) rose.src = ROSE;
     function size() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * R); cv.height = Math.round(H * R); ctx.setTransform(R, 0, 0, R, 0, 0); }
     size(); addEventListener('resize', size);
     function mk(top) {
+      var y = top ? -30 - Math.random() * H * 0.25 : Math.random() * H;
+      if (ROSE && Math.random() < 0.16) {
+        return { rose: 1, x: Math.random() * W, y: y, s: 17 + Math.random() * 11, vx: 0, vy: 0.4 + Math.random() * 0.35,
+          a: Math.random() * 6.28, va: 0.008 + Math.random() * 0.012, sw: 0.6 + Math.random() * 0.9,
+          r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.024, o: 0.92, f: 0 };
+      }
       var c = Math.random() < 0.62 ? (Math.random() * 4 | 0) : (Math.random() < 0.8 ? 4 + (Math.random() * 3 | 0) : 7);
-      return { x: Math.random() * W, y: top ? -20 - Math.random() * H * 0.25 : Math.random() * H, s: 4 + Math.random() * 5.5,
+      return { x: Math.random() * W, y: y, s: 4 + Math.random() * 5.5,
         vx: 0, vy: 0.32 + Math.random() * 0.5, a: Math.random() * 6.28, va: 0.01 + Math.random() * 0.018, sw: 0.5 + Math.random() * 1,
         r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.035, c: COL[c], o: 0.5 + Math.random() * 0.4, f: 0 };
     }
-    var N = W < 600 ? 14 : 22;
+    var N = W < 600 ? 16 : 24;
     for (var i = 0; i < N; i++) P.push(mk(false));
     function draw(p) {
+      if (p.rose) {
+        if (!rose.complete || !rose.naturalWidth) return;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = p.o;
+        ctx.drawImage(rose, -p.s / 2, -p.s * 0.555, p.s, p.s * 1.111);
+        ctx.restore(); return;
+      }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
       ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.sin(p.a * 1.2)));
       ctx.globalAlpha = p.o; ctx.fillStyle = p.c;
@@ -396,7 +478,7 @@ __FASTMAP_JS__
         if (p.f) { p.vx *= Math.pow(0.965, dt); p.vy = p.vy * Math.pow(0.97, dt) + 0.045 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.f -= dt; if (p.f <= 0) { p.f = 0; } }
         else { p.a += p.va * dt; p.y += p.vy * dt; p.x += Math.sin(p.a) * p.sw * 0.5 * dt; }
         p.r += p.vr * dt;
-        if (p.y > H + 20 || p.x < -40 || p.x > W + 40) { if (p.extra) { P.splice(i, 1); continue; } P[i] = mk(true); continue; }
+        if (p.y > H + 30 || p.x < -50 || p.x > W + 50) { if (p.extra) { P.splice(i, 1); continue; } P[i] = mk(true); continue; }
         draw(p);
       }
       ctx.globalAlpha = 1;
@@ -405,28 +487,33 @@ __FASTMAP_JS__
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (document.hidden) run = false; });
     requestAnimationFrame(frame);
     return {
-      // انفجار ورد من نص الكارت لحظة الفتح
-      burst: function (cx, cy) {
-        for (var i = 0; i < 30; i++) {
-          var p = mk(false), ang = Math.random() * 6.283, sp = 3 + Math.random() * 6.5;
-          p.x = cx + Math.cos(ang) * 20; p.y = cy + Math.sin(ang) * 30; p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp - 2.5;
-          p.f = 60 + Math.random() * 40; p.extra = true; p.o = 0.7 + Math.random() * 0.3; P.push(p);
+      // ورد بيطير من الفتحة اللي في النص لحظة ما الجناحين يتفتحوا
+      burst: function (x, y0, y1) {
+        for (var i = 0; i < 46; i++) {
+          var p = mk(false), side = i % 2 ? 1 : -1, ang = (Math.random() - 0.5) * 1.1, sp = 3 + Math.random() * 7;
+          p.x = x + side * Math.random() * 8; p.y = y0 + Math.random() * (y1 - y0);
+          p.vx = side * Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp - 2.2;
+          p.f = 70 + Math.random() * 50; p.extra = true; p.o = Math.min(1, p.o + 0.25); P.push(p);
         }
       }
     };
   })();
 
-  /* ---------- فتح الدعوة: الختم يطير والضلفتين الخضر يتفتحوا جوه الإطار ---------- */
-  var card = $('#card'), opened = false;
+  /* ---------- فتح الدعوة: الجناحين بيتفتحوا ناحية الضيف، والورد اللي جوه بيطلع، والكلام بيتكتب ---------- */
+  var card = $('#card'), gate = $('#gate'), opened = false;
   function open() {
     if (opened) return; opened = true;
     window.scrollTo(0, 0);
+    document.body.classList.add('opening');
     card.classList.add('open');
-    try { var b = card.getBoundingClientRect(); petals.burst(b.left + b.width * 0.47, b.top + b.height * 0.48); } catch (e) {}
+    setTimeout(function () {
+      try { var b = card.getBoundingClientRect(); petals.burst(b.left + b.width * 0.4736, b.top + b.height * 0.22, b.top + b.height * 0.78); } catch (e) {}
+    }, RM ? 0 : 420);
     playSong();
-    setTimeout(function () { root.classList.remove('lock'); document.body.classList.add('opened'); }, RM ? 200 : 1900);
+    setTimeout(function () { root.classList.remove('lock'); document.body.classList.add('opened'); }, RM ? 200 : 2000);
+    setTimeout(function () { if (gate) gate.style.display = 'none'; }, RM ? 700 : 2700);
   }
-  if (EDIT) { card.classList.add('open'); root.classList.remove('lock'); document.body.classList.add('opened'); opened = true; }
+  if (EDIT) { card.classList.add('open'); root.classList.remove('lock'); document.body.classList.add('opening', 'opened'); opened = true; }
   else {
     card.addEventListener('click', open);
     card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -434,34 +521,39 @@ __FASTMAP_JS__
   }
 
   /* ---------- دخول وخروج مع السكرول ---------- */
-  var reveal = $$('[data-a], .card-ty');
+  var reveal = $$('[data-a], .card-ty, .flora');
   if ('IntersectionObserver' in window && !RM) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
-        if (e.isIntersecting && e.intersectionRatio > 0.12) e.target.classList.add('in');
-        else if (!e.isIntersecting) e.target.classList.remove('in');
+        var el = e.target;
+        if (e.isIntersecting && e.intersectionRatio > 0.12) { el.classList.add('in'); el.classList.remove('out'); }
+        else if (!e.isIntersecting) { el.classList.remove('in'); el.classList.toggle('out', e.boundingClientRect.top < 0); }
       });
     }, { threshold: [0, 0.12, 0.3] });
     reveal.forEach(function (el) { io.observe(el); });
   } else reveal.forEach(function (el) { el.classList.add('in'); });
 
-  /* الكارت اللي فوق بيبعد بالراحة وانت نازل */
-  var heroCard = $('#para'), ticking = false;
-  addEventListener('scroll', function () {
-    if (ticking || RM) return; ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      var p = Math.max(0, Math.min(1, scrollY / (innerHeight || 1)));
-      heroCard.style.transform = p ? 'translateY(' + (p * 70).toFixed(1) + 'px) scale(' + (1 - p * 0.07).toFixed(3) + ')' : '';
-      heroCard.style.opacity = p ? (1 - p * 0.55).toFixed(3) : '';
-    });
-  }, { passive: true });
+  /* الكارت اللي فوق بيبعد بالراحة وانت نازل، والورد اللي على الجناب بيتحرك أسرع من الصفحة */
+  var heroCard = $('#para'), flora = $$('.flora'), ticking = false;
+  function onScroll() {
+    ticking = false;
+    var vh = innerHeight || 1, p = Math.max(0, Math.min(1, scrollY / vh));
+    heroCard.style.transform = p ? 'translateY(' + (p * 70).toFixed(1) + 'px) scale(' + (1 - p * 0.07).toFixed(3) + ')' : '';
+    heroCard.style.opacity = p ? (1 - p * 0.55).toFixed(3) : '';
+    for (var i = 0; i < flora.length; i++) {
+      var f = flora[i], s = f.parentNode.getBoundingClientRect();
+      var c = (s.top + f.offsetTop + f.offsetHeight / 2 - vh / 2) / vh;
+      if (c < -1.3 || c > 1.3) continue;
+      f.style.setProperty('--py', (c * 48).toFixed(1) + 'px');
+    }
+  }
+  if (!RM) addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   /* ---------- نتيجة ديسمبر 2026 + العداد (الأربع 23 ديسمبر، 6 مساءً بتوقيت القاهرة) ---------- */
   (function () {
     var g = $('#calg'), first = new Date(2026, 11, 1).getDay(), html = '', k = 0;
     for (var i = 0; i < first; i++) html += '<span style="--k:' + (k++) + '"></span>';
-    for (var d = 1; d <= 31; d++) html += d === 23 ? '<span class="hd" style="--k:' + (k++) + '"><b>23</b><img src="' + $('#save .divider img').getAttribute('src') + '" alt=""></span>' : '<span style="--k:' + (k++) + '">' + d + '</span>';
+    for (var d = 1; d <= 31; d++) html += d === 23 ? '<span class="hd" style="--k:' + (k++) + '"><b>23</b><img src="' + ROSE + '" alt=""></span>' : '<span style="--k:' + (k++) + '">' + d + '</span>';
     g.innerHTML = html;
   })();
   var T = new Date('2026-12-23T18:00:00+02:00').getTime();
@@ -481,7 +573,7 @@ __FASTMAP_JS__
   try { window.mqFastMap({ frame: $('#mapFrame'), box: $('#mapbox'), src: __MAP_EMBED_JS__, edit: EDIT, picFor: '30.0456', href: $('#mapBtn').getAttribute('href') }); } catch (e) {}
 
   /* ---------- الموسيقى: بتبدأ مع ضغطة الفتح، والزرار بيوقفها ويشغّلها ---------- */
-  var song = $('#song'), mus = $('#music');
+  var song = $('#song'), mus = $('#audio-control');
   function mark(on) { mus.classList.toggle('on', on); mus.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   function playSong() {
     if (!song.getAttribute('src')) return;
@@ -502,7 +594,10 @@ __FASTMAP_JS__
       $('#rsDoneTxt').textContent = a === 'no' ? 'We will miss you — thank you for letting us know.' : 'We can’t wait to celebrate with you on 23 December.';
     }
     try { var saved = localStorage.getItem(KEY); if (saved && !EDIT) showDone(saved); } catch (e) {}
-    $('#rsAgain').addEventListener('click', function () { done.hidden = true; form.hidden = false; form.classList.add('in'); });
+    $('#rsAgain').addEventListener('click', function () {
+      done.hidden = true; form.hidden = false;
+      $$('#rsForm [data-a]').forEach(function (x) { x.classList.add('in'); x.classList.remove('out'); });
+    });
     chs.forEach(function (b) {
       b.addEventListener('click', function () {
         att = b.getAttribute('data-v');
