@@ -57,7 +57,7 @@ body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.w
 .opened .veil{opacity:1}
 .win{position:absolute;z-index:3;left:21%;top:3.5%;width:65%;height:57%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transition:opacity 1s ease}
 .opened .win{opacity:1}
-.hint{position:absolute;z-index:4;left:50%;bottom:calc(13 * var(--u) + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.6 * var(--u));letter-spacing:.32em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 6px rgba(20,24,10,.8);opacity:0;transition:opacity 1s ease;pointer-events:none}
+.hint{position:absolute;z-index:4;left:50%;bottom:calc(13 * var(--u) + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.6 * var(--u));letter-spacing:.32em;text-transform:uppercase;color:var(--plum-d);text-shadow:0 0 6px rgba(255,248,220,.45);opacity:0;transition:opacity 1s ease;pointer-events:none}
 .ready .hint{opacity:.95}
 .hint svg{width:calc(4.6 * var(--u));height:auto;animation:dn 1.8s ease-in-out infinite}
 @keyframes dn{0%,100%{translate:0 -20%;opacity:.5}50%{translate:0 25%;opacity:1}}
@@ -113,16 +113,16 @@ main{position:relative;background:
 #save .ttl,#venue .ttl{white-space:nowrap;width:max-content;margin-left:auto;margin-right:auto}
 
 /* 4) الشكر: على الشموع والورد اللي في آخر الصورة، كلام كريمي فوقها */
-#thanks{padding:calc(30 * var(--u)) calc(9 * var(--u)) 0;color:#f6efdc}
+#thanks{padding:calc(30 * var(--u)) calc(9 * var(--u)) 0;color:var(--plum)}
 #thanks .wrap{position:relative;z-index:1}
 #thanks .crest{display:block;width:calc(17 * var(--u));height:auto;margin:0 auto calc(4 * var(--u));filter:drop-shadow(0 calc(1 * var(--u)) calc(1.8 * var(--u)) rgba(25,28,12,.45))}
-#thanks .script{color:#fbf5e3;text-shadow:0 1px 3px rgba(35,38,18,.35)}
-#thanks .body{color:#f1e8cf}
-#thanks .caps{color:var(--gold-l)}
+#thanks .script{color:var(--plum-d);text-shadow:0 1px 2px rgba(255,248,220,.25)}
+#thanks .body{color:var(--plum)}
+#thanks .caps{color:var(--plum)}
 #thanks .rule{width:62%}
-#thanks .rule i{background:linear-gradient(90deg,transparent,var(--gold-l))}
-#thanks .rule i:last-child{background:linear-gradient(90deg,var(--gold-l),transparent)}
-#thanks .rule svg{color:var(--gold-l)}
+#thanks .rule i{background:linear-gradient(90deg,transparent,var(--plum))}
+#thanks .rule i:last-child{background:linear-gradient(90deg,var(--plum),transparent)}
+#thanks .rule svg{color:var(--plum)}
 .foot{position:relative;height:calc(var(--sw) * .8);margin:calc(-8 * var(--u)) calc(-9 * var(--u)) 0;background:url(assets/scene.webp) center bottom/100% auto no-repeat;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 42%);mask-image:linear-gradient(to bottom,transparent 0,#000 42%)}
 
@@ -221,7 +221,7 @@ main{position:relative;background:
 .sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(assets/seal.webp) center/100% 100% no-repeat;mask:url(assets/seal.webp) center/100% 100% no-repeat;
   background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,248,220,.55) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:250% 100%;animation:sheen 4.8s ease-in-out infinite 1.2s;mix-blend-mode:overlay}
 @keyframes sheen{0%{background-position:130% 0}45%,100%{background-position:-30% 0}}
-.tap{position:absolute;left:51.4%;top:65.5%;translate:-50% 0;z-index:2;margin:0;text-align:center;font-family:'Cormorant',serif;font-weight:700;font-size:calc(1.95 * var(--u));letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:var(--gold-l);white-space:nowrap;
+.tap{position:absolute;left:49.4%;top:65.5%;translate:-50% 0;z-index:2;margin:0;text-align:center;font-family:'Cormorant',serif;font-weight:700;font-size:calc(1.95 * var(--u));letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:var(--gold-l);white-space:nowrap;
   text-shadow:0 1px 6px rgba(20,24,10,.6);animation:tp 2.6s ease-in-out infinite;transition:opacity .5s}
 .tap .script{display:block;text-transform:none;letter-spacing:0;text-indent:0;font-size:calc(5.8 * var(--u));color:var(--cream);margin-bottom:calc(1 * var(--u));font-weight:400}
 @keyframes tp{0%,100%{opacity:.6}50%{opacity:1}}
