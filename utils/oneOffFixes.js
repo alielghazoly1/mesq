@@ -32,6 +32,34 @@ async function alfSalatSong(tag) {
 
 const FIXES = [
   {
+    // 4nRFSq3 (Ivory Swans) — بطلب المالك (2026-12-06): الصور التلاتة اللي فوق = الرسومات اللي بعتها
+    // (مقصوصة نضيفة من غير شريط الموبايل): اللي في النص = العروسين من ضهرهم، والطرفين = الرقصة والحضن.
+    // العميل كان رافع سكرين شوت بينترست بشريطه في النص (iv3) — الرنر بيسجّل القيمة القديمة.
+    // والخريطة = لينك المالك (نفس المكان VHPG+R69 Luxury Palace، Hammam Sousse). مابيلمسش أي حاجة تانية.
+    name: '4nRFSq3-photos-map',
+    shortId: '4nRFSq3',
+    select: 'customizations venueMapQuery venueMapEmbedSrc venueMapDirectLink',
+    when: (c) => /meszoxyfcbwary40l4rw/.test(((c && c.images) || {}).iv3 || ''),
+    apply(c, inv) {
+      const { asset } = require('../custom-invitations/_asset');
+      const P = (f) => asset(`/custom/4nRFSq3/${f}.webp`);
+      const set = {
+        'customizations.images': { ...(c.images || {}), iv2: P('dance'), iv3: P('walk'), iv4: P('embrace') },
+      };
+      // العميل كان مسح الإطار التالت (iv4) من المحرر — المالك عايز الطرفين الاتنين، فبيرجع هو بس
+      if (Array.isArray(c.hidden) && c.hidden.includes('iv4')) {
+        set['customizations.hidden'] = c.hidden.filter((id) => id !== 'iv4');
+      }
+      if (inv.venueMapQuery === 'VHPG+R69, P1, Hammam Sousse, Tunisia') {
+        const MAP = 'https://maps.app.goo.gl/DQMxyHX3U8nyLjmm8?g_st=ic';
+        set.venueMapQuery = MAP;
+        set.venueMapDirectLink = MAP;
+        set.venueMapEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent('VHPG+R69 Luxury Palace, P1, Hammam Sousse, Tunisia')}&z=16&output=embed`;
+      }
+      return set;
+    },
+  },
+  {
     // qo0IyjY (Finca → صفحة كاستم custom-invitations/qo0IyjY.js) — ملك ووسيم بطلب المالك (2026-12-05):
     // الأربع 23/12/2026 الساعة 6 مساءً، Villa 82 · El Banafsg 9 · New Cairo 1، واللينك اللي بعته للخريطة.
     // بيتعمل بس لو الدعوة لسه بالأسامي الافتراضية (Groom & Bride) — مابيدوسش على أي تعديل من صاحبها.
