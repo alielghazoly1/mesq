@@ -65,11 +65,11 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
 
 /* ---------- تحت الصورة: كروت كريمي بقوس فوق وإطار دهبي، على نفس الأخضر ونفس النور ---------- */
 .sec{position:relative;padding:calc(10 * var(--u)) 0 calc(4 * var(--u));background:radial-gradient(ellipse 75% 42% at 50% 0,rgba(255,250,215,.2),rgba(255,250,215,0) 72%),#6a6b46}
-.card{position:relative;width:86%;margin:0 auto;padding:calc(17 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u));text-align:center;
-  background:linear-gradient(180deg,#fffdf8 0%,#fbf6ea 100%);border-radius:calc(43 * var(--u)) calc(43 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
+.card{position:relative;width:86%;margin:0 auto;padding:calc(13 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u));text-align:center;
+  background:linear-gradient(180deg,#fffdf8 0%,#fbf6ea 100%);border-radius:calc(5 * var(--u));
   box-shadow:0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(25,28,12,.38),0 0 0 1px rgba(168,135,63,.25)}
-.card::before{content:"";position:absolute;inset:calc(2.2 * var(--u));border:1px solid rgba(168,135,63,.75);border-radius:calc(41 * var(--u)) calc(41 * var(--u)) calc(1.8 * var(--u)) calc(1.8 * var(--u));pointer-events:none}
-.card::after{content:"";position:absolute;inset:calc(3.4 * var(--u));border:1px solid rgba(168,135,63,.35);border-radius:calc(40 * var(--u)) calc(40 * var(--u)) calc(1.2 * var(--u)) calc(1.2 * var(--u));pointer-events:none}
+.card::before{content:"";position:absolute;inset:calc(2.2 * var(--u));border:1px solid rgba(168,135,63,.75);border-radius:calc(3.4 * var(--u));pointer-events:none}
+.card::after{content:"";position:absolute;inset:calc(3.4 * var(--u));border:1px solid rgba(168,135,63,.35);border-radius:calc(2.6 * var(--u));pointer-events:none}
 .card > *{position:relative;z-index:1}
 .card .crest{position:absolute;left:50%;top:calc(-6.5 * var(--u));translate:-50% 0;width:calc(15 * var(--u));height:auto;filter:drop-shadow(0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgba(25,28,12,.45))}
 .card p{margin:0;text-wrap:balance}
@@ -87,7 +87,8 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
 .win p{margin:0;text-wrap:balance}
 .glow{text-shadow:0 0 calc(2.4 * var(--u)) rgba(246,241,218,.85),0 0 calc(.6 * var(--u)) rgba(246,241,218,.6)}
 .nm{font-size:calc(14.5 * var(--u))}
-.amp{font-family:'Cormorant',serif;font-style:italic;font-weight:600;font-size:calc(7 * var(--u));color:var(--gold);line-height:.8;margin:calc(-1 * var(--u)) 0}
+.amp{font-family:'Cormorant',serif;font-style:italic;font-weight:500;font-size:calc(13 * var(--u));line-height:.85;margin:calc(-2 * var(--u)) 0;padding:0 calc(3 * var(--u));color:#8a6a2a;
+  background:linear-gradient(150deg,#5e4313 0%,#9a7a35 35%,#c9a95f 50%,#8d6c2b 66%,#5e4313 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px rgba(60,40,10,.25))}
 .ttl{font-size:calc(12 * var(--u))}
 .mt{margin-top:calc(2.6 * var(--u))}
 .date{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(2.6 * var(--u));width:100%;margin:calc(4 * var(--u)) 0 calc(2 * var(--u))}
@@ -213,15 +214,14 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
         <i class="flame" style="left:88.6%;top:86%"></i>
         <i class="flame" style="left:97.7%;top:87.5%"></i>
         <i class="flame" style="left:79.3%;top:89.7%"></i>
-        <i class="veil"></i>
       </div>
       <div class="win wr" id="win">
-        <p class="caps glow" data-t style="letter-spacing:.18em">Together with their families</p>
-        <p class="script nm glow mt" data-pen>Malak</p>
+        <p class="caps" data-t style="letter-spacing:.18em">Together with their families</p>
+        <p class="script nm mt" data-pen>Malak</p>
         <p class="amp" data-f>&amp;</p>
-        <p class="script nm glow" data-pen>Waseem</p>
-        <p class="body glow mt" data-t style="max-width:calc(46 * var(--u))">joyfully invite you to celebrate their</p>
-        <p class="caps glow mt" data-t style="color:var(--plum-d);font-size:calc(3.6 * var(--u))">Engagement</p>
+        <p class="script nm" data-pen>Waseem</p>
+        <p class="body mt" data-t style="max-width:calc(46 * var(--u))">joyfully invite you to celebrate their</p>
+        <p class="caps mt" data-t style="color:var(--plum-d);font-size:calc(3.6 * var(--u))">Engagement</p>
       </div>
     </div>
     <div class="hint" aria-hidden="true"><span>Scroll</span><svg viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l9 9 9-9"/></svg></div>
@@ -335,11 +335,11 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
     size(); addEventListener('resize', size);
     function petal(top) {
       var y = top ? -30 - Math.random() * H * 0.3 : Math.random() * H;
-      if (Math.random() < 0.2) {
-        return { rose: 1, x: Math.random() * W, y: y, s: 8 + Math.random() * 5, vy: 0.35 + Math.random() * 0.3,
+      if (Math.random() < 0.3) {
+        return { rose: 1, x: Math.random() * W, y: y, s: 12 + Math.random() * 7, vy: 0.35 + Math.random() * 0.3,
           a: Math.random() * 6.28, va: 0.008 + Math.random() * 0.012, sw: 0.6 + Math.random() * 0.9, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.022, o: 0.95 };
       }
-      return { x: Math.random() * W, y: y, s: 2.2 + Math.random() * 2.6, vy: 0.3 + Math.random() * 0.45, a: Math.random() * 6.28, va: 0.01 + Math.random() * 0.018,
+      return { x: Math.random() * W, y: y, s: 3.4 + Math.random() * 3.6, vy: 0.3 + Math.random() * 0.45, a: Math.random() * 6.28, va: 0.01 + Math.random() * 0.018,
         sw: 0.5 + Math.random() * 1, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.035, c: COL[Math.random() * COL.length | 0], o: 0.55 + Math.random() * 0.35 };
     }
     function drawPetal(p) {
@@ -381,7 +381,7 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (document.hidden) run = false; });
     requestAnimationFrame(frame);
     return {
-      start: function () { if (petalsOn) return; petalsOn = true; var n = W < 600 ? 14 : 20; for (var i = 0; i < n; i++) P.push(petal(true)); },
+      start: function () { if (petalsOn) return; petalsOn = true; var n = W < 600 ? 28 : 38; for (var i = 0; i < n; i++) P.push(petal(true)); },
       burst: function (x, y, r) {
         var C = ['#f7e3a6', '#e8c877', '#fff4d2', '#d4ae5c', '#f2d68f'];
         for (var i = 0; i < 70; i++) {
