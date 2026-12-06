@@ -14,7 +14,7 @@
 // - الجولة السادسة (نفس اليوم): الكلام بقى أجزاء — كل جزء لوحده بيتكتب (الحروف بتطلع ورا بعض، والخط اليدوي
 //   بيتكتب بقلم)، وبعدين بيختفي لفوق والجزء اللي تحته بيظهر. لوحدها، أو بالسكرول/السحب لفوق (جزء جزء).
 //   ورق ورد وورد صغير جدًا بيقع في الصورة (من غير ورد زيادة على الجناب، ومن غير نقط). خط Great Vibes أوضح وأكبر.
-// - الترتيب: Together with their families → Malak & Waseem → الخطوبة → Save the date (الأربع 23 ديسمبر 2026،
+// - الترتيب: Together with their families → Waseem & Malak (العريس الأول، طلب العرسان) → الخطوبة → Save the date (الأربع 23 ديسمبر 2026،
 //   6 مساءً) + العداد → المكان + زرار الخريطة والتقويم → تأكيد الحضور → الشكر + الختم.
 // (اللي فات: الجولات 1–4 كانت كارت الورد M W بتاع المالك؛ الأغنية — لحد الثانية 33 — والخريطة كزرار زي ما هم.)
 //
@@ -68,14 +68,14 @@ module.exports = {
   shortId: SHORT,
 
   // زرار "Add to Calendar" بيفتح /i/qo0IyjY/calendar.ics — الميعاد والمكان من بيانات الدعوة
-  calendar: { title: 'Malak & Waseem — Engagement', hours: 5 },
+  calendar: { title: 'Waseem & Malak — Engagement', hours: 5 },
 
   share: {
     image: asset(`${DIR}share-seal.jpg`),
     width: 1200,
     height: 630,
     overrideImage: true,
-    title: 'Malak & Waseem — Engagement Invitation',
+    title: 'Waseem & Malak — Engagement Invitation',
     description: 'Wednesday, 23 December 2026 · 6:00 PM · Villa 82, El Banafsg 9, New Cairo 1',
   },
 
