@@ -9,37 +9,36 @@
 <link rel="preload" as="image" href="assets/envelope.webp">
 <link rel="preload" as="image" href="assets/seal.webp">
 <link rel="preload" as="image" href="assets/scene.webp">
-<link rel="preload" as="font" type="font/woff2" href="assets/greatvibes.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/pinyon.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/cormorant.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/cg-italic.woff2" crossorigin>
 <style>
-@font-face{font-family:'Great Vibes';src:url(assets/greatvibes.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Pinyon Script';src:url(assets/pinyon.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Cormorant';src:url(assets/cormorant.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
 @font-face{font-family:'Cormorant';src:url(assets/cg-italic.woff2) format('woff2');font-weight:300 700;font-style:italic;font-display:swap}
 @font-face{font-family:'Source Sans 3';src:url(assets/sourcesans3.woff2) format('woff2');font-weight:200 900;font-display:swap}
 
-/* ---------- المقاسات: "مسرح" بنفس نسبة الصورة (9:16) مغطّي الشاشة؛ كل حاجة جواه بالنسبة لعرضه (--u) ---------- */
+/* ---------- المقاسات: عمود بعرض الموبايل؛ أول شاشة "مسرح" بنفس نسبة الصورة (9:16)؛ كل حاجة بالنسبة لعرضه (--u) ---------- */
 :root{
   --vh:1vh;
-  --plum:#4f1235; --plum-d:#360a22; --mauve:#6b2549; --gold:#a8873f; --gold-l:#e3cf98; --cream:#f3ecd6;
-}
-@supports (height:100dvh){:root{--vh:1dvh}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#3d4128}
-body{font-family:'Cormorant',Georgia,serif;color:var(--plum);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-/* الكمبيوتر: الدعوة عمود في النص، وحواليها نفس الصورة مغبّشة */
-body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.webp) center/cover;filter:blur(28px) brightness(.55) saturate(.9)}
-.app{
+  --plum:#4f1235; --plum-d:#360a22; --mauve:#6b2549; --gold:#a8873f; --gold-l:#e3cf98; --cream:#f3ecd6; --olive:#4f5436;
   --aw:min(100vw, calc(56.25 * var(--vh)));
   --sw:max(var(--aw), calc(56.25 * var(--vh)));
   --u:calc(var(--sw) / 100);
-  position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:var(--aw);height:calc(100 * var(--vh));overflow:hidden;background:#4f5434;
-  box-shadow:0 0 60px rgba(0,0,0,.35)
 }
+@supports (height:100dvh){:root{--vh:1dvh}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#3d4128;overflow-x:hidden}
+html.lock,html.lock body{overflow:hidden;height:100%}
+body{margin:0;font-family:'Cormorant',Georgia,serif;color:var(--plum);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+/* الكمبيوتر: الدعوة عمود في النص، وحواليها نفس الصورة مغبّشة */
+body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.webp) center/cover;filter:blur(28px) brightness(.55) saturate(.9);z-index:-1}
+.app{position:relative;margin:0 auto;width:var(--aw);min-height:calc(100 * var(--vh));background:#fff;box-shadow:0 0 60px rgba(0,0,0,.35);overflow:hidden}
 .stage{position:absolute;left:50%;top:50%;width:var(--sw);height:calc(var(--sw) * 16 / 9);translate:-50% -50%}
 
-/* ---------- المشهد (الورد البنفسجي والشموع) ---------- */
-#scene{z-index:1}
+/* ---------- أول شاشة: المشهد (الورد البنفسجي والشموع) والأسامي ---------- */
+.hero{position:relative;height:calc(100 * var(--vh));overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6%;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none;z-index:2}
 #scene .zoom{position:absolute;inset:0;scale:1.1;filter:blur(6px) brightness(.9);transition:scale 3.2s cubic-bezier(.22,.61,.2,1),filter 2.2s ease}
 .opening #scene .zoom{scale:1;filter:none}
 #scene .zoom > img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
@@ -53,77 +52,78 @@ body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.w
 .spot{position:absolute;left:50%;top:-6%;width:70%;height:48%;translate:-50% 0;pointer-events:none;mix-blend-mode:soft-light;
   background:radial-gradient(ellipse 50% 50% at 50% 30%,rgba(255,250,220,.55),rgba(255,250,220,0) 70%);animation:breathe 7s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
-/* نور هادي ورا الكلام عشان البنفسجي يتقري على الأخضر */
 .veil{position:absolute;left:12%;top:-3%;width:84%;height:76%;pointer-events:none;opacity:0;transition:opacity 2s ease .6s;
   background:radial-gradient(ellipse 48% 50% at 54% 50%,rgba(242,237,210,.62) 0,rgba(242,237,210,.42) 45%,rgba(242,237,210,0) 76%)}
 .opened .veil{opacity:1}
+.win{position:absolute;z-index:3;left:21%;top:3.5%;width:65%;height:57%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transition:opacity 1s ease}
+.opened .win{opacity:1}
+.hint{position:absolute;z-index:4;left:50%;bottom:calc(13 * var(--u) + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:calc(2.1 * var(--u));letter-spacing:.32em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 6px rgba(20,24,10,.8);opacity:0;transition:opacity 1s ease;pointer-events:none}
+.ready .hint{opacity:.95}
+.hint svg{width:calc(4.6 * var(--u));height:auto;animation:dn 1.8s ease-in-out infinite}
+@keyframes dn{0%,100%{translate:0 -20%;opacity:.5}50%{translate:0 25%;opacity:1}}
+canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--aw);height:calc(100 * var(--vh));pointer-events:none}
 
-/* ---------- ورد الدعوة اللي فاتت: بيطلع بعد الفتح ويفضل يتمايل ---------- */
-.rose{position:absolute;pointer-events:none}
-.rose .g{opacity:0;scale:.45;rotate:var(--r0,-25deg);translate:var(--tx,0) var(--ty,0);transition:opacity 1.4s ease,scale 2.2s cubic-bezier(.2,.9,.25,1.12),rotate 2.4s cubic-bezier(.2,.8,.2,1),translate 2.2s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
-.opened .rose .g{opacity:1;scale:1;rotate:0deg;translate:0 0}
-.rose img{display:block;width:100%;height:auto;transform-origin:var(--o,50% 50%);animation:sway var(--sd,6s) ease-in-out infinite;animation-delay:var(--sdl,0s);filter:drop-shadow(0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgba(30,22,12,.4))}
-@keyframes sway{0%,100%{rotate:calc(var(--a,3deg) * -1)}50%{rotate:var(--a,3deg)}}
-canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+/* ---------- تحت الصورة: كروت كريمي بقوس فوق وإطار دهبي، على نفس الأخضر ونفس النور ---------- */
+.sec{position:relative;padding:calc(10 * var(--u)) 0 calc(4 * var(--u));background:#fff}
+.card{position:relative;width:86%;margin:0 auto;padding:calc(17 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u));text-align:center;
+  background:linear-gradient(180deg,#fffdf8 0%,#fbf6ea 100%);border-radius:calc(43 * var(--u)) calc(43 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
+  box-shadow:0 calc(2 * var(--u)) calc(9 * var(--u)) rgba(90,60,30,.10),0 0 0 1px rgba(168,135,63,.18)}
+.card::before{content:"";position:absolute;inset:calc(2.2 * var(--u));border:1px solid rgba(168,135,63,.75);border-radius:calc(41 * var(--u)) calc(41 * var(--u)) calc(1.8 * var(--u)) calc(1.8 * var(--u));pointer-events:none}
+.card::after{content:"";position:absolute;inset:calc(3.4 * var(--u));border:1px solid rgba(168,135,63,.35);border-radius:calc(40 * var(--u)) calc(40 * var(--u)) calc(1.2 * var(--u)) calc(1.2 * var(--u));pointer-events:none}
+.card > *{position:relative;z-index:1}
+.card .crest{position:absolute;left:50%;top:calc(-6.5 * var(--u));translate:-50% 0;width:calc(15 * var(--u));height:auto;filter:drop-shadow(0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgba(25,28,12,.45))}
+.card p{margin:0;text-wrap:balance}
+.gap{display:flex;align-items:center;justify-content:center;gap:calc(2.4 * var(--u));width:70%;margin:calc(8 * var(--u)) auto 0}
+.gap i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.gap i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.gap svg{width:calc(9 * var(--u));height:auto;color:var(--gold)}
+.foot{position:relative;height:calc(var(--sw) * .78);margin-top:calc(4 * var(--u));background:url(assets/scene.webp) center bottom/100% auto no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
 
-/* ---------- الكلام: جزء بيختفي وجزء بيظهر — وكل جزء بيتكتب كأن حد بيكتبه ---------- */
-.win{position:absolute;z-index:3;left:21%;top:3.5%;width:65%;height:57%;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s}
-.opened .win{opacity:1;visibility:visible;transition:opacity 1s ease}
-.part{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 calc(1 * var(--u));visibility:hidden;pointer-events:none}
-.part.on{visibility:visible;pointer-events:auto}
-.part.out{visibility:visible;opacity:0;filter:blur(8px);translate:0 calc(var(--dir,1) * -9 * var(--u));transition:opacity .8s ease,filter .8s ease,translate .9s cubic-bezier(.5,0,.6,1)}
-.part.on{transition:translate 1s cubic-bezier(.2,.75,.25,1)}
-.part.tall{top:-2%;bottom:-11%}
-.part p{margin:0;text-wrap:balance}
-.caps{font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:calc(2.75 * var(--u));letter-spacing:.24em;text-transform:uppercase;color:var(--mauve);line-height:1.6}
-.script{font-family:'Great Vibes',cursive;font-weight:400;color:var(--plum-d);line-height:1.05}
-.body{font-style:italic;font-weight:600;font-size:calc(5 * var(--u));line-height:1.32;color:var(--plum)}
+/* ---------- الكلام ---------- */
+.caps{font-family:'Cormorant',serif;font-weight:600;font-size:calc(3.2 * var(--u));letter-spacing:.26em;text-transform:uppercase;color:var(--mauve);line-height:1.6}
+.script{font-family:'Pinyon Script',cursive;font-weight:400;color:var(--plum-d);line-height:1.15}
+.body{font-style:italic;font-weight:500;font-size:calc(5 * var(--u));line-height:1.32;color:var(--plum)}
+.win p{margin:0;text-wrap:balance}
 .glow{text-shadow:0 0 calc(2.4 * var(--u)) rgba(246,241,218,.85),0 0 calc(.6 * var(--u)) rgba(246,241,218,.6)}
-.nm{font-size:calc(16 * var(--u));padding:0 calc(3 * var(--u))}
+.nm{font-size:calc(14.5 * var(--u))}
 .amp{font-family:'Cormorant',serif;font-style:italic;font-weight:600;font-size:calc(7 * var(--u));color:var(--gold);line-height:.8;margin:calc(-1 * var(--u)) 0}
-.ttl{font-size:calc(13 * var(--u));padding:0 calc(3 * var(--u))}
-.rule{display:flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));width:72%;margin:calc(3.4 * var(--u)) auto}
-.rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
-.rule i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
-.rule svg{width:calc(8 * var(--u));height:auto;color:var(--gold)}
+.ttl{font-size:calc(12 * var(--u))}
 .mt{margin-top:calc(2.6 * var(--u))}
-/* التاريخ */
-.date{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(2.6 * var(--u));width:100%;margin:calc(2.4 * var(--u)) 0 calc(1.6 * var(--u))}
-.date .side{border-top:1px solid rgba(168,135,63,.8);border-bottom:1px solid rgba(168,135,63,.8);padding:calc(1.4 * var(--u)) 0;font-size:calc(2.6 * var(--u));letter-spacing:.18em}
+.date{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(2.6 * var(--u));width:100%;margin:calc(4 * var(--u)) 0 calc(2 * var(--u))}
+.date .side{border-top:1px solid rgba(168,135,63,.8);border-bottom:1px solid rgba(168,135,63,.8);padding:calc(1.4 * var(--u)) 0;font-size:calc(2.5 * var(--u));letter-spacing:.16em}
 .date .day{font-size:calc(19 * var(--u));font-weight:600;line-height:.9;color:var(--plum-d)}
 .time{font-size:calc(5.2 * var(--u))}
-.cd{display:flex;justify-content:center;gap:calc(2 * var(--u));margin-top:calc(5 * var(--u))}
-.cd .u{width:calc(12.4 * var(--u));padding:calc(2 * var(--u)) 0 calc(1.5 * var(--u));border:1px solid rgba(79,18,53,.38);border-radius:calc(6.2 * var(--u)) calc(6.2 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u));background:rgba(243,236,214,.42)}
+.cd{display:flex;justify-content:center;gap:calc(2 * var(--u));margin-top:calc(6 * var(--u))}
+.cd .u{width:calc(12.4 * var(--u));padding:calc(2 * var(--u)) 0 calc(1.5 * var(--u));border:1px solid rgba(168,135,63,.6);border-radius:calc(6.2 * var(--u)) calc(6.2 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u));background:rgba(255,255,255,.4)}
 .cd b{display:block;font-weight:700;font-size:calc(6.4 * var(--u));line-height:1.05;color:var(--plum-d);font-variant-numeric:lining-nums tabular-nums}
 .cd b.tick{animation:tick .5s ease}
 @keyframes tick{0%{opacity:.25;translate:0 -30%}100%{opacity:1;translate:0 0}}
-.cd span{font-family:'Source Sans 3',sans-serif;font-weight:600;font-size:calc(1.9 * var(--u));letter-spacing:.14em;text-transform:uppercase;color:var(--mauve)}
-/* المكان */
-.v-big{font-size:calc(9.6 * var(--u));font-weight:700;letter-spacing:.03em;color:var(--plum-d);line-height:1.1;margin-top:calc(1 * var(--u))}
+.cd span{font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.3 * var(--u));letter-spacing:.14em;text-transform:uppercase;color:var(--mauve)}
+.v-big{font-size:calc(9.6 * var(--u));font-weight:600;letter-spacing:.03em;color:var(--plum-d);line-height:1.1;margin-top:calc(3 * var(--u))!important}
 .v-addr{font-size:calc(5 * var(--u))}
-.btns{display:flex;flex-direction:column;align-items:center;gap:calc(2.6 * var(--u));margin-top:calc(5.4 * var(--u));width:100%}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));width:80%;padding:calc(3 * var(--u)) calc(4 * var(--u));border-radius:999px;border:1px solid var(--plum);
-  background:var(--plum);color:var(--cream);font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:calc(2.8 * var(--u));letter-spacing:.13em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+.btns{display:flex;flex-direction:column;align-items:center;gap:calc(2.6 * var(--u));margin-top:calc(6 * var(--u));width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));width:92%;padding:calc(3 * var(--u)) calc(4 * var(--u));border-radius:999px;border:1px solid var(--plum);
+  background:var(--plum);color:var(--cream);font-family:'Cormorant',serif;font-weight:700;font-size:calc(3.1 * var(--u));letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;text-decoration:none;cursor:pointer;
   box-shadow:0 calc(1.2 * var(--u)) calc(3 * var(--u)) rgba(54,10,34,.28);transition:background .3s,color .3s,translate .3s}
 .btn svg{width:calc(4.2 * var(--u));height:calc(4.2 * var(--u));flex:none}
-.btn.ghost{background:rgba(243,236,214,.5);color:var(--plum);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--plum);box-shadow:none}
 .btn:active{translate:0 1px}
 #mapBtn svg{animation:hop 2.4s ease-in-out infinite}
 @keyframes hop{0%,62%,100%{translate:0 0}72%{translate:0 -22%}82%{translate:0 0}88%{translate:0 -8%}}
-/* تأكيد الحضور */
-.sub{font-size:calc(4.4 * var(--u))}
-.form{margin-top:calc(3.4 * var(--u));display:flex;flex-direction:column;gap:calc(2.6 * var(--u));width:92%}
-.fld input,.fld textarea{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--plum-d);background:rgba(243,236,214,.62);border:1px solid rgba(79,18,53,.35);border-radius:calc(3 * var(--u));padding:calc(2.4 * var(--u)) calc(3.4 * var(--u));outline:none;resize:none;transition:border-color .3s,background .3s}
-.fld input::placeholder,.fld textarea::placeholder{color:rgba(79,18,53,.62);font-style:italic}
-.fld input:focus,.fld textarea:focus{border-color:var(--plum);background:rgba(243,236,214,.85)}
+.sub{font-size:calc(4.6 * var(--u));margin-top:calc(2 * var(--u))!important}
+.form{margin-top:calc(5 * var(--u));display:flex;flex-direction:column;gap:calc(2.8 * var(--u));width:100%}
+.fld input,.fld textarea{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--plum-d);background:rgba(255,255,255,.55);border:1px solid rgba(168,135,63,.6);border-radius:calc(3 * var(--u));padding:calc(2.6 * var(--u)) calc(3.4 * var(--u));outline:none;resize:none;transition:border-color .3s,background .3s}
+.fld input::placeholder,.fld textarea::placeholder{color:rgba(79,18,53,.55);font-style:italic}
+.fld input:focus,.fld textarea:focus{border-color:var(--plum);background:rgba(255,255,255,.8)}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:calc(2 * var(--u))}
-.ch{font:inherit;font-weight:600;font-size:calc(3.7 * var(--u));font-style:italic;color:var(--plum);background:rgba(243,236,214,.5);border:1px solid rgba(79,18,53,.35);border-radius:calc(3 * var(--u));padding:calc(2.4 * var(--u)) calc(1 * var(--u));cursor:pointer;line-height:1.15;transition:background .3s,color .3s}
+.ch{font:inherit;font-weight:600;font-size:calc(3.7 * var(--u));font-style:italic;color:var(--plum);background:rgba(255,255,255,.45);border:1px solid rgba(168,135,63,.6);border-radius:calc(3 * var(--u));padding:calc(2.6 * var(--u)) calc(1 * var(--u));cursor:pointer;line-height:1.15;transition:background .3s,color .3s}
 .ch.on{background:var(--plum);color:var(--cream);border-color:var(--plum)}
 .guests{display:flex;align-items:center;justify-content:space-between;padding:0 calc(1 * var(--u));transition:opacity .4s,max-height .5s;max-height:30vh;overflow:hidden}
-.guests > span{font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:calc(2.3 * var(--u));letter-spacing:.18em;text-transform:uppercase;color:var(--mauve)}
+.guests > span{font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.9 * var(--u));letter-spacing:.18em;text-transform:uppercase;color:var(--mauve)}
 .guests.off{opacity:0;max-height:0;pointer-events:none}
 .step{display:flex;align-items:center;gap:calc(2.8 * var(--u))}
-.step button{width:calc(8.6 * var(--u));height:calc(8.6 * var(--u));border-radius:50%;border:1px solid rgba(79,18,53,.42);background:rgba(243,236,214,.55);color:var(--plum);font-size:calc(4.8 * var(--u));line-height:1;cursor:pointer;padding:0}
+.step button{width:calc(8.6 * var(--u));height:calc(8.6 * var(--u));border-radius:50%;border:1px solid rgba(168,135,63,.7);background:rgba(255,255,255,.5);color:var(--plum);font-size:calc(4.8 * var(--u));line-height:1;cursor:pointer;padding:0}
 .step b{font-size:calc(6 * var(--u));font-weight:700;min-width:1.4em;text-align:center;color:var(--plum-d)}
 .form .btn{width:100%}
 .form .btn:disabled{opacity:.6}
@@ -131,36 +131,29 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
 .done .script{font-size:calc(12 * var(--u))}
 .done p{font-size:calc(4.6 * var(--u));font-style:italic;font-weight:600;line-height:1.4}
 .done button{margin-top:calc(3 * var(--u));font:inherit;font-size:calc(3.6 * var(--u));font-weight:600;color:var(--mauve);background:none;border:0;text-decoration:underline;cursor:pointer}
-/* الشكر */
-.sig{font-size:calc(12.5 * var(--u));margin-top:calc(1 * var(--u))}
-.mono{width:calc(16 * var(--u));height:auto;margin-top:calc(4 * var(--u));filter:drop-shadow(0 calc(.8 * var(--u)) calc(1.6 * var(--u)) rgba(40,30,10,.35))}
+.sig{font-size:calc(12.5 * var(--u));margin-top:calc(1.5 * var(--u))!important}
+.rule{display:flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));width:70%;margin:calc(4 * var(--u)) auto}
+.rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.rule i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.rule svg{width:calc(8 * var(--u));height:auto;color:var(--gold)}
 
-/* الكتابة: الحروف بتطلع واحد ورا التاني (data-t)، والخط اليدوي بيتكتب بقلم من الشمال لليمين (data-pen) */
+/* الكتابة: الحروف بتطلع واحد ورا التاني (data-t)، والخط اليدوي بيتكتب بقلم (data-pen)، والباقي بيطلع بالراحة (data-f) */
 .wd{display:inline-block;white-space:nowrap}
-.c{display:inline-block;opacity:0;filter:blur(5px);translate:0 .22em;transition:none}
-.part.on .c{opacity:1;filter:none;translate:0 0;transition:opacity .55s ease,filter .6s ease,translate .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--cd,0s)}
+.c{display:inline-block;opacity:0;filter:blur(5px);translate:0 .22em}
+.wr.on .c{opacity:1;filter:none;translate:0 0;transition:opacity .55s ease,filter .6s ease,translate .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--cd,0s)}
 [data-pen]{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 42%,transparent 58%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 42%,transparent 58%,transparent 100%);
   -webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;
   padding:calc(6 * var(--u)) calc(4 * var(--u));margin:calc(-6 * var(--u)) 0}
-.part.on [data-pen]{animation:pen var(--pd,1.4s) cubic-bezier(.45,.1,.4,1) var(--pl,0s) forwards}
+.wr.on [data-pen]{animation:pen var(--pd,1.4s) cubic-bezier(.45,.1,.4,1) var(--pl,0s) forwards}
 @keyframes pen{to{-webkit-mask-position:0 0;mask-position:0 0}}
-[data-f]{opacity:0;translate:0 calc(3 * var(--u));transition:none}
-.part.on [data-f]{opacity:1;translate:0 0;transition:opacity .9s ease,translate 1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--fl,0s)}
+[data-f]{opacity:0;translate:0 calc(3 * var(--u))}
+.wr.on [data-f]{opacity:1;translate:0 0;transition:opacity .9s ease,translate 1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--fl,0s)}
+/* الكارت نفسه بيطلع من تحت قبل ما الكلام يتكتب */
+.sec .card{opacity:0;translate:0 calc(10 * var(--u));scale:.97;transition:opacity 1s ease,translate 1.2s cubic-bezier(.2,.75,.25,1),scale 1.2s cubic-bezier(.2,.75,.25,1)}
+.sec.on .card{opacity:1;translate:0 0;scale:1}
 
-/* نقط بتقول انت في أنهي جزء — والضيف يقدر يدوس عليها أو يسحب يمين وشمال */
-.dots{display:none!important;position:absolute;z-index:4;left:88%;top:41%;translate:-50% 0;display:flex;flex-direction:column;gap:calc(2.2 * var(--u));padding:calc(1.4 * var(--u));opacity:0;transition:opacity 1s ease 1s}
-.opened .dots{opacity:1}
-.dots button{width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));padding:0;border-radius:50%;border:1px solid rgba(243,236,214,.85);background:rgba(243,236,214,.18);cursor:pointer;transition:background .4s,width .4s,border-radius .4s}
-.dots button.on{background:var(--gold-l);height:calc(6 * var(--u));border-radius:999px}
-/* علامة "اسحب لفوق" تحت الكلام */
-.hint{position:absolute;z-index:4;left:53.5%;top:61.5%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.6 * var(--u));font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:calc(2 * var(--u));letter-spacing:.3em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 6px rgba(20,24,10,.7);opacity:0;transition:opacity 1s ease 1.5s;pointer-events:none}
-.opened .hint{opacity:.9}
-.hint svg{width:calc(4.4 * var(--u));height:auto;animation:up 1.8s ease-in-out infinite}
-@keyframes up{0%,100%{translate:0 20%;opacity:.5}50%{translate:0 -25%;opacity:1}}
-.hint.last svg{rotate:180deg}
-
-/* ---------- الغلاف: الظرف والختم في النص ---------- */
-#cover{z-index:6;cursor:pointer}
+/* ---------- الغلاف: الظرف والختم في النص (ثابت فوق الصفحة لحد الفتح) ---------- */
+#cover{position:fixed;z-index:9;top:0;left:50%;translate:-50% 0;width:var(--aw);height:calc(100 * var(--vh));overflow:hidden;cursor:pointer}
 #cover .env{position:absolute;inset:0;transition:opacity 1.5s cubic-bezier(.5,0,.3,1) .55s,scale 1.9s cubic-bezier(.5,0,.2,1) .55s,filter 1.5s ease .55s}
 #cover .env > img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 #cover .env::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 51.4% 46%,rgba(0,0,0,0) 30%,rgba(20,24,10,.28) 100%)}
@@ -181,15 +174,15 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
 .sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(assets/seal.webp) center/100% 100% no-repeat;mask:url(assets/seal.webp) center/100% 100% no-repeat;
   background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,248,220,.55) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:250% 100%;animation:sheen 4.8s ease-in-out infinite 1.2s;mix-blend-mode:overlay}
 @keyframes sheen{0%{background-position:130% 0}45%,100%{background-position:-30% 0}}
-.tap{position:absolute;left:51.4%;top:67%;translate:-50% 0;z-index:2;margin:0;text-align:center;font-family:'Source Sans 3',sans-serif;font-weight:600;font-size:calc(2.4 * var(--u));letter-spacing:.32em;text-transform:uppercase;color:var(--gold-l);white-space:nowrap;
+.tap{position:absolute;left:51.4%;top:67%;translate:-50% 0;z-index:2;margin:0;text-align:center;font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.8 * var(--u));letter-spacing:.3em;text-transform:uppercase;color:var(--gold-l);white-space:nowrap;
   text-shadow:0 1px 6px rgba(20,24,10,.6);animation:tp 2.6s ease-in-out infinite;transition:opacity .5s}
-.tap .script{display:block;text-transform:none;letter-spacing:0;font-size:calc(8 * var(--u));color:var(--cream);margin-bottom:calc(1.4 * var(--u))}
+.tap .script{display:block;text-transform:none;letter-spacing:0;font-size:calc(8.5 * var(--u));color:var(--cream);margin-bottom:calc(1 * var(--u));font-weight:400}
 @keyframes tp{0%,100%{opacity:.6}50%{opacity:1}}
 .open .tap{opacity:0;animation:none}
 .done-cover #cover{display:none}
 
 /* ---------- الموسيقى ---------- */
-#audio-control{position:absolute;z-index:8;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(227,207,152,.55);background:rgba(54,10,34,.55);
+#audio-control{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px, calc(50vw - var(--aw) / 2 + 12px));width:40px;height:40px;border-radius:50%;border:1px solid rgba(227,207,152,.55);background:rgba(54,10,34,.6);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:0 0 12px;cursor:pointer;opacity:0;transition:opacity .8s}
 .opened #audio-control{opacity:1}
 #audio-control i{width:3px;height:6px;background:var(--gold-l);border-radius:2px}
@@ -199,8 +192,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
 
 /* المحرر: مفتوحة على طول */
 .edit #cover{display:none}
-.edit .win,.edit .dots{opacity:1;visibility:visible}
-.edit .veil,.edit .rose .g{opacity:1;scale:1;rotate:0deg;translate:0 0}
+.edit .win,.edit .veil,.edit .sec .card{opacity:1;translate:none;scale:1}
 .edit #scene .zoom{scale:1;filter:none}
 
 @media (prefers-reduced-motion:reduce){
@@ -211,36 +203,41 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
 </head>
 <body>
 <div class="app" id="app">
-  <div class="stage" id="scene">
-    <div class="zoom">
-      <img src="assets/scene.webp" width="900" height="1600" alt="">
-      <i class="spot"></i>
-      <i class="flame" style="left:9.8%;top:85.7%"></i>
-      <i class="flame" style="left:18.8%;top:86.7%"></i>
-      <i class="flame" style="left:88.6%;top:86%"></i>
-      <i class="flame" style="left:97.7%;top:87.5%"></i>
-      <i class="flame" style="left:79.3%;top:89.7%"></i>
-      <i class="veil"></i>
-    </div>
-
-    <div class="win" id="win">
-      <div class="part" data-hold="4.2">
-        <p class="caps glow" data-t style="letter-spacing:.16em">Together with their families</p>
+  <header class="hero" id="hero">
+    <div class="stage" id="scene">
+      <div class="zoom">
+        <img src="assets/scene.webp" width="900" height="1600" alt="">
+        <i class="spot"></i>
+        <i class="flame" style="left:9.8%;top:85.7%"></i>
+        <i class="flame" style="left:18.8%;top:86.7%"></i>
+        <i class="flame" style="left:88.6%;top:86%"></i>
+        <i class="flame" style="left:97.7%;top:87.5%"></i>
+        <i class="flame" style="left:79.3%;top:89.7%"></i>
+        <i class="veil"></i>
+      </div>
+      <div class="win wr" id="win">
+        <p class="caps glow" data-t style="letter-spacing:.18em">Together with their families</p>
         <p class="script nm glow mt" data-pen>Malak</p>
         <p class="amp" data-f>&amp;</p>
         <p class="script nm glow" data-pen>Waseem</p>
-        <p class="body glow mt" data-t>joyfully invite you to celebrate their</p>
-        <p class="caps glow mt" data-t style="color:var(--plum-d);font-size:calc(3.4 * var(--u))">Engagement</p>
+        <p class="body glow mt" data-t style="max-width:calc(46 * var(--u))">joyfully invite you to celebrate their</p>
+        <p class="caps glow mt" data-t style="color:var(--plum-d);font-size:calc(3.6 * var(--u))">Engagement</p>
       </div>
+    </div>
+    <div class="hint" aria-hidden="true"><span>Scroll</span><svg viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l9 9 9-9"/></svg></div>
+  </header>
 
-      <div class="part" data-hold="5">
-        <p class="script ttl glow" data-pen>Save the Date</p>
+  <main>
+    <section class="sec wr" id="save">
+      <div class="card">
+        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+        <p class="script ttl" data-pen>Save the Date</p>
         <div class="date">
-          <p class="caps side glow" data-t>Wednesday</p>
-          <p class="day glow" data-t>23</p>
-          <p class="caps side glow" data-t>December 2026</p>
+          <p class="caps side" data-t>Wednesday</p>
+          <p class="day" data-t>23</p>
+          <p class="caps side" data-t>December 2026</p>
         </div>
-        <p class="body time glow" data-t>at six o’clock in the evening</p>
+        <p class="body time" data-t>at six o’clock in the evening</p>
         <div class="cd" data-f>
           <div class="u"><b id="cdD">0</b><span>Days</span></div>
           <div class="u"><b id="cdH">00</b><span>Hours</span></div>
@@ -248,20 +245,26 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
           <div class="u"><b id="cdS">00</b><span>Sec</span></div>
         </div>
       </div>
+    </section>
 
-      <div class="part" data-hold="6">
-        <p class="script ttl glow" data-pen>The Venue</p>
-        <p class="v-big glow" data-t>Villa 82</p>
-        <p class="body v-addr glow" data-t>El Banafsg 9 · New Cairo 1</p>
+    <section class="sec wr" id="venue">
+      <div class="card">
+        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+        <p class="script ttl" data-pen>The Venue</p>
+        <p class="v-big" data-t>Villa 82</p>
+        <p class="body v-addr" data-t>El Banafsg 9 · New Cairo 1</p>
         <div class="btns" data-f>
           <a class="btn" id="mapBtn" href="__MAP_LINK__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Maps</a>
           <a class="btn ghost" id="addCal" href="calendar.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to Calendar</a>
         </div>
       </div>
+    </section>
 
-      <div class="part tall" id="rsvp" data-hold="12">
-        <p class="script ttl glow" data-pen>Kindly Reply</p>
-        <p class="body sub glow" data-t>Please let us know if you can join us</p>
+    <section class="sec wr" id="rsvp">
+      <div class="card">
+        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+        <p class="script ttl" data-pen>Kindly Reply</p>
+        <p class="body sub" data-t>Please let us know if you can join us</p>
         <form class="form" id="rsForm" novalidate data-f>
           <label class="fld"><input id="rsName" type="text" maxlength="60" autocomplete="name" enterkeyhint="done" placeholder="Your name" aria-label="Your name"></label>
           <div class="choice" role="group" aria-label="Will you attend?">
@@ -274,27 +277,30 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
           <p class="err" id="rsErr" role="alert"></p>
         </form>
         <div class="done" id="rsDone" hidden>
-          <p class="script glow">Thank you</p>
-          <p id="rsDoneTxt" class="glow"></p>
+          <p class="script">Thank you</p>
+          <p id="rsDoneTxt"></p>
           <button type="button" id="rsAgain">Send another reply</button>
         </div>
       </div>
+    </section>
 
-      <div class="part" data-hold="6">
-        <p class="script ttl glow" data-pen>Thank you</p>
-        <p class="body glow" data-t>Your presence means the world to us</p>
+    <section class="sec wr" id="thanks">
+      <div class="card">
+        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+        <p class="script ttl" data-pen>Thank you</p>
+        <p class="body" data-t>Your presence means the world to us</p>
         <div class="rule" data-f><i></i><svg viewBox="0 0 60 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M30 20C30 13 26 8 19 6M30 20c0-7 4-12 11-14"/><path d="M24 9.5c-2.6.3-4.6-.7-5.6-2.6 2.5-.5 4.6.3 5.6 2.6zM36 9.5c2.6.3 4.6-.7 5.6-2.6-2.5-.5-4.6.3-5.6 2.6zM27 14c-2.4 1-4.6.6-6-.9 2.3-1.1 4.6-.8 6 .9zM33 14c2.4 1 4.6.6 6-.9-2.3-1.1-4.6-.8-6 .9z" fill="currentColor" stroke="none"/><circle cx="30" cy="21.5" r="1.3" fill="currentColor" stroke="none"/></svg><i></i></div>
-        <p class="caps glow" data-t>With love</p>
-        <p class="script sig glow" data-pen>Malak &amp; Waseem</p>
-        <img class="mono" data-f src="assets/seal.webp" width="749" height="760" alt="">
+        <p class="caps" data-t>With love</p>
+        <p class="script sig" data-pen>Malak &amp; Waseem</p>
       </div>
-    </div>
-    <div class="dots" id="dots" role="tablist" aria-label="Invitation parts"></div>
-    <div class="hint" id="hint" aria-hidden="true"><svg viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/></svg><span>Swipe up</span></div>
-  </div>
+    </section>
+    <div class="foot" aria-hidden="true"></div>
+  </main>
   <canvas id="fx" aria-hidden="true"></canvas>
+</div>
 
-  <div class="stage" id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+<div id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+  <div class="stage">
     <div class="env"><img src="assets/envelope.webp" width="941" height="1672" alt=""></div>
     <i class="bloom"></i>
     <div class="sealw" id="seal"><div class="fade"><div class="press"><div class="breath">
@@ -302,11 +308,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
     </div></div></div></div>
     <p class="tap"><span class="script">You're invited</span>Tap the seal to open</p>
   </div>
-
-  <button id="audio-control" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 </div>
+<button id="audio-control" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 <audio id="song" src="__SONG__" preload="none" loop playsinline></audio>
-
 <script>
 (function () {
   'use strict';
@@ -317,7 +321,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
   var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
-  var app = $('#app'), win = $('#win');
+  var app = $('#app');
   var MINI = 'assets/rose-mini.webp';
 
   /* ---------- ورق ورد + ورد صغير بيقع بالراحة، وشرارة دهب لحظة فتح الختم ---------- */
@@ -327,7 +331,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
     var ctx = cv.getContext('2d'), W = 0, H = 0, R = Math.min(2, window.devicePixelRatio || 1), P = [], run = true, petalsOn = false;
     var COL = ['#84345d', '#9d4975', '#b1618c', '#662044', '#ead9b4', '#f2e7c9'];
     var rose = new Image(); rose.src = MINI;
-    function size() { var b = app.getBoundingClientRect(); W = b.width; H = b.height; cv.width = Math.round(W * R); cv.height = Math.round(H * R); ctx.setTransform(R, 0, 0, R, 0, 0); }
+    function size() { var b = cv.getBoundingClientRect(); W = b.width; H = b.height; cv.width = Math.round(W * R); cv.height = Math.round(H * R); ctx.setTransform(R, 0, 0, R, 0, 0); }
     size(); addEventListener('resize', size);
     function petal(top) {
       var y = top ? -30 - Math.random() * H * 0.3 : Math.random() * H;
@@ -399,8 +403,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
     el.innerHTML = html;
   });
   /* مواعيد كل حاجة في الجزء: سطر ورا سطر، والحرف ورا الحرف — وبترجع مدة الجزء كله */
-  function schedule(part) {
-    var t = 0.35;
+  function schedule(part, t) {
     $$('[data-t],[data-pen],[data-f]', part).forEach(function (el) {
       if (el.hasAttribute('data-t')) {
         var cs = $$('.c', el), caps = el.classList.contains('caps'), step = caps ? 0.032 : 0.042;
@@ -415,100 +418,47 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-eve
         t += 0.45;
       }
     });
-    return t + 0.6;
+    return t;
+  }
+  function write(el, t0) { var d = schedule(el, t0); el.classList.add('on'); return d; }
+
+  /* الأقسام اللي تحت: الكارت بيطلع من تحت والكلام بيتكتب أول ما يبان */
+  var secs = $$('.sec');
+  function watchSections() {
+    if (!('IntersectionObserver' in window) || RM) { secs.forEach(function (s) { write(s, 0); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { write(e.target, 0.55); io.unobserve(e.target); } });
+    }, { threshold: 0.22 });
+    secs.forEach(function (s) { io.observe(s); });
   }
 
-  /* ---------- الأجزاء: جزء بيختفي والجزء اللي بعده بيظهر ويتكتب، ولوحدها ---------- */
-  var parts = $$('.part'), dotsBox = $('#dots'), cur = -1, timer = 0, paused = false, idleT = 0;
-  parts.forEach(function (p, i) {
-    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Part ' + (i + 1));
-    b.addEventListener('click', function (e) { e.stopPropagation(); go(i, true); });
-    dotsBox.appendChild(b);
-  });
-  var dots = $$('button', dotsBox), hint = $('#hint');
-  /* الشاشة ثابتة: لو المتصفح زحلقها (وهو بيوري خانة الكتابة مثلاً) نرجّعها مكانها */
-  [app, document.scrollingElement || root, $('#scene')].forEach(function (el) { el.addEventListener('scroll', function () { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }, { passive: true }); });
-  addEventListener('scroll', function () { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });
-  function go(i, byUser) {
-    var dir = i < cur ? -1 : 1;
-    i = (i + parts.length) % parts.length;
-    if (i === cur) return;
-    clearTimeout(timer);
-    win.style.setProperty('--dir', dir);
-    var old = parts[cur];
-    if (old) {
-      old.classList.add('out');
-      (function (o) { setTimeout(function () { o.classList.remove('on', 'out'); }, 900); })(old);
-      if (document.activeElement && old.contains(document.activeElement)) document.activeElement.blur();
-    }
-    cur = i;
-    var p = parts[i], dur = schedule(p);
-    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
-    hint.classList.toggle('last', i === parts.length - 1);
-    hint.lastChild.textContent = i === parts.length - 1 ? 'Back to top' : 'Swipe up';
-    setTimeout(function () {
-      p.classList.remove('out', 'on');
-      p.style.transition = 'none'; p.style.translate = '0 calc(' + (dir * 9) + ' * var(--u))';
-      void p.offsetWidth; p.style.transition = ''; p.style.translate = '';
-      p.classList.add('on');
-    }, old ? 650 : 0);
-    if (byUser) paused = false;
-    arm((old ? 0.65 : 0) + dur + (+p.getAttribute('data-hold') || 5));
-  }
-  function arm(sec) {
-    clearTimeout(timer);
-    if (EDIT) return;
-    timer = setTimeout(function next() {
-      if (paused || busy()) { timer = setTimeout(next, 1500); return; }
-      go(cur + 1);
-    }, sec * 1000);
-  }
-  function busy() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName); }
-  /* الضيف بيتعامل مع تأكيد الحضور: نوقف لحد ما يخلص (وبعد 12 ثانية من غير لمس نكمّل) */
-  $('#rsvp').addEventListener('pointerdown', function () {
-    paused = true; clearTimeout(idleT);
-    idleT = setTimeout(function () { paused = false; }, 12000);
-  });
-  $('#rsvp').addEventListener('focusin', function () { paused = true; clearTimeout(idleT); });
-  $('#rsvp').addEventListener('focusout', function () { clearTimeout(idleT); idleT = setTimeout(function () { paused = false; }, 12000); });
-  /* السكرول = الجزء اللي بعده: سحب لفوق/تحت، عجلة الماوس، أو أسهم الكيبورد — جزء جزء */
-  (function () {
-    var y0 = null, x0 = 0, lock = 0;
-    function step(d) { var now = Date.now(); if (!opened || now < lock || busy()) return; lock = now + 1100; go(cur + d, true); }
-    app.addEventListener('touchstart', function (e) { if (busy()) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
-    app.addEventListener('touchmove', function (e) { if (opened && !busy()) e.preventDefault(); }, { passive: false });
-    app.addEventListener('touchend', function (e) {
-      if (y0 === null) return;
-      var dy = e.changedTouches[0].clientY - y0, dx = e.changedTouches[0].clientX - x0; y0 = null;
-      if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy < 0 ? 1 : -1);
-    }, { passive: true });
-    app.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > 12) step(e.deltaY > 0 ? 1 : -1); }, { passive: true });
-    addEventListener('keydown', function (e) {
-      if (busy()) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') step(1);
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp') step(-1);
-    });
-  })();
-
-  /* ---------- الفتح: الختم بيعمل زوم بسيط، والظرف بيختفي في نور دهبي، والمشهد والورد بيبانوا ---------- */
+  /* ---------- الفتح: الختم بيعمل زوم بسيط، والظرف بيختفي في نور دهبي، والمشهد بيبان والأسامي بتتكتب ---------- */
   var cover = $('#cover'), opened = false;
   function open() {
     if (opened) return; opened = true;
+    window.scrollTo(0, 0);
     root.classList.add('open'); body.classList.add('open');
     playSong();
     setTimeout(function () {
-      try { var b = $('#seal').getBoundingClientRect(), a = app.getBoundingClientRect(); fx.burst(b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, b.width); } catch (e) {}
+      try { var b = $('#seal').getBoundingClientRect(), a = $('#fx').getBoundingClientRect(); fx.burst(b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, b.width); } catch (e) {}
     }, RM ? 0 : 380);
     setTimeout(function () { body.classList.add('opening'); }, RM ? 0 : 520);
-    setTimeout(function () { root.classList.remove('lock'); body.classList.add('opened'); fx.start(); }, RM ? 100 : 1700);
-    setTimeout(function () { go(0); }, RM ? 150 : 2900);
+    setTimeout(function () {
+      root.classList.remove('lock'); body.classList.add('opened'); fx.start();
+      var d = write($('#win'), 0.9);
+      setTimeout(function () { body.classList.add('ready'); }, (d + 0.4) * 1000);
+      watchSections();
+    }, RM ? 100 : 1700);
     setTimeout(function () { body.classList.add('done-cover'); }, RM ? 300 : 3200);
   }
-  if (EDIT) { body.classList.add('open', 'opening', 'opened', 'done-cover'); opened = true; go(0); }
-  else {
+  if (EDIT) {
+    root.classList.remove('lock'); body.classList.add('open', 'opening', 'opened', 'done-cover', 'ready'); opened = true;
+    write($('#win'), 0); secs.forEach(function (s) { write(s, 0); });
+  } else {
     cover.addEventListener('click', open);
     cover.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   }
+  var paused = false, idleT = 0;
 
   /* ---------- العداد (الأربع 23 ديسمبر 2026، 6 مساءً بتوقيت القاهرة) ---------- */
   var T = new Date('2026-12-23T18:00:00+02:00').getTime();
