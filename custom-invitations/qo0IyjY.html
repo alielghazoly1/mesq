@@ -33,12 +33,12 @@ html.lock,html.lock body{overflow:hidden;height:100%}
 body{margin:0;font-family:'Cormorant',Georgia,serif;color:var(--plum);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 /* الكمبيوتر: الدعوة عمود في النص، وحواليها نفس الصورة مغبّشة */
 body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.webp) center/cover;filter:blur(28px) brightness(.55) saturate(.9);z-index:-1}
-.app{position:relative;margin:0 auto;width:var(--aw);min-height:calc(100 * var(--vh));background:#fff;box-shadow:0 0 60px rgba(0,0,0,.35);overflow:hidden}
+.app{position:relative;margin:0 auto;width:var(--aw);min-height:calc(100 * var(--vh));background:#6a6b46;box-shadow:0 0 60px rgba(0,0,0,.35);overflow:hidden}
 .stage{position:absolute;left:50%;top:50%;width:var(--sw);height:calc(var(--sw) * 16 / 9);translate:-50% -50%}
 
 /* ---------- أول شاشة: المشهد (الورد البنفسجي والشموع) والأسامي ---------- */
 .hero{position:relative;height:calc(100 * var(--vh));overflow:hidden}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6%;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none;z-index:2}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8%;background:linear-gradient(rgba(106,107,70,0),#6a6b46);pointer-events:none;z-index:2}
 #scene .zoom{position:absolute;inset:0;scale:1.1;filter:blur(6px) brightness(.9);transition:scale 3.2s cubic-bezier(.22,.61,.2,1),filter 2.2s ease}
 .opening #scene .zoom{scale:1;filter:none}
 #scene .zoom > img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
@@ -64,19 +64,19 @@ body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.w
 canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--aw);height:calc(100 * var(--vh));pointer-events:none}
 
 /* ---------- تحت الصورة: كروت كريمي بقوس فوق وإطار دهبي، على نفس الأخضر ونفس النور ---------- */
-.sec{position:relative;padding:calc(10 * var(--u)) 0 calc(4 * var(--u));background:#fff}
+.sec{position:relative;padding:calc(10 * var(--u)) 0 calc(4 * var(--u));background:radial-gradient(ellipse 75% 42% at 50% 0,rgba(255,250,215,.2),rgba(255,250,215,0) 72%),#6a6b46}
 .card{position:relative;width:86%;margin:0 auto;padding:calc(17 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u));text-align:center;
   background:linear-gradient(180deg,#fffdf8 0%,#fbf6ea 100%);border-radius:calc(43 * var(--u)) calc(43 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
-  box-shadow:0 calc(2 * var(--u)) calc(9 * var(--u)) rgba(90,60,30,.10),0 0 0 1px rgba(168,135,63,.18)}
+  box-shadow:0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(25,28,12,.38),0 0 0 1px rgba(168,135,63,.25)}
 .card::before{content:"";position:absolute;inset:calc(2.2 * var(--u));border:1px solid rgba(168,135,63,.75);border-radius:calc(41 * var(--u)) calc(41 * var(--u)) calc(1.8 * var(--u)) calc(1.8 * var(--u));pointer-events:none}
 .card::after{content:"";position:absolute;inset:calc(3.4 * var(--u));border:1px solid rgba(168,135,63,.35);border-radius:calc(40 * var(--u)) calc(40 * var(--u)) calc(1.2 * var(--u)) calc(1.2 * var(--u));pointer-events:none}
 .card > *{position:relative;z-index:1}
 .card .crest{position:absolute;left:50%;top:calc(-6.5 * var(--u));translate:-50% 0;width:calc(15 * var(--u));height:auto;filter:drop-shadow(0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgba(25,28,12,.45))}
 .card p{margin:0;text-wrap:balance}
 .gap{display:flex;align-items:center;justify-content:center;gap:calc(2.4 * var(--u));width:70%;margin:calc(8 * var(--u)) auto 0}
-.gap i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
-.gap i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
-.gap svg{width:calc(9 * var(--u));height:auto;color:var(--gold)}
+.gap i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-l))}
+.gap i:last-child{background:linear-gradient(90deg,var(--gold-l),transparent)}
+.gap svg{width:calc(9 * var(--u));height:auto;color:var(--gold-l)}
 .foot{position:relative;height:calc(var(--sw) * .78);margin-top:calc(4 * var(--u));background:url(assets/scene.webp) center bottom/100% auto no-repeat;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
 
