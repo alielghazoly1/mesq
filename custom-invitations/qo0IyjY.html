@@ -112,7 +112,7 @@ main{position:relative;background:
 #venue .ttl{font-size:calc(11.5 * var(--u))}
 #venue .v-big{margin-top:calc(2 * var(--u))!important}
 #venue .btn{width:78%}
-#save .ttl{font-size:calc(12 * var(--u))}
+#save .ttl{font-family:'Cormorant',Georgia,serif;font-style:italic;font-weight:600;font-size:calc(11 * var(--u));letter-spacing:.01em;line-height:1.1}
 #save .ttl,#venue .ttl{white-space:nowrap;width:max-content;margin-left:auto;margin-right:auto}
 
 /* 4) الشكر: على الشموع والورد اللي في آخر الصورة، كلام كريمي فوقها */
@@ -135,7 +135,9 @@ main{position:relative;background:
 .body{font-style:italic;font-weight:500;font-size:calc(5 * var(--u));line-height:1.32;color:var(--plum)}
 .win p{margin:0;text-wrap:balance}
 .glow{text-shadow:0 0 calc(2.4 * var(--u)) rgba(246,241,218,.85),0 0 calc(.6 * var(--u)) rgba(246,241,218,.6)}
-.nm{font-size:calc(14.5 * var(--u))}
+/* الأسامي بنفس خط "Villa 82" (طلب العرسان) */
+.nm,.sig{font-family:'Cormorant',Georgia,serif;font-weight:600;letter-spacing:.03em;line-height:1.1;color:var(--plum-d)}
+.nm{font-size:calc(13.5 * var(--u))}
 .amp{font-family:'Cormorant',serif;font-style:italic;font-weight:500;font-size:calc(13 * var(--u));line-height:.85;margin:calc(-2 * var(--u)) 0;padding:0 calc(3 * var(--u));color:#8a6a2a;
   background:linear-gradient(150deg,#5e4313 0%,#9a7a35 35%,#c9a95f 50%,#8d6c2b 66%,#5e4313 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px rgba(60,40,10,.25))}
 .ttl{font-size:calc(12 * var(--u))}
@@ -181,7 +183,7 @@ main{position:relative;background:
 .done .script{font-size:calc(12 * var(--u))}
 .done p{font-size:calc(4.6 * var(--u));font-style:italic;font-weight:600;line-height:1.4}
 .done button{margin-top:calc(3 * var(--u));font:inherit;font-size:calc(3.6 * var(--u));font-weight:600;color:var(--mauve);background:none;border:0;text-decoration:underline;cursor:pointer}
-.sig{font-size:calc(12.5 * var(--u));margin-top:calc(1.5 * var(--u))!important}
+#thanks .sig{font-size:calc(8 * var(--u));white-space:nowrap;width:max-content;margin-left:auto;margin-right:auto;margin-top:calc(1.5 * var(--u))!important}
 .rule{display:flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));width:70%;margin:calc(4 * var(--u)) auto}
 .rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .rule i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
@@ -269,9 +271,9 @@ main{position:relative;background:
       </div>
       <div class="win wr" id="win">
         <p class="caps" data-t style="letter-spacing:.18em">Together with their families</p>
-        <p class="script nm mt" data-pen>Malak</p>
+        <p class="nm mt" data-pen>Malak</p>
         <p class="amp" data-f>&amp;</p>
-        <p class="script nm" data-pen>Waseem</p>
+        <p class="nm" data-pen>Waseem</p>
         <p class="body mt" data-t style="max-width:calc(46 * var(--u))">joyfully invite you to celebrate their</p>
         <p class="caps mt" data-t style="color:var(--plum-d);font-size:calc(3.6 * var(--u))">Engagement</p>
       </div>
@@ -340,7 +342,7 @@ main{position:relative;background:
         <p class="body" data-t>Your presence means the world to us</p>
         <div class="rule" data-f><i></i><svg viewBox="0 0 60 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M30 20C30 13 26 8 19 6M30 20c0-7 4-12 11-14"/><path d="M24 9.5c-2.6.3-4.6-.7-5.6-2.6 2.5-.5 4.6.3 5.6 2.6zM36 9.5c2.6.3 4.6-.7 5.6-2.6-2.5-.5-4.6.3-5.6 2.6zM27 14c-2.4 1-4.6.6-6-.9 2.3-1.1 4.6-.8 6 .9zM33 14c2.4 1 4.6.6 6-.9-2.3-1.1-4.6-.8-6 .9z" fill="currentColor" stroke="none"/><circle cx="30" cy="21.5" r="1.3" fill="currentColor" stroke="none"/></svg><i></i></div>
         <p class="caps" data-t>With love</p>
-        <p class="script sig" data-pen>Malak &amp; Waseem</p>
+        <p class="sig" data-pen>Malak &amp; Waseem</p>
       </div>
       <div class="foot" aria-hidden="true"></div>
     </section>
