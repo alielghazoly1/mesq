@@ -38,7 +38,7 @@ body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.w
 
 /* ---------- أول شاشة: المشهد (الورد البنفسجي والشموع) والأسامي ---------- */
 .hero{position:relative;height:calc(100 * var(--vh));overflow:hidden}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8%;background:linear-gradient(rgba(106,107,70,0),#6a6b46);pointer-events:none;z-index:2}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(rgba(106,107,70,0),#6a6b46);pointer-events:none;z-index:2}
 #scene .zoom{position:absolute;inset:0;scale:1.1;filter:blur(6px) brightness(.9);transition:scale 3.2s cubic-bezier(.22,.61,.2,1),filter 2.2s ease}
 .opening #scene .zoom{scale:1;filter:none}
 #scene .zoom > img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
@@ -57,28 +57,73 @@ body::before{content:"";position:fixed;inset:-40px;background:url(assets/scene.w
 .opened .veil{opacity:1}
 .win{position:absolute;z-index:3;left:21%;top:3.5%;width:65%;height:57%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transition:opacity 1s ease}
 .opened .win{opacity:1}
-.hint{position:absolute;z-index:4;left:50%;bottom:calc(13 * var(--u) + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:calc(2.1 * var(--u));letter-spacing:.32em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 6px rgba(20,24,10,.8);opacity:0;transition:opacity 1s ease;pointer-events:none}
+.hint{position:absolute;z-index:4;left:50%;bottom:calc(13 * var(--u) + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.6 * var(--u));letter-spacing:.32em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 6px rgba(20,24,10,.8);opacity:0;transition:opacity 1s ease;pointer-events:none}
 .ready .hint{opacity:.95}
 .hint svg{width:calc(4.6 * var(--u));height:auto;animation:dn 1.8s ease-in-out infinite}
 @keyframes dn{0%,100%{translate:0 -20%;opacity:.5}50%{translate:0 25%;opacity:1}}
 canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--aw);height:calc(100 * var(--vh));pointer-events:none}
 
 /* ---------- تحت الصورة: كروت كريمي بقوس فوق وإطار دهبي، على نفس الأخضر ونفس النور ---------- */
-.sec{position:relative;padding:calc(10 * var(--u)) 0 calc(4 * var(--u));background:radial-gradient(ellipse 75% 42% at 50% 0,rgba(255,250,215,.2),rgba(255,250,215,0) 72%),#6a6b46}
-.card{position:relative;width:86%;margin:0 auto;padding:calc(13 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u));text-align:center;
-  background:linear-gradient(180deg,#fffdf8 0%,#fbf6ea 100%);border-radius:calc(5 * var(--u));
-  box-shadow:0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(25,28,12,.38),0 0 0 1px rgba(168,135,63,.25)}
-.card::before{content:"";position:absolute;inset:calc(2.2 * var(--u));border:1px solid rgba(168,135,63,.75);border-radius:calc(3.4 * var(--u));pointer-events:none}
-.card::after{content:"";position:absolute;inset:calc(3.4 * var(--u));border:1px solid rgba(168,135,63,.35);border-radius:calc(2.6 * var(--u));pointer-events:none}
-.card > *{position:relative;z-index:1}
-.card .crest{position:absolute;left:50%;top:calc(-6.5 * var(--u));translate:-50% 0;width:calc(15 * var(--u));height:auto;filter:drop-shadow(0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgba(25,28,12,.45))}
-.card p{margin:0;text-wrap:balance}
-.gap{display:flex;align-items:center;justify-content:center;gap:calc(2.4 * var(--u));width:70%;margin:calc(8 * var(--u)) auto 0}
-.gap i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-l))}
-.gap i:last-child{background:linear-gradient(90deg,var(--gold-l),transparent)}
-.gap svg{width:calc(9 * var(--u));height:auto;color:var(--gold-l)}
-.foot{position:relative;height:calc(var(--sw) * .78);margin-top:calc(4 * var(--u));background:url(assets/scene.webp) center bottom/100% auto no-repeat;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+/* ---------- تحت الصورة: خلفية واحدة متصلة (نفس أخضر الحيطة) والأقسام سايحة على بعض، كل قسم بشكل مختلف ---------- */
+main{position:relative;background:
+  radial-gradient(ellipse 80% 420px at 50% 520px,rgba(255,248,214,.12),rgba(255,248,214,0) 70%),
+  radial-gradient(ellipse 70% 700px at 18% 38%,rgba(255,248,214,.07),rgba(255,248,214,0) 70%),
+  radial-gradient(ellipse 70% 700px at 82% 66%,rgba(255,248,214,.07),rgba(255,248,214,0) 70%),#6a6b46}
+.sec{position:relative;text-align:center}
+.sec p{margin:0;text-wrap:balance}
+.orn{display:block;width:calc(16 * var(--u));height:auto;margin:0 auto calc(2 * var(--u));color:var(--plum)}
+
+/* 1) الميعاد: على الأخضر على طول، كلام كريمي ودهبي من غير أي كارت */
+#save{padding:calc(6 * var(--u)) calc(7 * var(--u)) calc(16 * var(--u));color:var(--plum)}
+#save .script{color:var(--plum-d);text-shadow:0 1px 2px rgba(255,248,220,.25)}
+#save .caps{color:var(--plum)}
+#save .body{color:var(--plum)}
+#save .date .side{border-color:rgba(79,18,53,.5)}
+#save .date .day{color:var(--plum-d);font-size:calc(22 * var(--u))}
+#save .cd{gap:calc(2.6 * var(--u));margin-top:calc(8 * var(--u))}
+#save .cd .u{width:calc(15.5 * var(--u));height:calc(15.5 * var(--u));border-radius:50%;border:1px solid rgba(79,18,53,.45);background:rgba(255,250,230,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;
+  box-shadow:inset 0 0 0 calc(.9 * var(--u)) rgba(106,107,70,1),inset 0 0 0 calc(1 * var(--u) + 1px) rgba(79,18,53,.22)}
+#save .cd b{color:var(--plum-d);font-size:calc(6 * var(--u))}
+#save .cd span{color:var(--plum);font-size:calc(2 * var(--u))}
+
+/* 2) المكان: كارت مربع على ورقتين — ورقة بنفسجي مايلة وراه وإطار دهبي رفيع مايل للناحية التانية */
+#venue{padding:calc(14 * var(--u)) 0 calc(36 * var(--u))}
+.stack{position:relative;width:84%;margin:0 auto}
+.fl{position:absolute;z-index:3;height:auto;pointer-events:none;filter:drop-shadow(0 calc(1.4 * var(--u)) calc(2 * var(--u)) rgba(25,28,12,.38));will-change:translate}
+.fl.r{width:40%;right:-21%;top:calc(-24 * var(--u));transform-origin:70% 100%;animation:flA 6.5s ease-in-out infinite}
+.fl.l{width:40%;left:-23%;bottom:calc(-36 * var(--u));transform-origin:30% 100%;animation:flB 7.5s ease-in-out infinite -2s}
+@keyframes flA{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 calc(-2.4 * var(--u));rotate:1.6deg}}
+@keyframes flB{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 calc(-2.2 * var(--u));rotate:-1.6deg}}
+.paper{position:relative;padding:calc(9 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));border-radius:calc(1.6 * var(--u));background:linear-gradient(180deg,#fffcf4,#f7efdc);box-shadow:0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(25,28,12,.3)}
+.paper::before{content:"";position:absolute;inset:calc(2.4 * var(--u));border:1px solid rgba(168,135,63,.6);border-radius:calc(.8 * var(--u));pointer-events:none}
+.paper > *{position:relative}
+.pin{display:block;width:calc(11 * var(--u));height:calc(11 * var(--u));margin:0 auto calc(3 * var(--u));padding:calc(2.4 * var(--u));border-radius:50%;border:1px solid rgba(168,135,63,.7);color:var(--gold)}
+
+/* 3) تأكيد الحضور: شريط كريمي بعرض الشاشة بقوس ناعم فوق وتحت وخط دهبي ماشي مع القوس */
+#rsvp{background:#f6f0de;padding:calc(6 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u))}
+#rsvp::before,#rsvp::after{content:"";position:absolute;left:0;right:0;height:calc(11 * var(--u));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q50 -4 100 12Z' fill='%23f6f0de'/%3E%3Cpath d='M0 9 Q50 -7 100 9' fill='none' stroke='%23d9bf7e' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none}
+#rsvp::before{bottom:calc(100% - 1px)}
+#rsvp::after{top:calc(100% - 1px);scale:1 -1}
+#rsvp .ttl{font-size:calc(13.5 * var(--u))}
+#venue .ttl{font-size:calc(11.5 * var(--u))}
+#venue .v-big{margin-top:calc(2 * var(--u))!important}
+#venue .btn{width:78%}
+#save .ttl{font-size:calc(12 * var(--u))}
+#save .ttl,#venue .ttl{white-space:nowrap;width:max-content;margin-left:auto;margin-right:auto}
+
+/* 4) الشكر: على الشموع والورد اللي في آخر الصورة، كلام كريمي فوقها */
+#thanks{padding:calc(30 * var(--u)) calc(9 * var(--u)) 0;color:#f6efdc}
+#thanks .wrap{position:relative;z-index:1}
+#thanks .crest{display:block;width:calc(17 * var(--u));height:auto;margin:0 auto calc(4 * var(--u));filter:drop-shadow(0 calc(1 * var(--u)) calc(1.8 * var(--u)) rgba(25,28,12,.45))}
+#thanks .script{color:#fbf5e3;text-shadow:0 1px 3px rgba(35,38,18,.35)}
+#thanks .body{color:#f1e8cf}
+#thanks .caps{color:var(--gold-l)}
+#thanks .rule{width:62%}
+#thanks .rule i{background:linear-gradient(90deg,transparent,var(--gold-l))}
+#thanks .rule i:last-child{background:linear-gradient(90deg,var(--gold-l),transparent)}
+#thanks .rule svg{color:var(--gold-l)}
+.foot{position:relative;height:calc(var(--sw) * .8);margin:calc(-8 * var(--u)) calc(-9 * var(--u)) 0;background:url(assets/scene.webp) center bottom/100% auto no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 42%);mask-image:linear-gradient(to bottom,transparent 0,#000 42%)}
 
 /* ---------- الكلام ---------- */
 .caps{font-family:'Cormorant',serif;font-weight:600;font-size:calc(3.2 * var(--u));letter-spacing:.26em;text-transform:uppercase;color:var(--mauve);line-height:1.6}
@@ -150,8 +195,8 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
 [data-f]{opacity:0;translate:0 calc(3 * var(--u))}
 .wr.on [data-f]{opacity:1;translate:0 0;transition:opacity .9s ease,translate 1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--fl,0s)}
 /* الكارت نفسه بيطلع من تحت قبل ما الكلام يتكتب */
-.sec .card{opacity:0;translate:0 calc(10 * var(--u));scale:.97;transition:opacity 1s ease,translate 1.2s cubic-bezier(.2,.75,.25,1),scale 1.2s cubic-bezier(.2,.75,.25,1)}
-.sec.on .card{opacity:1;translate:0 0;scale:1}
+.rv{opacity:0;translate:0 calc(10 * var(--u));scale:.97;transition:opacity 1s ease,translate 1.2s cubic-bezier(.2,.75,.25,1),scale 1.2s cubic-bezier(.2,.75,.25,1)}
+.sec.on .rv{opacity:1;translate:0 0;scale:1}
 
 /* ---------- الغلاف: الظرف والختم في النص (ثابت فوق الصفحة لحد الفتح) ---------- */
 #cover{position:fixed;z-index:9;top:0;left:50%;translate:-50% 0;width:var(--aw);height:calc(100 * var(--vh));overflow:hidden;cursor:pointer}
@@ -175,9 +220,9 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
 .sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(assets/seal.webp) center/100% 100% no-repeat;mask:url(assets/seal.webp) center/100% 100% no-repeat;
   background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,248,220,.55) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:250% 100%;animation:sheen 4.8s ease-in-out infinite 1.2s;mix-blend-mode:overlay}
 @keyframes sheen{0%{background-position:130% 0}45%,100%{background-position:-30% 0}}
-.tap{position:absolute;left:51.4%;top:67%;translate:-50% 0;z-index:2;margin:0;text-align:center;font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.8 * var(--u));letter-spacing:.3em;text-transform:uppercase;color:var(--gold-l);white-space:nowrap;
+.tap{position:absolute;left:51.4%;top:65.5%;translate:-50% 0;z-index:2;margin:0;text-align:center;font-family:'Cormorant',serif;font-weight:700;font-size:calc(2.3 * var(--u));letter-spacing:.26em;text-indent:.26em;text-transform:uppercase;color:var(--gold-l);white-space:nowrap;
   text-shadow:0 1px 6px rgba(20,24,10,.6);animation:tp 2.6s ease-in-out infinite;transition:opacity .5s}
-.tap .script{display:block;text-transform:none;letter-spacing:0;font-size:calc(8.5 * var(--u));color:var(--cream);margin-bottom:calc(1 * var(--u));font-weight:400}
+.tap .script{display:block;text-transform:none;letter-spacing:0;text-indent:0;font-size:calc(7 * var(--u));color:var(--cream);margin-bottom:calc(1 * var(--u));font-weight:400}
 @keyframes tp{0%,100%{opacity:.6}50%{opacity:1}}
 .open .tap{opacity:0;animation:none}
 .done-cover #cover{display:none}
@@ -193,7 +238,7 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
 
 /* المحرر: مفتوحة على طول */
 .edit #cover{display:none}
-.edit .win,.edit .veil,.edit .sec .card{opacity:1;translate:none;scale:1}
+.edit .win,.edit .rv{opacity:1;translate:none;scale:1}
 .edit #scene .zoom{scale:1;filter:none}
 
 @media (prefers-reduced-motion:reduce){
@@ -229,8 +274,7 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
 
   <main>
     <section class="sec wr" id="save">
-      <div class="card">
-        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+      <div data-f><svg class="orn" viewBox="0 0 60 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M30 20C30 13 26 8 19 6M30 20c0-7 4-12 11-14"/><path d="M24 9.5c-2.6.3-4.6-.7-5.6-2.6 2.5-.5 4.6.3 5.6 2.6zM36 9.5c2.6.3 4.6-.7 5.6-2.6-2.5-.5-4.6.3-5.6 2.6zM27 14c-2.4 1-4.6.6-6-.9 2.3-1.1 4.6-.8 6 .9zM33 14c2.4 1 4.6.6 6-.9-2.3-1.1-4.6-.8-6 .9z" fill="currentColor" stroke="none"/><circle cx="30" cy="21.5" r="1.3" fill="currentColor" stroke="none"/></svg></div>
         <p class="script ttl" data-pen>Save the Date</p>
         <div class="date">
           <p class="caps side" data-t>Wednesday</p>
@@ -244,12 +288,11 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
           <div class="u"><b id="cdM">00</b><span>Min</span></div>
           <div class="u"><b id="cdS">00</b><span>Sec</span></div>
         </div>
-      </div>
     </section>
 
     <section class="sec wr" id="venue">
-      <div class="card">
-        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+      <div class="stack"><img class="fl r" src="assets/flower-b.webp" width="560" height="1181" alt="" loading="lazy"><img class="fl l" src="assets/flower-a.webp" width="560" height="1116" alt="" loading="lazy"><div class="paper">
+        <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
         <p class="script ttl" data-pen>The Venue</p>
         <p class="v-big" data-t>Villa 82</p>
         <p class="body v-addr" data-t>El Banafsg 9 · New Cairo 1</p>
@@ -257,12 +300,11 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
           <a class="btn" id="mapBtn" href="__MAP_LINK__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Maps</a>
           <a class="btn ghost" id="addCal" href="calendar.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to Calendar</a>
         </div>
-      </div>
+      </div></div>
     </section>
 
     <section class="sec wr" id="rsvp">
-      <div class="card">
-        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+      <div class="rv">
         <p class="script ttl" data-pen>Kindly Reply</p>
         <p class="body sub" data-t>Please let us know if you can join us</p>
         <form class="form" id="rsForm" novalidate data-f>
@@ -285,16 +327,16 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
     </section>
 
     <section class="sec wr" id="thanks">
-      <div class="card">
-        <img class="crest" src="assets/seal.webp" width="749" height="760" alt="">
+      <div class="wrap">
+        <img class="crest" data-f src="assets/seal.webp" width="760" height="772" alt="">
         <p class="script ttl" data-pen>Thank you</p>
         <p class="body" data-t>Your presence means the world to us</p>
         <div class="rule" data-f><i></i><svg viewBox="0 0 60 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M30 20C30 13 26 8 19 6M30 20c0-7 4-12 11-14"/><path d="M24 9.5c-2.6.3-4.6-.7-5.6-2.6 2.5-.5 4.6.3 5.6 2.6zM36 9.5c2.6.3 4.6-.7 5.6-2.6-2.5-.5-4.6.3-5.6 2.6zM27 14c-2.4 1-4.6.6-6-.9 2.3-1.1 4.6-.8 6 .9zM33 14c2.4 1 4.6.6 6-.9-2.3-1.1-4.6-.8-6 .9z" fill="currentColor" stroke="none"/><circle cx="30" cy="21.5" r="1.3" fill="currentColor" stroke="none"/></svg><i></i></div>
         <p class="caps" data-t>With love</p>
         <p class="script sig" data-pen>Malak &amp; Waseem</p>
       </div>
+      <div class="foot" aria-hidden="true"></div>
     </section>
-    <div class="foot" aria-hidden="true"></div>
   </main>
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
@@ -304,7 +346,7 @@ canvas#fx{position:fixed;z-index:5;top:0;left:50%;translate:-50% 0;width:var(--a
     <div class="env"><img src="assets/envelope.webp" width="941" height="1672" alt=""></div>
     <i class="bloom"></i>
     <div class="sealw" id="seal"><div class="fade"><div class="press"><div class="breath">
-      <img src="assets/seal.webp" width="749" height="760" alt="M W"><i class="sheen"></i>
+      <img src="assets/seal.webp" width="760" height="772" alt="M W"><i class="sheen"></i>
     </div></div></div></div>
     <p class="tap"><span class="script">You're invited</span>Tap the seal to open</p>
   </div>
